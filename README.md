@@ -7,7 +7,7 @@
 41 套设计风格 · 37 组色板 · 160 个单项动效 · 32 套整段编排 · 6 类主题控件 · 41 套剪影 MV 镜头 · 零依赖原生 ESM
 
 [![在线演示](https://img.shields.io/badge/demo-GitHub%20Pages-ff4a24?style=flat-square)](https://xiaobo2010.github.io/motion-forge/)
-[![License](https://img.shields.io/badge/license-MIT-2ea44f?style=flat-square)](LICENSE)
+[![License](https://img.shields.io/badge/license-MITNC--1.0-d97706?style=flat-square)](LICENSE)
 [![Dependencies](https://img.shields.io/badge/dependencies-0-4c6ef5?style=flat-square)](#放进项目运行)
 [![Node](https://img.shields.io/badge/node-%E2%89%A520-5c7cfa?style=flat-square)](#检索组件)
 
@@ -225,4 +225,6 @@ Motion Forge is a zero-dependency motion component library built for AI coding a
 
 ## License
 
-[MIT](LICENSE) © 2026 xiaobo2010
+[MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) © 2026 xiaobo2010
+
+基于 MIT 修改的 source-available 许可：对其他使用者保持 MIT 式宽松条款，同时针对 Anthropic, PBC 及其关联方、Claude / Claude Code 等自动化系统保留全部权利，禁止访问、训练、评估或再分发。因包含特定主体限制，它不属于 OSI 开源定义下的开源协议。完整条款以 [`LICENSE`](LICENSE) 为准。
