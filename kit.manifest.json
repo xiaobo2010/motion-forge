@@ -1,0 +1,902 @@
+{
+  "version": 1,
+  "entry": "kit.mjs",
+  "imports": [
+    "themes.mjs"
+  ],
+  "manual": "MANUAL.md#web-kit",
+  "kits": [
+    {
+      "id": "kit-claude",
+      "kind": "kit",
+      "style": "claude",
+      "name": "Claude暖纸",
+      "palette": "clay",
+      "tags": [
+        "Claude",
+        "人文",
+        "写作"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-claude--clay",
+      "web": "kit('claude')"
+    },
+    {
+      "id": "kit-sci-fi",
+      "kind": "kit",
+      "style": "sci-fi",
+      "name": "科幻未来风",
+      "palette": "ion",
+      "tags": [
+        "sci-fi",
+        "未来",
+        "HUD"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-sci-fi--ion",
+      "web": "kit('sci-fi')"
+    },
+    {
+      "id": "kit-shojo",
+      "kind": "kit",
+      "style": "shojo",
+      "name": "少女漫扉页",
+      "palette": "pearl",
+      "tags": [
+        "anime",
+        "二次元",
+        "少女",
+        "漫画"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-shojo--pearl",
+      "web": "kit('shojo')"
+    },
+    {
+      "id": "kit-mecha",
+      "kind": "kit",
+      "style": "mecha",
+      "name": "机甲出击",
+      "palette": "reactor",
+      "tags": [
+        "anime",
+        "二次元",
+        "机甲",
+        "战术"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-mecha--reactor",
+      "web": "kit('mecha')"
+    },
+    {
+      "id": "kit-after-school",
+      "kind": "kit",
+      "style": "after-school",
+      "name": "黄昏电车",
+      "palette": "sunset",
+      "tags": [
+        "anime",
+        "二次元",
+        "日常",
+        "校园"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-after-school--sunset",
+      "web": "kit('after-school')"
+    },
+    {
+      "id": "kit-grimoire",
+      "kind": "kit",
+      "style": "grimoire",
+      "name": "星轨魔法阵",
+      "palette": "astral",
+      "tags": [
+        "anime",
+        "二次元",
+        "奇幻",
+        "魔法少女"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-grimoire--astral",
+      "web": "kit('grimoire')"
+    },
+    {
+      "id": "kit-shadow-play",
+      "kind": "kit",
+      "style": "shadow-play",
+      "name": "黑白影绘",
+      "palette": "binary",
+      "tags": [
+        "anime",
+        "二次元",
+        "MV",
+        "剪影",
+        "黑白"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-shadow-play--binary",
+      "web": "kit('shadow-play')"
+    },
+    {
+      "id": "kit-anime",
+      "kind": "kit",
+      "style": "anime",
+      "name": "少年漫爆格",
+      "palette": "sakura",
+      "tags": [
+        "anime",
+        "漫画",
+        "动漫",
+        "二次元",
+        "少年漫"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-anime--sakura",
+      "web": "kit('anime')"
+    },
+    {
+      "id": "kit-swiss",
+      "kind": "kit",
+      "style": "swiss",
+      "name": "瑞士国际主义",
+      "palette": "signal-red",
+      "tags": [
+        "Swiss",
+        "瑞士风格",
+        "网格"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-swiss--signal-red",
+      "web": "kit('swiss')"
+    },
+    {
+      "id": "kit-postmodern",
+      "kind": "kit",
+      "style": "postmodern",
+      "name": "后现代拼贴",
+      "palette": "sorbet",
+      "tags": [
+        "后现代风",
+        "拼贴",
+        "postmodern"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-postmodern--sorbet",
+      "web": "kit('postmodern')"
+    },
+    {
+      "id": "kit-bauhaus",
+      "kind": "kit",
+      "style": "bauhaus",
+      "name": "包豪斯",
+      "palette": "primary",
+      "tags": [
+        "构成",
+        "Bauhaus"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-bauhaus--primary",
+      "web": "kit('bauhaus')"
+    },
+    {
+      "id": "kit-brutalist",
+      "kind": "kit",
+      "style": "brutalist",
+      "name": "新粗野主义",
+      "palette": "carbon",
+      "tags": [
+        "brutalism",
+        "粗野"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-brutalist--carbon",
+      "web": "kit('brutalist')"
+    },
+    {
+      "id": "kit-cyberpunk",
+      "kind": "kit",
+      "style": "cyberpunk",
+      "name": "赛博朋克",
+      "palette": "arcade",
+      "tags": [
+        "cyberpunk",
+        "霓虹"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-cyberpunk--arcade",
+      "web": "kit('cyberpunk')"
+    },
+    {
+      "id": "kit-wabi",
+      "kind": "kit",
+      "style": "wabi",
+      "name": "侘寂茶室",
+      "palette": "tea",
+      "tags": [
+        "侘寂",
+        "日式"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-wabi--tea",
+      "web": "kit('wabi')"
+    },
+    {
+      "id": "kit-ink",
+      "kind": "kit",
+      "style": "ink",
+      "name": "东方水墨",
+      "palette": "seal",
+      "tags": [
+        "国风",
+        "水墨",
+        "东方"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-ink--seal",
+      "web": "kit('ink')"
+    },
+    {
+      "id": "kit-deco",
+      "kind": "kit",
+      "style": "deco",
+      "name": "装饰艺术",
+      "palette": "brass",
+      "tags": [
+        "ArtDeco",
+        "奢华"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-deco--brass",
+      "web": "kit('deco')"
+    },
+    {
+      "id": "kit-y2k",
+      "kind": "kit",
+      "style": "y2k",
+      "name": "千禧银饰",
+      "palette": "lilac",
+      "tags": [
+        "Y2K",
+        "千禧"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-y2k--lilac",
+      "web": "kit('y2k')"
+    },
+    {
+      "id": "kit-soft",
+      "kind": "kit",
+      "style": "soft",
+      "name": "柔形玩具",
+      "palette": "pool",
+      "tags": [
+        "软糖",
+        "黏土"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-soft--pool",
+      "web": "kit('soft')"
+    },
+    {
+      "id": "kit-letterpress",
+      "kind": "kit",
+      "style": "letterpress",
+      "name": "报刊铅字",
+      "palette": "news",
+      "tags": [
+        "报纸",
+        "印刷"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-letterpress--news",
+      "web": "kit('letterpress')"
+    },
+    {
+      "id": "kit-dream",
+      "kind": "kit",
+      "style": "dream",
+      "name": "幻梦流体",
+      "palette": "orchid",
+      "tags": [
+        "梦核",
+        "渐变"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-dream--orchid",
+      "web": "kit('dream')"
+    },
+    {
+      "id": "kit-space",
+      "kind": "kit",
+      "style": "space",
+      "name": "深空航行",
+      "palette": "marine",
+      "tags": [
+        "星空",
+        "宇宙"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-space--marine",
+      "web": "kit('space')"
+    },
+    {
+      "id": "kit-botanical",
+      "kind": "kit",
+      "style": "botanical",
+      "name": "植物图鉴",
+      "palette": "fern",
+      "tags": [
+        "森系",
+        "自然"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-botanical--fern",
+      "web": "kit('botanical')"
+    },
+    {
+      "id": "kit-terminal",
+      "kind": "kit",
+      "style": "terminal",
+      "name": "复古终端",
+      "palette": "amber",
+      "tags": [
+        "CRT",
+        "终端"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-terminal--amber",
+      "web": "kit('terminal')"
+    },
+    {
+      "id": "kit-kawaii",
+      "kind": "kit",
+      "style": "kawaii",
+      "name": "奶油手帐",
+      "palette": "peach",
+      "tags": [
+        "可爱",
+        "手账"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-kawaii--peach",
+      "web": "kit('kawaii')"
+    },
+    {
+      "id": "kit-blueprint",
+      "kind": "kit",
+      "style": "blueprint",
+      "name": "工程蓝图",
+      "palette": "indigo",
+      "tags": [
+        "工程",
+        "蓝图"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-blueprint--indigo",
+      "web": "kit('blueprint')"
+    },
+    {
+      "id": "kit-couture",
+      "kind": "kit",
+      "style": "couture",
+      "name": "高定画册",
+      "palette": "ruby",
+      "tags": [
+        "时尚",
+        "杂志"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-couture--ruby",
+      "web": "kit('couture')"
+    },
+    {
+      "id": "kit-rave",
+      "kind": "kit",
+      "style": "rave",
+      "name": "地下舞场",
+      "palette": "laser",
+      "tags": [
+        "音乐",
+        "派对"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-rave--laser",
+      "web": "kit('rave')"
+    },
+    {
+      "id": "kit-city",
+      "kind": "kit",
+      "style": "city",
+      "name": "城市流行",
+      "palette": "sky",
+      "tags": [
+        "CityPop",
+        "都市"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-city--sky",
+      "web": "kit('city')"
+    },
+    {
+      "id": "kit-noir",
+      "kind": "kit",
+      "style": "noir",
+      "name": "黑色电影",
+      "palette": "film",
+      "tags": [
+        "电影",
+        "黑白"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-noir--film",
+      "web": "kit('noir')"
+    },
+    {
+      "id": "kit-memphis",
+      "kind": "kit",
+      "style": "memphis",
+      "name": "孟菲斯",
+      "palette": "lemon",
+      "tags": [
+        "波普",
+        "孟菲斯"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-memphis--lemon",
+      "web": "kit('memphis')"
+    },
+    {
+      "id": "kit-ocean",
+      "kind": "kit",
+      "style": "ocean",
+      "name": "水下微光",
+      "palette": "lagoon",
+      "tags": [
+        "海洋",
+        "水下"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-ocean--lagoon",
+      "web": "kit('ocean')"
+    },
+    {
+      "id": "kit-riso",
+      "kind": "kit",
+      "style": "riso",
+      "name": "孔版双色",
+      "palette": "plum",
+      "tags": [
+        "Riso",
+        "孔版"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-riso--plum",
+      "web": "kit('riso')"
+    },
+    {
+      "id": "kit-industrial",
+      "kind": "kit",
+      "style": "industrial",
+      "name": "工业铭牌",
+      "palette": "copper",
+      "tags": [
+        "工业",
+        "机械"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-industrial--copper",
+      "web": "kit('industrial')"
+    },
+    {
+      "id": "kit-minimal",
+      "kind": "kit",
+      "style": "minimal",
+      "name": "极简白盒",
+      "palette": "snow",
+      "tags": [
+        "极简",
+        "产品"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-minimal--snow",
+      "web": "kit('minimal')"
+    },
+    {
+      "id": "kit-motorsport",
+      "kind": "kit",
+      "style": "motorsport",
+      "name": "竞速赛道",
+      "palette": "lava",
+      "tags": [
+        "竞速",
+        "体育"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-motorsport--lava",
+      "web": "kit('motorsport')"
+    },
+    {
+      "id": "kit-craft",
+      "kind": "kit",
+      "style": "craft",
+      "name": "手工装帧",
+      "palette": "flax",
+      "tags": [
+        "手工",
+        "纸本"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-craft--flax",
+      "web": "kit('craft')"
+    },
+    {
+      "id": "kit-pixel",
+      "kind": "kit",
+      "style": "pixel",
+      "name": "像素街机",
+      "palette": "matrix",
+      "tags": [
+        "像素",
+        "游戏"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-pixel--matrix",
+      "web": "kit('pixel')"
+    },
+    {
+      "id": "kit-isometric",
+      "kind": "kit",
+      "style": "isometric",
+      "name": "轴测积木",
+      "palette": "pool",
+      "tags": [
+        "3D",
+        "立体",
+        "轴测",
+        "拼装"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-isometric--pool",
+      "web": "kit('isometric')"
+    },
+    {
+      "id": "kit-porcelain",
+      "kind": "kit",
+      "style": "porcelain",
+      "name": "浮雕瓷",
+      "palette": "snow",
+      "tags": [
+        "3D",
+        "立体",
+        "陶瓷",
+        "浮雕"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-porcelain--snow",
+      "web": "kit('porcelain')"
+    },
+    {
+      "id": "kit-facets",
+      "kind": "kit",
+      "style": "facets",
+      "name": "折面棱镜",
+      "palette": "laser",
+      "tags": [
+        "3D",
+        "立体",
+        "棱镜",
+        "晶体"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-facets--laser",
+      "web": "kit('facets')"
+    },
+    {
+      "id": "kit-liquid-glass",
+      "kind": "kit",
+      "style": "liquid-glass",
+      "name": "液态玻璃",
+      "palette": "marine",
+      "tags": [
+        "3D",
+        "立体",
+        "液态",
+        "玻璃",
+        "liquid",
+        "glass",
+        "透镜",
+        "折射"
+      ],
+      "parts": [
+        "card",
+        "button",
+        "badge",
+        "input",
+        "meter",
+        "tab"
+      ],
+      "className": "mf-kit-liquid-glass--marine",
+      "web": "kit('liquid-glass')"
+    }
+  ]
+}

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Motion Forge · 动效样本（离线单文件）</title>
+  <meta name="description" content="Motion Forge 动效组件离线样本：风格主题、主题控件、剪影 MV、单项演示与整套编排。">
+  <link rel="icon" href="data:,">
+  <style>/*__STYLE__*/</style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Motion Forge 首页">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span>MOTION FORGE</span>
+    </a>
+    <nav class="topnav" aria-label="页面导航">
+      <a href="#styles">风格</a>
+      <a href="#kit">控件</a>
+      <a href="#cinema">影绘</a>
+      <a href="#single">单项</a>
+      <a href="#score">编排</a>
+      <a href="#notes">说明</a>
+    </nav>
+    <span class="top-tag">单文件 · 离线可看</span>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <p class="eyebrow">MOTION-FORGE / SHOWCASE · 2026.12</p>
+        <p class="hero-lead">41 套风格主题、37 组色板、160 个单项、32 套编排、6 类主题控件、41 套剪影 MV 镜头（18 个镜头族），全部内联进这一个 HTML。双击打开就能看，不需要服务器，也不访问网络。</p>
+        <p class="hero-stats"><span>160 单项</span><span>32 编排</span><span>41 风格</span><span>37 色板</span><span>6 控件</span><span>41 镜头</span></p>
+      </div>
+
+      <div class="hero-stage">
+        <div class="hero-camera" data-hero-camera>
+          <div class="hero-burst" data-hero-burst></div>
+          <h1 class="hero-title" id="hero-title" data-hero-title>
+            <span>MOTION</span>
+            <span>FORGE</span>
+          </h1>
+          <p class="hero-caption" data-hero-caption>重击片头 · 4 轨 / 805 MS</p>
+        </div>
+        <div class="hero-bar">
+          <button class="btn-primary" id="heroReplay" type="button">
+            <span class="ico-replay" aria-hidden="true"></span>
+            重播片头
+          </button>
+          <span class="hero-spec">motion + themes + kit + cinema 已内联 · file:// 直接运行</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="styles" aria-labelledby="styles-title">
+      <div class="sec-head">
+        <span class="sec-num">01</span>
+        <div>
+          <h2 id="styles-title">风格与色板</h2>
+          <p>theme(style, palette) 给出舞台、面板、标题、正文、标签和装饰线；切换色板保留编排与节奏，只换颜色与字体。下面是 15 套代表风格，含新增的 4 套 3D 材质：轴测积木、浮雕瓷、折面棱镜和液态玻璃；全部 41 套可在下方控件区逐一查看。</p>
+        </div>
+      </div>
+      <div class="style-grid" id="styleGrid"></div>
+    </section>
+
+    <section class="section" id="kit" aria-labelledby="kit-title">
+      <div class="sec-head">
+        <span class="sec-num">02</span>
+        <div>
+          <h2 id="kit-title">主题控件</h2>
+          <p>kit('anime', 'sakura') 返回一份作用域 CSS 和外壳类名，按钮、卡片、输入、徽标、分段切换、进度条都留在自己的作用域里，不重写项目全局样式。41 套风格与 37 组色板可任意组合。</p>
+        </div>
+      </div>
+      <div class="kit-layout">
+        <div class="kit-panel">
+          <div class="kit-row-controls">
+            <span class="kit-label">风格</span>
+            <div class="chips compact" id="kitStyleChips" role="group" aria-label="控件风格"></div>
+          </div>
+          <div class="kit-row-controls">
+            <span class="kit-label">色板</span>
+            <div class="chips compact" id="kitPaletteChips" role="group" aria-label="控件色板"></div>
+          </div>
+          <code class="kit-code" id="kitCode"></code>
+        </div>
+        <div class="kit-board" id="kitBoard">
+          <div class="kit-root" id="kitRoot">
+            <article class="mf-card">
+              <span class="mf-badge">第七话</span>
+              <h2>最后一班车</h2>
+              <p>站台上还剩一盏灯。把光标放进输入框，或点一下分段开关。</p>
+              <label class="kit-field">章节名
+                <input class="mf-input" value="末班车" aria-label="章节名">
+              </label>
+              <progress class="mf-meter" aria-label="阅读进度" value="7" max="12"></progress>
+              <div class="kit-actions">
+                <button type="button" class="mf-tab" aria-pressed="false">收藏</button>
+                <button type="button" class="mf-button">继续阅读</button>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="cinema" aria-labelledby="cinema-title">
+      <div class="sec-head">
+        <span class="sec-num">03</span>
+        <div>
+          <h2 id="cinema-title">剪影 MV 镜头</h2>
+          <p>cinema.mjs 的 renderShot 逐帧接收已解码素材，在 Canvas 2D 上输出染色剪影、画窗与片名。这里用程序生成的高对比素材实时演示全部 18 个镜头族，覆盖 41 套风格；可切换镜头，也可切换同一镜头下的不同风格。</p>
+        </div>
+      </div>
+      <div class="cinema-layout">
+        <div class="cinema-player" id="cinemaPlayer">
+          <canvas id="filmCanvas" width="800" height="450" aria-label="剪影 MV 实时预览"></canvas>
+          <div class="cinema-bar">
+            <button class="btn-primary" id="filmReplay" type="button">重播镜头</button>
+            <button class="btn-ghost cinema-pause" id="filmPause" type="button">暂停</button>
+            <span class="cinema-time" id="filmTime">0.0 / 0.0 s</span>
+          </div>
+        </div>
+        <aside class="cinema-side">
+          <div>
+            <span class="kit-label">镜头族（18）</span>
+            <div class="chips compact" id="filmChips" role="group" aria-label="MV 镜头族"></div>
+          </div>
+          <div>
+            <span class="kit-label">该镜头风格</span>
+            <div class="chips compact" id="filmStyleChips" role="group" aria-label="MV 镜头风格"></div>
+          </div>
+          <div class="cinema-info">
+            <div class="cinema-meta"><span id="filmFamily"></span><span id="filmStyleId"></span></div>
+            <h3 id="filmName"></h3>
+            <p id="filmUsage"></p>
+            <p class="cinema-inputs" id="filmInputs"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="single" aria-labelledby="single-title">
+      <div class="sec-head">
+        <span class="sec-num">04</span>
+        <div>
+          <h2 id="single-title">单项演示</h2>
+          <p>进入视口自动播放，点「重播」再触发一次。40 个样本覆盖 19 个分类，循环项离屏暂停，减弱动态时直接呈现静态结果。</p>
+        </div>
+      </div>
+      <div class="chips" id="familyChips" role="group" aria-label="按分类筛选"></div>
+      <div class="fx-grid" id="fxGrid"></div>
+    </section>
+
+    <section class="section" id="score" aria-labelledby="score-title">
+      <div class="sec-head">
+        <span class="sec-num">05</span>
+        <div>
+          <h2 id="score-title">整套编排</h2>
+          <p>sequence 按每条轨道的 at 和 duration 排程。这里再看 4 套非主题编排：硬件、终局、图表、完成反馈。</p>
+        </div>
+      </div>
+
+      <div class="score-grid">
+        <article class="score-card">
+          <div class="score-stage tone-product" data-recipe="product-stage">
+            <div class="prod-slot">
+              <div class="prod-item" data-slot="item">
+                <span class="prod-brand">AURA</span>
+                <span class="prod-no">01</span>
+              </div>
+            </div>
+            <div class="prod-glint" data-slot="glint"></div>
+            <div class="prod-label" data-slot="label" aria-label="AURA ONE"></div>
+          </div>
+          <div class="score-body">
+            <div class="score-meta"><span>product-stage</span><span>1370 ms · 3 轨</span></div>
+            <h3>硬件亮相</h3>
+            <p>固定底边，产品抬起后反光扫过，品牌字留在旁边。</p>
+          </div>
+          <button class="btn-ghost" type="button" data-replay="product-stage">重播</button>
+        </article>
+
+        <article class="score-card">
+          <div class="score-stage tone-arcade" data-recipe="arcade-ko">
+            <div class="ko-shot ko-out"><span>ROUND 3</span></div>
+            <div class="ko-shot ko-in"><span>FIGHT</span></div>
+            <div class="ko-fx ko-bolt" data-slot="bolt"></div>
+            <div class="ko-title" data-slot="title">K.O.</div>
+            <div class="ko-fx ko-bits" data-slot="bits"></div>
+          </div>
+          <div class="score-body">
+            <div class="score-meta"><span>arcade-ko</span><span>1123 ms · 4 轨</span></div>
+            <h3>终局定格</h3>
+            <p>换镜那帧盖章，电光在印章后，碎纸在前。</p>
+          </div>
+          <button class="btn-ghost" type="button" data-replay="arcade-ko">重播</button>
+        </article>
+
+        <article class="score-card">
+          <div class="score-stage tone-chart" data-recipe="chart-read">
+            <div class="chart-wrap">
+              <div class="chart-value" data-slot="value" aria-label="20480"></div>
+              <div class="chart-bars" data-slot="bars" aria-hidden="true"></div>
+              <div class="chart-axis" data-slot="axis"></div>
+              <div class="chart-foot"><span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span></div>
+            </div>
+          </div>
+          <div class="score-body">
+            <div class="score-meta"><span>chart-read</span><span>1201 ms · 3 轨</span></div>
+            <h3>读数揭示</h3>
+            <p>先画轴，再落等宽数据条，最后揭晓总数。</p>
+          </div>
+          <button class="btn-ghost" type="button" data-replay="chart-read">重播</button>
+        </article>
+
+        <article class="score-card">
+          <div class="score-stage tone-thanks" data-recipe="thank-you">
+            <div class="thanks-toast" data-slot="panel">
+              <svg class="thanks-check" viewBox="0 0 48 48" aria-hidden="true">
+                <path data-slot="check" pathLength="1" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" d="M10 25 L20 35 L39 13"/>
+              </svg>
+              <div class="thanks-text">
+                <strong>已保存</strong>
+                <span>更改已同步到云端</span>
+              </div>
+            </div>
+            <div class="thanks-spark" data-slot="spark"></div>
+          </div>
+          <div class="score-body">
+            <div class="score-meta"><span>thank-you</span><span>1069 ms · 3 轨</span></div>
+            <h3>操作完成</h3>
+            <p>提示卡中放 SVG 勾号，最后一笔旁留少量星芒。</p>
+          </div>
+          <button class="btn-ghost" type="button" data-replay="thank-you">重播</button>
+        </article>
+      </div>
+    </section>
+
+    <section class="section notes" id="notes" aria-labelledby="notes-title">
+      <div class="sec-head">
+        <span class="sec-num">06</span>
+        <div>
+          <h2 id="notes-title">说明</h2>
+        </div>
+      </div>
+      <div class="notes-grid">
+        <div class="note">
+          <h3>离线单文件</h3>
+          <p>CSS、motion.mjs、themes.mjs、kit.mjs、cinema.mjs 和演示脚本全部内联。复制 index.html 到任何目录，双击即可打开，不发请求也不依赖字体或 CDN。</p>
+        </div>
+        <div class="note">
+          <h3>主题控件</h3>
+          <p>kit() 只输出作用域 CSS 和外壳类名，可服务端直接输出；换风格或色板时替换类名和样式表，业务层继续负责表单语义与 aria-pressed。</p>
+        </div>
+        <div class="note">
+          <h3>影绘镜头</h3>
+          <p>renderShot 读取当前帧像素做明暗抠像，输出到独立 Canvas；单素材染色，双素材在切点前后分别取 source 与 next。18 个镜头族覆盖全部 41 套风格，演示素材由脚本实时绘制。</p>
+        </div>
+        <div class="note">
+          <h3>减弱动态</h3>
+          <p id="reducedStatus">正在读取 prefers-reduced-motion…</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <span>Motion Forge · 离线组件样本</span>
+    <span>160 单项 / 32 编排 / 41 风格 / 37 色板 / 41 镜头</span>
+  </footer>
+
+  <script>/*__MOTION__*/</script>
+  <script>/*__THEMES__*/</script>
+  <script>/*__KIT__*/</script>
+  <script>/*__CINEMA__*/</script>
+  <script>/*__APP__*/</script>
+</body>
+</html>

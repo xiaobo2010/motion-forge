@@ -1,0 +1,889 @@
+{
+  "version": 1,
+  "entry": "cinema.mjs",
+  "imports": [
+    "themes.mjs"
+  ],
+  "manual": "MANUAL.md#cinema",
+  "timeUnit": "ms",
+  "films": [
+    {
+      "id": "film-claude",
+      "kind": "film",
+      "style": "claude",
+      "name": "Claude暖纸 · 书页留白",
+      "family": "folio",
+      "ms": 4536,
+      "usage": "画面从外侧展卷，空侧落一笔短线后显题。",
+      "palette": "clay",
+      "tags": [
+        "Claude",
+        "人文",
+        "写作",
+        "片名"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'claude',source,f,fps})",
+      "cli": "node scripts/render.mjs claude in.mp4 out.mp4"
+    },
+    {
+      "id": "film-sci-fi",
+      "kind": "film",
+      "style": "sci-fi",
+      "name": "科幻未来风 · 扫描解锁",
+      "family": "scope",
+      "ms": 2296,
+      "usage": "扫描面下移，游标从边框收进焦点，读数格停住。",
+      "palette": "ion",
+      "tags": [
+        "sci-fi",
+        "未来",
+        "HUD",
+        "科幻"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'sci-fi',source,f,fps})",
+      "cli": "node scripts/render.mjs sci-fi in.mp4 out.mp4"
+    },
+    {
+      "id": "film-shojo",
+      "kind": "film",
+      "style": "shojo",
+      "name": "少女漫扉页 · 花瓣扉页",
+      "family": "rose",
+      "ms": 4636,
+      "usage": "椭圆画窗从中间扩开，花瓣绕开中心，四芒星轮流亮起。",
+      "palette": "pearl",
+      "tags": [
+        "anime",
+        "二次元",
+        "少女",
+        "漫画",
+        "少女漫",
+        "柔光"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'shojo',source,f,fps})",
+      "cli": "node scripts/render.mjs shojo in.mp4 out.mp4"
+    },
+    {
+      "id": "film-mecha",
+      "kind": "film",
+      "style": "mecha",
+      "name": "机甲出击 · 装甲开舱",
+      "family": "launch",
+      "ms": 1776,
+      "usage": "上下装甲错齿开合，边缘能源条逐段蓄满。",
+      "palette": "reactor",
+      "tags": [
+        "anime",
+        "二次元",
+        "机甲",
+        "战术",
+        "出击"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'mecha',source,f,fps})",
+      "cli": "node scripts/render.mjs mecha in.mp4 out.mp4"
+    },
+    {
+      "id": "film-after-school",
+      "kind": "film",
+      "style": "after-school",
+      "name": "黄昏电车 · 车窗逆光",
+      "family": "rail",
+      "ms": 5704,
+      "usage": "窗柱快速经过，远线慢移，低角度日光留在玻璃上。",
+      "palette": "sunset",
+      "tags": [
+        "anime",
+        "二次元",
+        "日常",
+        "校园",
+        "城市"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'after-school',source,f,fps})",
+      "cli": "node scripts/render.mjs after-school in.mp4 out.mp4"
+    },
+    {
+      "id": "film-grimoire",
+      "kind": "film",
+      "style": "grimoire",
+      "name": "星轨魔法阵 · 星轨解印",
+      "family": "orbit",
+      "ms": 3672,
+      "usage": "同心刻环反向旋转，内层菱形收拢，中心留给主体。",
+      "palette": "astral",
+      "tags": [
+        "anime",
+        "二次元",
+        "奇幻",
+        "魔法少女",
+        "魔法",
+        "星轨"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'grimoire',source,f,fps})",
+      "cli": "node scripts/render.mjs grimoire in.mp4 out.mp4"
+    },
+    {
+      "id": "film-shadow-play",
+      "kind": "film",
+      "style": "shadow-play",
+      "name": "黑白影绘 · 负形接力",
+      "family": "relay",
+      "ms": 4000,
+      "usage": "剪影从轮廓内的锚点推满，旧前景接管底色，下一主体以反色缩出。",
+      "palette": "binary",
+      "tags": [
+        "anime",
+        "二次元",
+        "MV",
+        "剪影",
+        "黑白"
+      ],
+      "inputs": [
+        "source",
+        "next?"
+      ],
+      "video": "renderShot(ctx,{style:'shadow-play',source,f,fps})",
+      "cli": "node scripts/render.mjs shadow-play in.mp4 out.mp4"
+    },
+    {
+      "id": "film-anime",
+      "kind": "film",
+      "style": "anime",
+      "name": "少年漫爆格 · 爆格特写",
+      "family": "burst",
+      "ms": 1596,
+      "usage": "跳格推近，斜框沿视线切开，集中线在定姿前收短。",
+      "palette": "sakura",
+      "tags": [
+        "anime",
+        "漫画",
+        "动漫",
+        "二次元",
+        "少年漫",
+        "热血"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'anime',source,f,fps})",
+      "cli": "node scripts/render.mjs anime in.mp4 out.mp4"
+    },
+    {
+      "id": "film-swiss",
+      "kind": "film",
+      "style": "swiss",
+      "name": "瑞士国际主义 · 分栏快门",
+      "family": "columns",
+      "ms": 2444,
+      "usage": "竖栏按基线错开落下，末栏封边，标题贴左。",
+      "palette": "signal-red",
+      "tags": [
+        "Swiss",
+        "瑞士风格",
+        "网格",
+        "排版"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'swiss',source,f,fps})",
+      "cli": "node scripts/render.mjs swiss in.mp4 out.mp4"
+    },
+    {
+      "id": "film-postmodern",
+      "kind": "film",
+      "style": "postmodern",
+      "name": "后现代拼贴 · 错版拼贴",
+      "family": "print",
+      "ms": 2070,
+      "usage": "偏版色纸反向滑入，照片跳两格套准，角标压在纸上。",
+      "palette": "sorbet",
+      "tags": [
+        "后现代风",
+        "拼贴",
+        "postmodern",
+        "印刷"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'postmodern',source,f,fps})",
+      "cli": "node scripts/render.mjs postmodern in.mp4 out.mp4"
+    },
+    {
+      "id": "film-bauhaus",
+      "kind": "film",
+      "style": "bauhaus",
+      "name": "包豪斯 · 分栏快门",
+      "family": "columns",
+      "ms": 2600,
+      "usage": "竖栏按基线错开落下，末栏封边，标题贴左。",
+      "palette": "primary",
+      "tags": [
+        "构成",
+        "Bauhaus",
+        "排版",
+        "网格"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'bauhaus',source,f,fps})",
+      "cli": "node scripts/render.mjs bauhaus in.mp4 out.mp4"
+    },
+    {
+      "id": "film-brutalist",
+      "kind": "film",
+      "style": "brutalist",
+      "name": "新粗野主义 · 分栏快门",
+      "family": "columns",
+      "ms": 1872,
+      "usage": "竖栏按基线错开落下，末栏封边，标题贴左。",
+      "palette": "carbon",
+      "tags": [
+        "brutalism",
+        "粗野",
+        "排版",
+        "网格"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'brutalist',source,f,fps})",
+      "cli": "node scripts/render.mjs brutalist in.mp4 out.mp4"
+    },
+    {
+      "id": "film-cyberpunk",
+      "kind": "film",
+      "style": "cyberpunk",
+      "name": "赛博朋克 · 扫描解锁",
+      "family": "scope",
+      "ms": 2240,
+      "usage": "扫描面下移，游标从边框收进焦点，读数格停住。",
+      "palette": "arcade",
+      "tags": [
+        "cyberpunk",
+        "霓虹",
+        "HUD",
+        "科幻"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'cyberpunk',source,f,fps})",
+      "cli": "node scripts/render.mjs cyberpunk in.mp4 out.mp4"
+    },
+    {
+      "id": "film-wabi",
+      "kind": "film",
+      "style": "wabi",
+      "name": "侘寂茶室 · 书页留白",
+      "family": "folio",
+      "ms": 5964,
+      "usage": "画面从外侧展卷，空侧落一笔短线后显题。",
+      "palette": "tea",
+      "tags": [
+        "侘寂",
+        "日式",
+        "人文",
+        "片名"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'wabi',source,f,fps})",
+      "cli": "node scripts/render.mjs wabi in.mp4 out.mp4"
+    },
+    {
+      "id": "film-ink",
+      "kind": "film",
+      "style": "ink",
+      "name": "东方水墨 · 水墨渗边",
+      "family": "wash",
+      "ms": 5000,
+      "usage": "墨口沿不规则湿边扩开，短印压在未洇开的余白。",
+      "palette": "seal",
+      "tags": [
+        "国风",
+        "水墨",
+        "东方",
+        "自然"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'ink',source,f,fps})",
+      "cli": "node scripts/render.mjs ink in.mp4 out.mp4"
+    },
+    {
+      "id": "film-deco",
+      "kind": "film",
+      "style": "deco",
+      "name": "装饰艺术 · 星轨解印",
+      "family": "orbit",
+      "ms": 3842,
+      "usage": "同心刻环反向旋转，内层菱形收拢，中心留给主体。",
+      "palette": "brass",
+      "tags": [
+        "ArtDeco",
+        "奢华",
+        "魔法",
+        "星轨"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'deco',source,f,fps})",
+      "cli": "node scripts/render.mjs deco in.mp4 out.mp4"
+    },
+    {
+      "id": "film-y2k",
+      "kind": "film",
+      "style": "y2k",
+      "name": "千禧银饰 · 星轨解印",
+      "family": "orbit",
+      "ms": 3026,
+      "usage": "同心刻环反向旋转，内层菱形收拢，中心留给主体。",
+      "palette": "lilac",
+      "tags": [
+        "Y2K",
+        "千禧",
+        "魔法",
+        "星轨"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'y2k',source,f,fps})",
+      "cli": "node scripts/render.mjs y2k in.mp4 out.mp4"
+    },
+    {
+      "id": "film-soft",
+      "kind": "film",
+      "style": "soft",
+      "name": "柔形玩具 · 花瓣扉页",
+      "family": "rose",
+      "ms": 3990,
+      "usage": "椭圆画窗从中间扩开，花瓣绕开中心，四芒星轮流亮起。",
+      "palette": "pool",
+      "tags": [
+        "软糖",
+        "黏土",
+        "少女漫",
+        "柔光"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'soft',source,f,fps})",
+      "cli": "node scripts/render.mjs soft in.mp4 out.mp4"
+    },
+    {
+      "id": "film-letterpress",
+      "kind": "film",
+      "style": "letterpress",
+      "name": "报刊铅字 · 分栏快门",
+      "family": "columns",
+      "ms": 2756,
+      "usage": "竖栏按基线错开落下，末栏封边，标题贴左。",
+      "palette": "news",
+      "tags": [
+        "报纸",
+        "印刷",
+        "排版",
+        "网格"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'letterpress',source,f,fps})",
+      "cli": "node scripts/render.mjs letterpress in.mp4 out.mp4"
+    },
+    {
+      "id": "film-dream",
+      "kind": "film",
+      "style": "dream",
+      "name": "幻梦流体 · 浮光波窗",
+      "family": "tide",
+      "ms": 5896,
+      "usage": "水面起伏揭开画面，逆光气泡向上漂离。",
+      "palette": "orchid",
+      "tags": [
+        "梦核",
+        "渐变",
+        "水下",
+        "梦境"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'dream',source,f,fps})",
+      "cli": "node scripts/render.mjs dream in.mp4 out.mp4"
+    },
+    {
+      "id": "film-space",
+      "kind": "film",
+      "style": "space",
+      "name": "深空航行 · 银幕开幅",
+      "family": "gate",
+      "ms": 4480,
+      "usage": "上下遮幅向外退，画面向深处缓推，底边留出片名。",
+      "palette": "marine",
+      "tags": [
+        "星空",
+        "宇宙",
+        "电影"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'space',source,f,fps})",
+      "cli": "node scripts/render.mjs space in.mp4 out.mp4"
+    },
+    {
+      "id": "film-botanical",
+      "kind": "film",
+      "style": "botanical",
+      "name": "植物图鉴 · 水墨渗边",
+      "family": "wash",
+      "ms": 4760,
+      "usage": "墨口沿不规则湿边扩开，短印压在未洇开的余白。",
+      "palette": "fern",
+      "tags": [
+        "森系",
+        "自然",
+        "国风"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'botanical',source,f,fps})",
+      "cli": "node scripts/render.mjs botanical in.mp4 out.mp4"
+    },
+    {
+      "id": "film-terminal",
+      "kind": "film",
+      "style": "terminal",
+      "name": "复古终端 · 扫描解锁",
+      "family": "scope",
+      "ms": 2408,
+      "usage": "扫描面下移，游标从边框收进焦点，读数格停住。",
+      "palette": "amber",
+      "tags": [
+        "CRT",
+        "终端",
+        "HUD",
+        "科幻"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'terminal',source,f,fps})",
+      "cli": "node scripts/render.mjs terminal in.mp4 out.mp4"
+    },
+    {
+      "id": "film-kawaii",
+      "kind": "film",
+      "style": "kawaii",
+      "name": "奶油手帐 · 花瓣扉页",
+      "family": "rose",
+      "ms": 4028,
+      "usage": "椭圆画窗从中间扩开，花瓣绕开中心，四芒星轮流亮起。",
+      "palette": "peach",
+      "tags": [
+        "可爱",
+        "手账",
+        "少女漫",
+        "柔光"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'kawaii',source,f,fps})",
+      "cli": "node scripts/render.mjs kawaii in.mp4 out.mp4"
+    },
+    {
+      "id": "film-blueprint",
+      "kind": "film",
+      "style": "blueprint",
+      "name": "工程蓝图 · 扫描解锁",
+      "family": "scope",
+      "ms": 3080,
+      "usage": "扫描面下移，游标从边框收进焦点，读数格停住。",
+      "palette": "indigo",
+      "tags": [
+        "工程",
+        "蓝图",
+        "HUD",
+        "科幻"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'blueprint',source,f,fps})",
+      "cli": "node scripts/render.mjs blueprint in.mp4 out.mp4"
+    },
+    {
+      "id": "film-couture",
+      "kind": "film",
+      "style": "couture",
+      "name": "高定画册 · 书页留白",
+      "family": "folio",
+      "ms": 5376,
+      "usage": "画面从外侧展卷，空侧落一笔短线后显题。",
+      "palette": "ruby",
+      "tags": [
+        "时尚",
+        "杂志",
+        "人文",
+        "片名"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'couture',source,f,fps})",
+      "cli": "node scripts/render.mjs couture in.mp4 out.mp4"
+    },
+    {
+      "id": "film-rave",
+      "kind": "film",
+      "style": "rave",
+      "name": "地下舞场 · 斜带追切",
+      "family": "speed",
+      "ms": 1242,
+      "usage": "斜带扫出实拍，短促反冲后追线沿边缘退出。",
+      "palette": "laser",
+      "tags": [
+        "音乐",
+        "派对",
+        "运动",
+        "极速"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'rave',source,f,fps})",
+      "cli": "node scripts/render.mjs rave in.mp4 out.mp4"
+    },
+    {
+      "id": "film-city",
+      "kind": "film",
+      "style": "city",
+      "name": "城市流行 · 车窗逆光",
+      "family": "rail",
+      "ms": 4370,
+      "usage": "窗柱快速经过，远线慢移，低角度日光留在玻璃上。",
+      "palette": "sky",
+      "tags": [
+        "CityPop",
+        "都市",
+        "校园",
+        "城市"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'city',source,f,fps})",
+      "cli": "node scripts/render.mjs city in.mp4 out.mp4"
+    },
+    {
+      "id": "film-noir",
+      "kind": "film",
+      "style": "noir",
+      "name": "黑色电影 · 银幕开幅",
+      "family": "gate",
+      "ms": 4880,
+      "usage": "上下遮幅向外退，画面向深处缓推，底边留出片名。",
+      "palette": "film",
+      "tags": [
+        "电影",
+        "黑白",
+        "宇宙"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'noir',source,f,fps})",
+      "cli": "node scripts/render.mjs noir in.mp4 out.mp4"
+    },
+    {
+      "id": "film-memphis",
+      "kind": "film",
+      "style": "memphis",
+      "name": "孟菲斯 · 错版拼贴",
+      "family": "print",
+      "ms": 2024,
+      "usage": "偏版色纸反向滑入，照片跳两格套准，角标压在纸上。",
+      "palette": "lemon",
+      "tags": [
+        "波普",
+        "孟菲斯",
+        "拼贴",
+        "印刷"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'memphis',source,f,fps})",
+      "cli": "node scripts/render.mjs memphis in.mp4 out.mp4"
+    },
+    {
+      "id": "film-ocean",
+      "kind": "film",
+      "style": "ocean",
+      "name": "水下微光 · 浮光波窗",
+      "family": "tide",
+      "ms": 5764,
+      "usage": "水面起伏揭开画面，逆光气泡向上漂离。",
+      "palette": "lagoon",
+      "tags": [
+        "海洋",
+        "水下",
+        "梦境"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'ocean',source,f,fps})",
+      "cli": "node scripts/render.mjs ocean in.mp4 out.mp4"
+    },
+    {
+      "id": "film-riso",
+      "kind": "film",
+      "style": "riso",
+      "name": "孔版双色 · 错版拼贴",
+      "family": "print",
+      "ms": 2277,
+      "usage": "偏版色纸反向滑入，照片跳两格套准，角标压在纸上。",
+      "palette": "plum",
+      "tags": [
+        "Riso",
+        "孔版",
+        "拼贴",
+        "印刷"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'riso',source,f,fps})",
+      "cli": "node scripts/render.mjs riso in.mp4 out.mp4"
+    },
+    {
+      "id": "film-industrial",
+      "kind": "film",
+      "style": "industrial",
+      "name": "工业铭牌 · 装甲开舱",
+      "family": "launch",
+      "ms": 2184,
+      "usage": "上下装甲错齿开合，边缘能源条逐段蓄满。",
+      "palette": "copper",
+      "tags": [
+        "工业",
+        "机械",
+        "机甲",
+        "出击"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'industrial',source,f,fps})",
+      "cli": "node scripts/render.mjs industrial in.mp4 out.mp4"
+    },
+    {
+      "id": "film-minimal",
+      "kind": "film",
+      "style": "minimal",
+      "name": "极简白盒 · 书页留白",
+      "family": "folio",
+      "ms": 4788,
+      "usage": "画面从外侧展卷，空侧落一笔短线后显题。",
+      "palette": "snow",
+      "tags": [
+        "极简",
+        "产品",
+        "人文",
+        "片名"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'minimal',source,f,fps})",
+      "cli": "node scripts/render.mjs minimal in.mp4 out.mp4"
+    },
+    {
+      "id": "film-motorsport",
+      "kind": "film",
+      "style": "motorsport",
+      "name": "竞速赛道 · 斜带追切",
+      "family": "speed",
+      "ms": 1224,
+      "usage": "斜带扫出实拍，短促反冲后追线沿边缘退出。",
+      "palette": "lava",
+      "tags": [
+        "竞速",
+        "体育",
+        "运动",
+        "极速"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'motorsport',source,f,fps})",
+      "cli": "node scripts/render.mjs motorsport in.mp4 out.mp4"
+    },
+    {
+      "id": "film-craft",
+      "kind": "film",
+      "style": "craft",
+      "name": "手工装帧 · 书页留白",
+      "family": "folio",
+      "ms": 4872,
+      "usage": "画面从外侧展卷，空侧落一笔短线后显题。",
+      "palette": "flax",
+      "tags": [
+        "手工",
+        "纸本",
+        "人文",
+        "片名"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'craft',source,f,fps})",
+      "cli": "node scripts/render.mjs craft in.mp4 out.mp4"
+    },
+    {
+      "id": "film-pixel",
+      "kind": "film",
+      "style": "pixel",
+      "name": "像素街机 · 扫描解锁",
+      "family": "scope",
+      "ms": 2128,
+      "usage": "扫描面下移，游标从边框收进焦点，读数格停住。",
+      "palette": "matrix",
+      "tags": [
+        "像素",
+        "游戏",
+        "HUD",
+        "科幻"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'pixel',source,f,fps})",
+      "cli": "node scripts/render.mjs pixel in.mp4 out.mp4"
+    },
+    {
+      "id": "film-isometric",
+      "kind": "film",
+      "style": "isometric",
+      "name": "轴测积木 · 轴测拼台",
+      "family": "blocks",
+      "ms": 2418,
+      "usage": "三条立体图块依次落下，拼成倾斜的完整画面。",
+      "palette": "pool",
+      "tags": [
+        "3D",
+        "立体",
+        "轴测",
+        "拼装",
+        "拼块",
+        "侧壁"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'isometric',source,f,fps})",
+      "cli": "node scripts/render.mjs isometric in.mp4 out.mp4"
+    },
+    {
+      "id": "film-porcelain",
+      "kind": "film",
+      "style": "porcelain",
+      "name": "浮雕瓷 · 瓷盘浮雕",
+      "family": "cameo",
+      "ms": 3894,
+      "usage": "盘心由斜转正，掠射光扫过凸起的瓷沿，画心保持清晰。",
+      "palette": "snow",
+      "tags": [
+        "3D",
+        "立体",
+        "陶瓷",
+        "浮雕",
+        "侧光",
+        "盘心"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'porcelain',source,f,fps})",
+      "cli": "node scripts/render.mjs porcelain in.mp4 out.mp4"
+    },
+    {
+      "id": "film-facets",
+      "kind": "film",
+      "style": "facets",
+      "name": "折面棱镜 · 晶面聚合",
+      "family": "prism",
+      "ms": 2064,
+      "usage": "六块斜面围拢，边缘折射逐渐减弱，中心连成完整画面。",
+      "palette": "laser",
+      "tags": [
+        "3D",
+        "立体",
+        "棱镜",
+        "晶体",
+        "分光",
+        "晶面"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'facets',source,f,fps})",
+      "cli": "node scripts/render.mjs facets in.mp4 out.mp4"
+    },
+    {
+      "id": "film-liquid-glass",
+      "kind": "film",
+      "style": "liquid-glass",
+      "name": "液态玻璃 · 水滴透镜",
+      "family": "lens",
+      "ms": 3960,
+      "usage": "透明水滴横穿画面，放大局部并收紧弧形反光。",
+      "palette": "marine",
+      "tags": [
+        "3D",
+        "立体",
+        "液态",
+        "玻璃",
+        "liquid",
+        "glass",
+        "透镜",
+        "折射",
+        "水滴"
+      ],
+      "inputs": [
+        "source"
+      ],
+      "video": "renderShot(ctx,{style:'liquid-glass',source,f,fps})",
+      "cli": "node scripts/render.mjs liquid-glass in.mp4 out.mp4"
+    }
+  ]
+}
