@@ -282,11 +282,11 @@ renderShot(ctx,{style,source,next,f,fps,frames,mode:'dark',threshold:126,softnes
 
 ### 直接转制本地视频
 
-离线脚本需要 Node 22、ffmpeg、ffprobe、playwright-core 和支持 Uint8Array Base64 的 Chromium。`PLAYWRIGHT_CORE` 指向已安装包，`CHROMIUM` 指向浏览器可执行文件。当前主机可用：
+离线脚本需要 Node 22、ffmpeg、ffprobe、playwright-core 和支持 Uint8Array Base64 的 Chromium。`PLAYWRIGHT_CORE` 指向已安装包，`CHROMIUM` 指向浏览器可执行文件：
 
 ```sh
-export PLAYWRIGHT_CORE=$HOME/projects/ai-cardgame-planning/tools/ui-shots/node_modules/playwright-core
-export CHROMIUM=$HOME/.cache/ms-playwright/chromium_headless_shell-1255/chrome-headless-shell-linux64/chrome-headless-shell
+export PLAYWRIGHT_CORE=/path/to/node_modules/playwright-core
+export CHROMIUM=/path/to/chrome-headless-shell
 node scripts/render.mjs shadow-play A.mp4 cut.mp4 --next B.mp4 --mode dark --threshold 126 --softness 8 --anchor 0.45,0.48
 node scripts/render.mjs anime fight.mp4 burst.mp4 --size 720x1280 --fps 24 --title '最后一击'
 node scripts/render.mjs after-school station.mp4 window.mp4 --palette sunset
