@@ -4,7 +4,7 @@
 
 **给 AI 编码代理用的动效组件库：按风格和场景检索，拿到就能跑的代码。**
 
-41 套设计风格 · 37 组色板 · 160 个单项动效 · 32 套整段编排 · 6 类主题控件 · 41 套剪影 MV 镜头 · 零依赖原生 ESM
+41 套设计风格 · 37 组色板 · 166 个单项动效 · 33 套整段编排 · 13 类主题控件 · 41 套视频预设 · 3 款 WebGL 模型
 
 [![在线演示](https://img.shields.io/badge/demo-GitHub%20Pages-ff4a24?style=flat-square)](https://xiaobo2010.github.io/motion-forge/)
 [![License](https://img.shields.io/badge/license-MITNC--1.0-d97706?style=flat-square)](LICENSE)
@@ -17,24 +17,20 @@
 
 ## 它解决什么问题
 
-AI 写动效经常翻车：只会 `opacity` 加 `translate`，或者把一堆特效叠在同一个标题上。网页和视频又各写一套时间轴，换个设计风格就得从头调。
-
-Motion Forge 把动效拆成一份**可检索的清单**：每个组件都带有 id、时长、建议对拍点、目标类型、性能成本、视觉强度，以及可以直接粘贴的网页与逐帧调用。风格、色板、控件和镜头各有清单，组合规则写在手册里。代理只查需要的组件，不把整份 JSON 塞进上下文。
-
-它不是 npm 动画框架。没有安装步骤、打包器或运行时依赖：把 `motion.mjs` 复制进项目，原生 ESM 直接跑。
+网页播放和视频逐帧渲染共用一套时间轴。按场景检索，单项动效会给出时长、建议对拍点、目标类型、相对成本和调用示例。选好 ID 后，用 `--files` 查看项目需要的文件和体积。原生 ESM 无需安装，React 封装和离线 MP4 转制按需使用。
 
 ## 先看一眼
 
 - **在线预览**：[xiaobo2010.github.io/motion-forge](https://xiaobo2010.github.io/motion-forge/)
-- **离线单文件**：下载 [`docs/index.html`](docs/index.html)（约 208 KB），双击打开即可。`file://` 直接运行，不访问网络。
+- **离线单文件**：下载 [`docs/index.html`](docs/index.html)，双击打开即可。`file://` 直接运行，不访问网络。
 
-演示把 41 套风格里的 15 套代表风格、41 套主题控件、41 套剪影 MV 镜头、40 个单项动效示例、4 套整套编排和片头片尾全部内联进一个 HTML。
+在预览页切换 41 套风格、37 组色板和画质。3D 舞台可对照浮雕牌、切面宝石和星仪，游戏区可单独触发抽牌、翻牌、稀有揭示、命中、施法和状态变化。移动端自动使用轻量档，也可以手动切回完整档。
 
 <div align="center">
 <table>
 <tr>
 <td><img src="docs/screenshots/styles.png" alt="风格与色板演示" width="420"></td>
-<td><img src="docs/screenshots/cinema.png" alt="剪影 MV 镜头演示" width="420"></td>
+<td><img src="docs/screenshots/cinema.png" alt="轴测拼合镜头演示" width="420"></td>
 </tr>
 </table>
 </div>
@@ -45,32 +41,36 @@ Motion Forge 把动效拆成一份**可检索的清单**：每个组件都带有
 |---|---|---|
 | 设计风格 | 41 套，含 4 套 3D 材质（轴测积木、浮雕瓷、折面棱镜、液态玻璃） | `themes.mjs` |
 | 色板 | 37 组，41 × 37 = 1517 种主题组合 | `themes.mjs` |
-| 单项动效 | 160 个，22 个 family | `motion.mjs` / `manifest.json` |
-| 整段编排 | 32 套，按轨道拼好 | `motion.mjs` / `manifest.json` |
-| 主题控件 | 卡片、按钮、徽标、输入、进度条、切换按钮，41 套风格 | `kit.mjs` |
-| 剪影 MV 镜头 | 41 套预设，18 个镜头族 | `cinema.mjs` |
+| 单项动效 | 166 个，23 个 family | `motion.mjs` / `manifest.json` |
+| 整段编排 | 33 套，含 `game-reveal` | `motion.mjs` / `manifest.json` |
+| 主题控件 | 6 类基础控件，另有弹窗、导航、表格、骨架屏、通知、页面切换和图表 | `kit.mjs` |
+| 网格模型 | 3 个模型，各有 41 套主题纹样，支持 Canvas 轻量版 | `model.mjs` |
+| 卡点与 QC | BPM 或外部节拍、字幕、音效标记、带时间码的 PNG 接触表和 JSON 报告 | `timeline.mjs` / `scripts/qc.mjs` |
+| 视频镜头 | 41 套预设，18 个镜头族，含剪影 MV | `cinema.mjs` |
 | React 逐帧封装 | `FrameMotion` 与 `Particles` | `FrameMotion.jsx` |
-| 透明素材 | 星轨魔法阵 / GOC 奇术打击整套 24 秒演出 | `assets/grimoire/` |
+| 场景与透明素材 | GOC 奇术打击 24 秒演出和 4 件独立透明 WebP | `assets/grimoire/` |
 
 ## 安装
 
 ### 作为 Agent Skill 使用
 
-把整个仓库放进支持 `SKILL.md` 的 Skill 目录：
+将 Skill 装到独立目录，演示页和仓库元数据留在源码目录：
 
 ```sh
-git clone https://github.com/xiaobo2010/motion-forge.git
-cp -r motion-forge ~/.config/opencode/skills/motion-forge
-# 也可以是你的 Claude Code / 其他 Agent 的 skills 目录
+git clone https://github.com/xiaobo2010/motion-forge.git && cd motion-forge
+dest="$HOME/.config/opencode/skills/motion-forge"
+mkdir -p "$(dirname "$dest")"
+mkdir "$dest" && cp -R SKILL.md MANUAL.md LICENSE *.mjs *.d.mts FrameMotion.* \
+  *manifest.json *-sheet.png scripts tests references assets "$dest/"
 ```
 
-代理先读 [`SKILL.md`](SKILL.md)，按需查 [`MANUAL.md`](MANUAL.md) 的具体章节，用 `scripts/find.mjs` 检索组件。检索脚本需要 Node 20+。
+以上是首次安装示例，目标已存在时不会写入。更新前比较两处文件，保留本地定制。代理先读 [`SKILL.md`](SKILL.md)，按需查[选型索引](references/selection.md)和[手册](MANUAL.md)。检索脚本需要 Node 20+。
 
 ### 放进项目运行
 
 ```sh
 mkdir -p src/motion
-cp -n motion.mjs motion.d.mts themes.mjs themes.d.mts src/motion/
+cp -n LICENSE motion.mjs motion.d.mts themes.mjs themes.d.mts src/motion/
 # 需要主题控件再加上 kit.mjs kit.d.mts；逐帧镜头加 cinema.mjs cinema.d.mts
 ```
 
@@ -87,9 +87,16 @@ node scripts/find.mjs --kind style
 node scripts/find.mjs --kind palette 深色
 node scripts/find.mjs --kind kit --style anime
 node scripts/find.mjs --kind film 二次元
+node scripts/find.mjs --kind asset --style grimoire
+node scripts/find.mjs --files title-strike kit-anime --react --types --json
+node scripts/find.mjs --family game
+node scripts/find.mjs --kind module
+node scripts/export.mjs model-3d game-reveal kit-anime --to src/motion --budget 250000
 ```
 
-完整 ID 返回单条详情：时长、对拍点 `cueMs`、适用目标、参数、性能与无障碍提示，以及可直接复制的 `web` 和 `video` 调用。`--json` 输出完整数组，退出码 0 命中、1 无结果、2 参数有误。
+完整 ID 返回单条详情。`--files` 按一个或多个 ID 列出所需文件，不写入项目；`--types` 加类型声明，`--react` 加 `FrameMotion` 封装。`--json` 输出数组。退出码 0 命中、1 无结果、2 参数、清单或文件有误。
+
+`export.mjs` 默认只检查计划。确认后加 `--apply` 复制文件、许可和配置快照。遇到同名冲突或超出字节预算时不写入。
 
 ## 快速上手
 
@@ -105,7 +112,7 @@ const rays = play('speed-lines', document.querySelector('[data-rays]'), {
 const words = lettering('zip-type', document.querySelector('[data-kicker]'), {delay: 345})
 
 // 卸载或打断
-[impact, rays, words].forEach(h => h.cancel())
+const dispose = () => [impact, rays, words].forEach(h => h.cancel())
 ```
 
 返回的控制器支持 `pause()`、`resume()`、`seek(ms)`、`cancel()` 和 `finished`。`play` 立即写入首态，延迟期间保持首态；网页启动时自动尊重 `prefers-reduced-motion`。`inView` 管首次入视和离屏暂停，`hover` 同时监听指针与键盘焦点，`scrub` 接项目已有的滚动或拖动进度。
@@ -121,7 +128,7 @@ const undo = paint({stage, panel, title, body, label: note, rule}, t)
 const player = sequence(t.recipe, {rule, title, note}, {...t.fx, pace: t.pace})
 ```
 
-换色不改编排：`theme('swiss', 'ion')` 保留瑞士排版和节奏，只换配色与字体。`paint` 只接管传入的槽位，撤销时恢复原始内联样式。
+`theme('swiss', 'ion')` 保留瑞士排版、字体和节奏，只换配色。`paint` 只接管传入的槽位，撤销时恢复原始内联样式。
 
 ### 主题控件
 
@@ -139,12 +146,27 @@ root.classList.remove(className)
 sheet.remove()
 ```
 
-返回一份作用域 CSS 和一个外壳类名。卡片、按钮、徽标、输入、进度条、切换按钮都留在 `mf-*` 作用域里，不重写项目全局样式；不支持 `backdrop-filter` 或用户要求减少透明度时自动降级。
+13 类控件都在 `mf-*` 作用域内。`kit('anime','sakura',{quality:'lite'})` 关掉模糊和扫光等效果。交互、表单校验和焦点仍由项目管理，见[手册第 7 节](MANUAL.md#web-kit)。
+
+### 3D 舞台
+
+```js
+import {createModel} from './motion/model.mjs'
+const view = createModel(canvas, {model:'orrery', style:'deco', quality:'full'})
+view.draw(720)
+view.dispose()
+```
+
+时间单位为毫秒。完整档用 WebGL 绘制真实网格，轻量档和无 WebGL 环境用 Canvas 2D。两者都可按任意顺序取帧。
+
+<img src="docs/screenshots/models.png" alt="同一主题下的浮雕牌、宝石和星仪，左侧为 WebGL，右侧为轻量档" width="100%">
 
 ### 视频逐帧
 
 ```js
 import {scene} from './motion/motion.mjs'
+import {theme} from './motion/themes.mjs'
+const t = theme('claude', 'flax')
 const s = scene('essay-open', f * 1000 / fps, {...t.fx, pace: t.pace})
 // s.title[0]、s.rule[0]、s.note[0] 直接合并进 JSX 样式
 
@@ -157,8 +179,10 @@ React 逐帧组件：
 ```jsx
 import {FrameMotion, Particles} from './motion/FrameMotion.jsx'
 
-<FrameMotion id="anvil" f={f} fps={30} as="h1">最后一击</FrameMotion>
-<FrameMotion id="speed-lines" f={f} fps={30} options={{size: 480}} />
+export const Title = ({f, fps}) => <>
+  <FrameMotion id="anvil" f={f} fps={fps} as="h1">最后一击</FrameMotion>
+  <FrameMotion id="speed-lines" f={f} fps={fps} options={{size: 480}} />
+</>
 ```
 
 命令行转制本地视频（需要 Node 22、ffmpeg、ffprobe、`playwright-core` 和 Chromium，环境变量见手册第 8 节）：
@@ -166,6 +190,13 @@ import {FrameMotion, Particles} from './motion/FrameMotion.jsx'
 ```sh
 node scripts/render.mjs shadow-play A.mp4 out.mp4 --next B.mp4 --mode dark --title '夜航'
 node scripts/render.mjs anime fight.mp4 burst.mp4 --size 720x1280 --fps 24 --title '最后一击'
+```
+
+用[手册第 3 节](MANUAL.md)的 `edit.json` 生成卡点计划和短片接触表。QC 只需要 Node 和带 `drawtext` 的 ffmpeg，输出到新目录。检查 `report.json` 中的输入摘要、切点两侧和重拍前后帧，再判断画面是否合格。
+
+```sh
+node scripts/timeline.mjs edit.json > plan.json
+node scripts/qc.mjs burst.mp4 edit.json qc-v1
 ```
 
 ## 41 套设计风格
@@ -195,33 +226,37 @@ node scripts/render.mjs anime fight.mp4 burst.mp4 --size 720x1280 --fps 24 --tit
 motion-forge/
 ├── SKILL.md                 # Agent 入口索引
 ├── MANUAL.md                # 完整手册（9 节）
-├── motion.mjs               # 160 个动效、32 套编排的运行时
+├── motion.mjs               # 166 个动效、33 套编排的运行时
+├── model.mjs                # WebGL 模型和 Canvas 轻量版
+├── timeline.mjs             # 按全片帧号查询镜头和标记
 ├── themes.mjs               # 41 套风格、37 组色板
-├── kit.mjs                  # 6 类主题控件
-├── cinema.mjs               # Canvas 2D 剪影 MV 镜头
+├── kit.mjs                  # 13 类主题控件
+├── cinema.mjs               # Canvas 2D 视频镜头
 ├── FrameMotion.jsx          # React 逐帧封装
 ├── manifest.json            # 动效与编排清单
 ├── kit.manifest.json        # 控件清单
 ├── video.manifest.json      # 镜头清单
 ├── asset.manifest.json      # 透明素材清单
 ├── assets/grimoire/         # 星轨魔法阵演出与透明素材
-├── scripts/                 # 检索、校验、浏览器检查、视频转制
+├── references/              # 场景选型、验收与交接
+├── scripts/                 # 检索、清单生成、校验、转制命令入口
+├── tests/                   # 取样、接入、控件、镜头与素材检查
 └── docs/                    # 单文件演示页（GitHub Pages）
 ```
 
 ## 校验与构建
 
 ```sh
-node scripts/check.mjs     # 检查 160 个单项、32 套编排、1517 种主题配色
-node scripts/catalog.mjs   # 检查清单与源码一致
+node scripts/catalog.mjs   # 检查三份生成清单及手写素材清单
+node scripts/check.mjs     # 检查动效、编排、配色、检索和空项目接入
 node docs/build.mjs        # 从源码重新生成 docs/index.html
 ```
 
-可选浏览器检查 `node scripts/browser.mjs` 需要已安装的 `playwright-core` 与 Chromium，环境变量 `PLAYWRIGHT_CORE`、`CHROMIUM` 见手册第 5 节。仓库内检查不能替代目标项目上的帧耗和视觉验收。
+`node tests/qc.mjs` 需要 ffmpeg。`node scripts/browser.mjs`、`node docs/check.mjs` 和 `node scripts/bench.mjs` 需要已安装的 `playwright-core` 与 Chromium。环境变量、短片取帧和项目验收见[验收与交接](references/verification.md)。
 
 ## In English
 
-Motion Forge is a zero-dependency motion component library built for AI coding agents. It ships 160 individual effects, 32 multi-track sequences, 41 design styles, 37 palettes, 41 themed UI kits and 41 frame-by-frame cinematic shot presets — searchable through a manifest and runnable as native ESM on the web or in offline frame rendering. Try the [live demo](https://xiaobo2010.github.io/motion-forge/) or open [`docs/index.html`](docs/index.html) locally.
+Motion Forge is a zero-dependency native ESM library for browser playback and offline rendering. It includes 166 effects, 33 sequences, 41 styles, 37 palettes, 13 UI components per style, 41 shot presets and three WebGL models with a Canvas fallback. Try the [live demo](https://xiaobo2010.github.io/motion-forge/) or open [`docs/index.html`](docs/index.html) locally.
 
 ## License
 

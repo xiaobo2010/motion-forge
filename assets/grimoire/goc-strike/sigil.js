@@ -152,9 +152,10 @@
     canvas.width = canvas.height = r * 2 * scale
     return canvas.getContext('2d')
   }
-  function bake(draw, r, palette) {
-    const ink = surface(r, 2)
-    ink.setTransform(2, 0, 0, 2, 2*r, 2*r)
+  function bake(draw, r, palette, lite) {
+    const scale=lite?1:2
+    const ink = surface(r, scale)
+    ink.setTransform(scale, 0, 0, scale, scale*r, scale*r)
     ink.lineJoin = ink.lineCap = 'round'
     draw(ink, palette)
     const glow = surface(r, 1)
@@ -164,7 +165,7 @@
     glow.fillRect(0, 0, r*2, r*2)
     const bloom = surface(r, 1)
     bloom.globalCompositeOperation = 'lighter'
-    for (const blur of [3, 10]) {
+    for (const blur of lite?[5]:[3, 10]) {
       bloom.filter = `blur(${blur}px)`
       bloom.drawImage(glow.canvas, 0, 0)
     }
@@ -180,8 +181,8 @@
     [scripture, 300, .36, .84, .105],
     [crown, 352, .54, 1, -.073]
   ]
-  const cache = [[], []]
-  window.GOCSigil = function(ctx, time, reveal, charge, violet) {
+  const cache = [[], [], [], []]
+  window.GOCSigil = function(ctx, time, reveal, charge, violet, lite=false) {
     if (reveal <= 0) return
     ctx.save()
     const alpha = ctx.globalAlpha
@@ -207,7 +208,7 @@
       for (let j = 0; j < 2; j++) {
         const weight = power * (j ? violet : 1 - violet)
         if (!weight) continue
-        const [ink, bloom] = cache[j][i] ||= bake(draw, r, colors[j])
+        const [ink, bloom] = cache[j+(lite?2:0)][i] ||= bake(draw, r, colors[j], lite)
         ctx.globalAlpha = weight * (.53 + .4 * charge + .065 * pulse)
         ctx.drawImage(bloom, -r, -r, 2*r, 2*r)
         ctx.globalAlpha = weight * (i === 0 ? 1 : .87 + .13 * charge)

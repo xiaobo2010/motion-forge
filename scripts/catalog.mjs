@@ -4,8 +4,16 @@ import {styles,palettes,theme} from '../themes.mjs'
 import {ids,info,sample,tracks,scores} from '../motion.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {validateAssets} from '../tests/assets.mjs'
 
 const source=`
+#game 游戏
+game-draw 弧线抽牌 3M 65 抽卡 卡牌 入场|从右下牌堆斜抽一张，沿弧线抬起，越过中心再落定。|动外层卡框，牌背和牌面留在里面翻转。
+game-flip 腾空翻牌 4M 45 卡牌 3D 揭晓|压低牌背再抛起，侧立时切到正面，落下前轻轻回摆。|依次传入等大重叠的牌背、牌面，顶部留出四分之一牌高。
+game-rare 稀有光冠 4H 16 稀有度 揭示 抽卡|中心先亮，长短光束转开，外圈的菱晶随后散去。|光冠放在卡牌后，色彩取主题的 color 和 alt，稀有度另用文字标明。
+game-hit 受击顿帧 5M 10 攻击 命中 战斗|目标受击时压扁、向右后仰，停一瞬再回摆卸力。|对齐碰撞帧，只动受击角色，血条和伤害数字留在外层。
+game-cast 聚环施法 5H 56 技能 释放 战斗|双环逆向收紧，碎晶旋入中心，一束斜光刺穿圆心后光环扩散。|宿主中心对准施法点，出招声卡在双环最小的一帧。
+game-status 状态获得 2L 32 增益 图标 状态变化|状态图标从下方弹起，略过目标位置，落下后横向撑开再收稳。|图标旁保留状态名和剩余时间，更新数值时不用重播。
 #impact 冲击 2D
 anvil 重锤落版 5L 23 标题 重拍 预告|把短标题从镜头前砸向基线，压扁后反弹一次。|下沿留半个字高，落点对鼓，不要再给字加弹簧。
 piston 活塞冲压 5L 32 低音 封面|先蓄力，再往镜头顶；停住一瞬再回弹。|封面四周预留 14%，避开正在阅读的段落。
@@ -191,6 +199,7 @@ ribbon-rain 彩带雨 4M 37 庆祝 纸屑|扁长彩带抛向半空，翻滚着�
 `
 
 const arrangements={
+  'game-reveal':'稀有卡揭晓|游戏 抽卡 翻牌|card 包住 faces 的牌背和牌面，aura 在卡框后方，badge 在牌面落定时标出稀有度。',
   'essay-open':'随笔开篇|写作 编辑|让线条在标题下走完，正文保持静止，旁注最后展开。',
   'orbit-boot':'星舰自检|科幻 HUD|监视器先开窗，再对准目标，数值放在框外。',
   'cel-break':'分镜突入|二次元 热血|横向分镜中放主体，短标题冲入后才打拟声词。',
@@ -234,12 +243,12 @@ for(const row of source.trim().split('\n')) {
   const e=info(id), {kind,phase,ms,count}=e
   const target={one:'el',pair:'[outgoing, incoming]',group:'items',fx:'host'}[kind]
   const loop=phase==='loop', hover=tags.includes('hover'), scroll=tags.includes('scroll')
-  const web=hover?`hover('${id}', ${target}, {host})`:scroll?`scrub('${id}', ${target})`:loop?`inView('${id}', ${target}${kind==='group'?', {host}':''})`:`play('${id}', ${target})`
+  const web=family==='game'?`play('${id}', ${target}, {quality:'lite'${kind==='fx'?', color, alt':''}})`:hover?`hover('${id}', ${target}, {host})`:scroll?`scrub('${id}', ${target})`:loop?`inView('${id}', ${target}${kind==='group'?', {host}':''})`:`play('${id}', ${target})`
   const video=`frame('${id}', f, fps${loop?(kind==='group'?', {loop:true,count:items.length}':', {loop:true}'):kind==='group'?', {count:items.length}':''})${kind==='one'?'[0]':''}`
   const reduced=kind==='fx'||phase==='exit'?'hidden':kind==='pair'?'incoming':loop||phase==='accent'||id.startsWith('hover-')||id==='scroll-push'?'first':'last'
   const properties=[...new Set(sample(id,0).flatMap(Object.keys))]
   const text=(family==='type'||family==='kinetic'||id==='comic-punch')&&!['line-lift','split-lines'].includes(id)
-  const params=['duration','reduced',...(loop?['loop']:[]),...(kind==='group'?['count']:[]),...(kind==='fx'?['size','color']:[]),...(kind==='fx'&&!['registration','halftone'].includes(id)?['alt']:[]),...(['dust','chips','speed-lines','ink-spray','warp-field','scatter','spark-cross'].includes(id)?['seed']:[]),...(id==='bento'?['columns']:[])]
+  const params=['duration','reduced','quality',...(loop?['loop']:[]),...(kind==='group'?['count']:[]),...(kind==='fx'?['size','color']:[]),...(kind==='fx'&&!['registration','halftone'].includes(id)?['alt']:[]),...(['dust','chips','speed-lines','ink-spray','warp-field','scatter','spark-cross','game-rare','game-cast'].includes(id)?['seed']:[]),...(id==='bento'?['columns']:[])]
   effects.push({...e,name,family,tags:[...new Set([...keywords,...tags])],energy:Number(rank[0]),cost:levels[rank[1]],cueMs:Math.round(ms*Number(beat)/100),motion,usage,target,properties,params,reduced,web,video,...(text?{plainText:`lettering('${id}', el)`}:{})})
 }
 assert.deepEqual(effects.map(e=>e.id).sort(),[...ids].sort())
@@ -249,25 +258,34 @@ const recipes=Object.keys(scores).map(id=>{
   const ms=Math.max(...timeline.map(t=>t.at+t.duration))
   return {id,name,kind:'recipe',family:'score',tags:tags.split(' '),ms,usage,tracks:timeline.map((t,i)=>({...t,kind:list[i].kind,target:list[i].target})),web:`sequence('${id}', {${timeline.map(t=>t.slot).join(', ')}})`,video:`scene('${id}', f*1000/fps, {slots:{${timeline.filter((t,i)=>list[i].kind==='group').map(t=>`${t.slot}:{count:${t.slot}.length}`).join(', ')}}})`}
 })
-const keys=[...effects,...recipes,...styles,...palettes].map(e=>e.id)
+const modules=[
+  {id:'model-3d',kind:'module',name:'真 3D 网格建模',tags:['WebGL','card','gem','orrery','轻量'],files:['model.mjs','themes.mjs'],web:"const view = createModel(canvas,{style:'facets',model:'gem',quality:'full'}); view.draw(ms)"},
+  {id:'timeline',kind:'module',name:'逐帧时间轴',tags:['节拍','卡点','字幕','BPM'],files:['timeline.mjs','motion.mjs'],video:'timelineFrame(plan, f)'}
+]
+const keys=[...effects,...recipes,...styles,...palettes,...modules].map(e=>e.id)
 assert.equal(new Set(keys).size,keys.length,keys.filter((v,i)=>keys.indexOf(v)!==i).join(','))
 for(const style of styles){
   assert.ok(Object.hasOwn(scores,style.recipe),style.id)
   for(const id of style.effects) info(id)
   theme(style.id)
 }
-const manifest={styles:styles.map(s=>({...s,web:`paint({stage,panel,title,body,label,rule},theme('${s.id}'))`,video:`theme('${s.id}')`})),palettes,themeEntry:'themes.mjs',version:1,entry:'motion.mjs',manual:'MANUAL.md',timeUnit:'ms',effects,recipes}
-const kits=styles.map(s=>({id:'kit-'+s.id,kind:'kit',style:s.id,name:s.name,palette:s.palette,tags:s.tags,parts:kitParts,className:kit(s.id).className,web:`kit('${s.id}')`}))
+const manifest={styles:styles.map(s=>({...s,web:`paint({stage,panel,title,body,label,rule},theme('${s.id}'))`,video:`theme('${s.id}')`})),palettes,themeEntry:'themes.mjs',version:1,entry:'motion.mjs',manual:'MANUAL.md',timeUnit:'ms',effects,recipes,modules}
+const partNames={card:'卡片',button:'按钮',badge:'徽标',input:'输入框',meter:'进度条',tab:'切换按钮',dialog:'弹窗',nav:'导航',table:'表格',skeleton:'骨架屏',notice:'通知',page:'页面切换',chart:'图表更新'}
+const kitUsage=`把 className 加到外层容器，css 写入样式表。${kitParts.length} 类控件：${kitParts.map(p=>`${partNames[p]} .mf-${p}`).join('、')}。交互和焦点由页面管理。`
+const kits=styles.map(s=>({id:'kit-'+s.id,kind:'kit',style:s.id,name:s.name,palette:s.palette,tags:s.tags,parts:kitParts,usage:kitUsage,className:kit(s.id).className,web:`const {css, className} = kit('${s.id}'); root.classList.add(className); sheet.textContent = css`}))
 const films=styles.map(s=>{
   const {family,name,ms,usage,tags}=shotInfo(s.id)
   return {id:'film-'+s.id,kind:'film',style:s.id,name:s.name+' · '+name,family,ms,usage,palette:s.palette,tags:[...new Set([...s.tags,...tags])],inputs:family==='relay'?['source','next?']:['source'],video:`renderShot(ctx,{style:'${s.id}',source,f,fps})`,cli:`node scripts/render.mjs ${s.id} in.mp4 out.mp4`}
 })
 assert.deepEqual(shots.flatMap(s=>s.styles).sort(),styles.map(s=>s.id).sort())
-assert.equal(new Set([...keys,...kits.map(k=>k.id),...films.map(f=>f.id)]).size,keys.length+kits.length+films.length)
+const occupied=[...keys,...kits.map(k=>k.id),...films.map(f=>f.id)]
+assert.equal(new Set(occupied).size,keys.length+kits.length+films.length)
+const assetManifest=JSON.parse(readFileSync(new URL('../asset.manifest.json',import.meta.url),'utf8'))
+const assets=validateAssets(assetManifest,occupied,styles)
 const catalogs={'manifest.json':manifest,'kit.manifest.json':{version:1,entry:'kit.mjs',imports:['themes.mjs'],manual:'MANUAL.md#web-kit',kits},'video.manifest.json':{version:1,entry:'cinema.mjs',imports:['themes.mjs'],manual:'MANUAL.md#cinema',timeUnit:'ms',films}}
 for(const [name,content] of Object.entries(catalogs)){
   const url=new URL('../'+name,import.meta.url),json=JSON.stringify(content,null,2)+'\n'
   if(process.argv.includes('--write')) writeFileSync(url,json)
   else assert.equal(readFileSync(url,'utf8'),json,name+' out of sync')
 }
-console.log(`${effects.length} effects, ${recipes.length} scores, ${styles.length} styles, ${palettes.length} palettes, ${kits.length} kits, ${films.length} films, ${shots.length} shot families`)
+console.log(`${effects.length} effects, ${recipes.length} scores, ${styles.length} styles, ${palettes.length} palettes, ${kits.length} kits, ${films.length} films, ${shots.length} shot families, ${assets.assets} assets (${assets.scenes} scenes, ${assets.webp} webp)`)

@@ -1,9 +1,10 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 
 const HELP = `Usage: node scripts/find.mjs [query ...] [options]
+       node scripts/find.mjs --files ID [ID ...] [--types] [--react] [--json]
 
 Search effects, recipes, styles, palettes, kits, films and assets.
 
@@ -13,14 +14,17 @@ Query:
   metadata, excluding web/video example code fields.
 
 Options:
-  --kind <value>     Exact filter on effective kind (recipe selects recipes,
-                     style, palette, kit, film or asset)
+  --kind <value>     effect (or one/pair/group/fx), recipe, style, palette,
+                     kit, film, module or asset
   --style <value>    Select recommended effects, or a kit/film/asset with --kind
   --family <value>   Exact filter on family
   --phase <value>    Exact filter on phase
   --cost <value>     Exact filter on cost
   --energy <1..5>    Exact filter on energy
-  --json             Always print the full result array as JSON
+  --files            List project files for exact IDs, without copying anything
+  --types            Include TypeScript declarations with --files
+  --react            Include FrameMotion and its runtime with --files
+  --json             Print records (or source/target/bytes for --files) as JSON
   --help             Show this help
 
 Output:
@@ -32,7 +36,7 @@ Output:
 Exit codes:
   0  success
   1  no matches
-  2  invalid input or manifest
+  2  invalid input, manifest or required file
 `;
 
 function fail(message) {
@@ -65,8 +69,8 @@ for (let i = 0; i < args.length; i++) {
     opts.help = true;
     continue;
   }
-  if (!flagsDone && arg === '--json') {
-    opts.json = true;
+  if (!flagsDone && ['--json', '--files', '--react', '--types'].includes(arg)) {
+    opts[arg.slice(2)] = true;
     continue;
   }
   if (!flagsDone && arg.startsWith('--')) {
@@ -115,23 +119,79 @@ if (!manifest || typeof manifest !== 'object' || Array.isArray(manifest)) {
   fail('invalid manifest: expected a JSON object');
 }
 
-const entries = [];
-function add(items, section) {
-  if (!Array.isArray(items)) return;
+const byId = new Map();
+function add(items, section, catalog) {
+  if (!Array.isArray(items)) fail(`invalid manifest: expected ${section}s array`);
   for (const item of items) {
-    if (item && typeof item === 'object' && !Array.isArray(item)) entries.push({item, section});
+    if (typeof item?.id !== 'string' || !item.id || byId.has(item.id)) fail(`invalid or duplicate ${section} id: ${item?.id}`);
+    byId.set(item.id, {item, section, catalog});
   }
 }
 for (const [filename, kind] of [['kit.manifest.json','kit'], ['video.manifest.json','film'], ['asset.manifest.json','asset']]) {
   const file = path.resolve(scriptDir, '..', filename);
-  if (!existsSync(file)) continue;
+  if (!existsSync(file)) {
+    if (opts.kind === kind || opts.files || positional.some(id => id.startsWith(kind+'-'))) fail(`missing ${filename}`);
+    console.error(`warning: missing ${filename}, ${kind} results unavailable`);
+    continue;
+  }
   try {
-    add(JSON.parse(readFileSync(file, 'utf8'))[kind+'s'], kind);
+    const catalog = JSON.parse(readFileSync(file, 'utf8'));
+    add(catalog[kind+'s'], kind, catalog);
   } catch (error) { fail(`cannot load ${filename}: ${error.message}`); }
 }
 const sections = ['effect','recipe','style','palette'];
 if (!sections.some(k => Array.isArray(manifest[k+'s']))) fail('invalid manifest: expected entry arrays');
-for (const kind of sections) add(manifest[kind+'s'], kind);
+for (const kind of sections) add(manifest[kind+'s'] ?? [], kind, manifest);
+add(manifest.modules ?? [], 'module', manifest);
+const entries = [...byId.values()];
+
+function listFiles() {
+  if (!positional.length || [...VALUE_FLAGS].some(k => opts[k] !== null)) fail('--files requires exact IDs without search filters');
+  const sources = new Set(['LICENSE']);
+  for (const id of positional) {
+    const entry = byId.get(id);
+    if (!entry) {
+      console.error(`unknown ID: ${id}`);
+      process.exit(1);
+    }
+    const {item, section, catalog} = entry;
+    let files;
+    if (section === 'asset' || section === 'module') files = item.files ?? [item.path];
+    else if (section === 'style' || section === 'palette') files = [catalog.themeEntry];
+    else if (section === 'kit' || section === 'film') {
+      if (!Array.isArray(catalog.imports)) fail(`invalid imports for ${id}`);
+      files = [catalog.entry, ...catalog.imports];
+    } else files = [catalog.entry];
+    if (!Array.isArray(files) || !files.length || files.some(file => typeof file !== 'string' || !file)) fail(`invalid files for ${id}`);
+    for (const file of files) sources.add(file);
+  }
+  if (opts.react) {
+    if (typeof manifest.entry !== 'string') fail('missing motion runtime entry');
+    sources.add(manifest.entry);
+    sources.add('FrameMotion.jsx');
+    if (opts.types) sources.add('FrameMotion.d.ts');
+  }
+  if (opts.types) for (const file of [...sources]) {
+    if (file.endsWith('.mjs')) sources.add(file.slice(0,-4)+'.d.mts');
+  }
+  const targets = new Set();
+  const rows = [...sources].map(source => {
+    if (typeof source !== 'string' || path.isAbsolute(source) || source.split(/[\\/]/).includes('..')) fail(`invalid source: ${source}`);
+    const target = path.basename(source);
+    if (targets.has(target)) fail(`target name conflict: ${target}; use separate directories`);
+    targets.add(target);
+    const stat = statSync(path.resolve(scriptDir, '..', source), {throwIfNoEntry:false});
+    if (!stat?.isFile() || !stat.size) fail(`missing or empty file: ${source}`);
+    return {source, target, bytes:stat.size};
+  });
+  console.log(opts.json ? JSON.stringify(rows,null,2) : rows.map(r => `${r.source} -> ${r.target} (${r.bytes} B)`).join('\n'));
+}
+
+if (opts.files) {
+  listFiles();
+  process.exit(0);
+}
+if (opts.types || opts.react) fail('--types and --react require --files');
 
 function collectValues(value, out) {
   if (value === null || value === undefined) return;
@@ -221,8 +281,8 @@ let baseEntries;
 if (opts.style !== null && ['kit','film','asset'].includes(opts.kind)) {
   baseEntries=entries.filter(e=>e.item.style===opts.style);
 } else if (opts.style !== null) {
-  const styleEntry = entries.find((entry) => entry.section === 'style' && entry.item.id === opts.style);
-  if (!styleEntry) {
+  const styleEntry = byId.get(opts.style);
+  if (styleEntry?.section !== 'style') {
     baseEntries = [];
   } else {
     const effectIds = new Set(

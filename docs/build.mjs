@@ -28,9 +28,13 @@ const kit = inlineModule(read(`${skill}kit.mjs`),
 const cinema = inlineModule(read(`${skill}cinema.mjs`),
   ['shots', 'shotInfo', 'renderShot'],
   'MFCinema', 'cinema.mjs', [[/import\s*\{([^}]+)\}\s*from\s*['"]\.\/themes\.mjs['"]/, 'const {$1}=globalThis.Themes']])
+const model = inlineModule(read(`${skill}model.mjs`),
+  ['createModel'],
+  'MFModel', 'model.mjs', [[/import\s*\{([^}]+)\}\s*from\s*['"]\.\/themes\.mjs['"]/, 'const {$1}=globalThis.Themes']])
 
 const shell = read(`${root}src/shell.html`)
-const style = read(`${root}src/style.css`)
+const style = `${read(`${root}src/style.css`)}\n${read(`${root}src/plates.css`)}`
+const plates = read(`${root}src/plates.js`).replace(/\s*$/, ';')
 const app = read(`${root}src/app.js`)
 
 const html = shell
@@ -39,6 +43,8 @@ const html = shell
   .replace('/*__THEMES__*/', () => themes)
   .replace('/*__KIT__*/', () => kit)
   .replace('/*__CINEMA__*/', () => cinema)
+  .replace('/*__MODEL__*/', () => model)
+  .replace('/*__PLATES__*/', () => plates)
   .replace('/*__APP__*/', () => app)
 
 writeFileSync(`${root}index.html`, html)

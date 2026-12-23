@@ -5,6 +5,8 @@
   const {duration,layers,draw}=window.GOCStrike
   const sky=new Image(), scrub=el('scrub'), hint=el('hint'), verse=el('verse')
   const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+  const quality=new URLSearchParams(location.search).get('quality')
+  const lite=quality==='lite'||(quality!=='full'&&(matchMedia('(pointer: coarse), (max-width: 680px)').matches||navigator.deviceMemory<=4||navigator.hardwareConcurrency<=4||navigator.connection?.saveData))
   const chapters=[[0,'启咏','以星为引，唤醒沉寂的棱晶。'],[3.3,'召印','诸印应召，列于天穹。'],[7.1,'连阵','循光之轨，结成星网。'],[10.5,'成阵','五芒归位，重环相扣。'],[15.5,'蓄能','以联盟之名，解除束缚。'],[18.6,'打击',''],[22.2,'余晖','']]
   const names=['星空与云层','棱晶与星链','卫星符印','五芒星主阵','粒子与打击光束','吟唱字幕']
   const tracks=[...layers,'verse']
@@ -57,7 +59,7 @@
   }
   function render() {
     const t=poster?idle:time
-    draw(ctx,t,{width:w,height:h,sky,visible:[...enabled],poster,reduce:reduced.matches})
+    draw(ctx,t,{width:w,height:h,sky,visible:[...enabled],poster,reduce:reduced.matches,quality:lite?'lite':'full'})
     const i=chapter(time),[start,title,text]=chapters[i],end=chapters[i+1]?.[0]??duration
     const caption=!poster&&enabled.has('verse')?text:''
     if(verse.textContent!==caption)verse.textContent=caption
@@ -70,12 +72,12 @@
     }
   }
   function schedule() {
-    if(!raf&&!document.hidden&&!drag&&(playing||(poster&&!reduced.matches)))raf=requestAnimationFrame(tick)
+    if(!raf&&!document.hidden&&!drag&&(playing||(poster&&!reduced.matches&&!lite)))raf=requestAnimationFrame(tick)
   }
   function tick(now) {
     raf=0
     if(drag||document.hidden||(!playing&&!poster))return
-    if(poster&&now-last<32){schedule();return}
+    if((poster||lite)&&now-last<32){schedule();return}
     const delta=last?Math.max(0,now-last)/1000:0
     last=now
     if(poster)idle+=delta
@@ -107,7 +109,8 @@
   }
   function resize() {
     w=stage.clientWidth;h=stage.clientHeight
-    const ratio=Math.min(2,devicePixelRatio,Math.sqrt(3500000/(w*h)))
+    if(!w||!h)return
+    const ratio=Math.min(lite?1:2,devicePixelRatio,Math.sqrt((lite?480000:3500000)/(w*h)))
     canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)
     ctx.setTransform(canvas.width/w,0,0,canvas.height/h,0,0)
     render()

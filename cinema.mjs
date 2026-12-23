@@ -43,7 +43,7 @@ function draw(c,src,x,y,w,h,z=1,ax=.5,ay=.5,contain=false){
   c.drawImage(src,x+(w-iw*s)*ax,y+(h-ih*s)*ay,iw*s,ih*s)
 }
 const cache=new WeakMap()
-function matte(c,src,w,h,o,bg,fg){
+function matte(c,src,w,h,o,fg){
   const mode=o.mode??'dark',cut=o.threshold??128,soft=o.softness??0
   if(!['dark','light','alpha'].includes(mode)||![cut,soft].every(v=>Number.isFinite(v)&&v>=0&&v<=255)) throw new RangeError('matte settings')
   let m=cache.get(c)
@@ -64,11 +64,12 @@ function matte(c,src,w,h,o,bg,fg){
     }
     m.putImageData(frame,0,0)
   }
-  c.fillStyle=bg;c.fillRect(0,0,w,h)
   return m.canvas
 }
 export function renderShot(c,o){
   const {style,source,next,f,fps,palette,title='',reduced=false,anchor=[.5,.5]}=o
+  const lite=o.quality==='lite'
+  if(o.quality!==undefined&&!lite&&o.quality!=='full')throw new RangeError('quality')
   const q=shotInfo(style),t=theme(style,palette),n=o.frames??Math.max(2,Math.round(q.ms*fps/1000))
   if(!Number.isFinite(fps)||fps<=0||!Number.isFinite(f)||!Number.isInteger(n)||n<2||anchor.length!==2||!anchor.every(v=>Number.isFinite(v)&&v>=0&&v<=1))throw new RangeError('timeline or anchor')
   const w=c.canvas.width,h=c.canvas.height,u=Math.min(w,h),p=reduced?.6:clamp(f/(n-1)),k=q.family
@@ -137,7 +138,7 @@ export function renderShot(c,o){
         const x=margin+(w-2*margin)*smooth(p),y=h*(.46-.07*Math.sin(p*tau))
         const rx=r*(1+.12*Math.sin(p*tau)),ry=r*r/rx
         layer(()=>{
-          for(let i=0;i<10;i++){
+          for(let i=0;i<10;i+=lite?3:1){
             const edge=1-.012*i-.0014*i*i,zoom=1.02+.205*smooth(i/9)
             oval(x,y,rx*edge,ry*edge)
             layer(()=>{c.translate(x,y);c.scale(zoom,zoom);c.translate(-x,-y);photo()})
@@ -156,7 +157,9 @@ export function renderShot(c,o){
       case 'relay':{
         const transition=!!next&&!reduced,back=transition&&p>=.5
         if(back!==!!o.invert){paper=ink;text=bg}
-        const m=matte(c,back?next:source,w,h,o,paper,text)
+        const scale=lite?Math.min(1,320/Math.max(w,h)):1
+        const m=matte(c,back?next:source,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),o,text)
+        if(paper!==bg)block(paper,0,0,w,h)
         const s=transition?smooth((p-.28)/.21)*(1-smooth((p-.54)/.23)):0
         const [x,y]=anchor,z=1+(back?.35:7)*s*s
         if(back){
@@ -173,20 +176,20 @@ export function renderShot(c,o){
         const j=Math.floor(p*18)/18,L=.43*(1-smooth(j/.22)),d=.16*h
         block(ink,0,0,w,h)
         layer(()=>{path([[0,(.24+L)*h],[w,(.08+L)*h],[w,(.79-L)*h],[0,(.95-L)*h]]);photo(j<.12?1.46:j<.22?1.18:1.04)
-          for(let i=0;i<108;i++){
+          for(let i=0;i<(lite?36:108);i++){
             const v=i*2.39996,r=.23+.21*(i%13)/13+.07*enter,ray=(v,l)=>[cx+w*l*Math.cos(v),cy+h*l*Math.sin(v)]
             path([ray(v,.9),ray(v+.011,r),ray(v+.026,.9)],i%3?ink:bg)
           }
         })
         band(h*(.22+L),-d,a,h*.014);band(h*(.953-L),-d,b,h*.017)
-        for(let i=0;i<17;i++)for(let j=0;j<5;j++)oval(w*.03+i*u*.025,u*(.028+j*.022),u*(5-j)*.0016,u*(5-j)*.0016,b)
+        for(let i=0;i<17;i+=lite?2:1)for(let j=0;j<(lite?3:5);j++)oval(w*.03+i*u*.025,u*(.028+j*.022),u*(5-j)*.0016,u*(5-j)*.0016,b)
         break
       }
       case 'rose':{
         const R=.17+.28*enter
         oval(cx,cy,w*R+u*.02,h*R+u*.02,a,u*.002)
         layer(()=>{oval(cx,cy,w*R,h*R);photo(1+.05*p)})
-        for(let i=0;i<26;i++)layer(()=>{
+        for(let i=0;i<26;i+=lite?2:1)layer(()=>{
           const v=tau*i/26+p*.51,r=u*(.012+.016*(i%4)/3)
           c.translate(cx+w*.435*Math.cos(v),cy+h*.427*Math.sin(v));c.rotate(v*3+p)
           if(i%3){c.beginPath();c.moveTo(0,r);c.bezierCurveTo(-r*1.7,-r,-r*.3,-r*1.8,0,-r);c.bezierCurveTo(r*.6,-r*2,r*1.4,0,0,r);c.fillStyle=i%2?a:b;c.fill()}
@@ -216,7 +219,7 @@ export function renderShot(c,o){
         layer(()=>{c.translate(cx,cy)
           for(let i=0;i<3;i++)layer(()=>{const R=u*(.42-i*.055+.14*(1-enter)),color=i===1?b:a
             c.rotate((i===1?-1:1)*(.8*p+1.2*enter));oval(0,0,R,R,color,u*.003)
-            for(let j=0;j<48;j++){c.rotate(tau/48);if(j%6===0)path([[0,-R-u*.03],[u*.012,-R],[0,-R+u*.03],[-u*.012,-R]],color);else block(color,0,-R,u*.002,u*.013)}
+            for(let j=0;j<48;j+=lite?2:1){c.rotate(tau/48*(lite?2:1));if(j%6===0)path([[0,-R-u*.03],[u*.012,-R],[0,-R+u*.03],[-u*.012,-R]],color);else block(color,0,-R,u*.002,u*.013)}
             if(i===2)path([[0,-R],[R,0],[0,R],[-R,0],[0,-R]],color,u*.002)
           })
         });break
@@ -245,7 +248,7 @@ export function renderShot(c,o){
       }
       case 'wash':case 'tide':{
         const wet=k==='wash',edge=[]
-        for(let i=0;i<=120;i++){
+        for(let i=0;i<=120;i+=lite?3:1){
           const x=i/120,y=.04+.98*enter+.026*Math.sin(x*13+p*7)+.019*Math.sin(x*(wet?145:8)-p*9)+.045*Math.sin(x*5+p)
           edge.push(wet?[w*y,h*x]:[w*x,h*(1-y)])
         }

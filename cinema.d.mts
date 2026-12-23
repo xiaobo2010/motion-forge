@@ -9,6 +9,7 @@ export interface Shot {
 export const shots:readonly Shot[]
 export function shotInfo(style:string):Shot & {style:string;palette:string}
 export interface ShotOptions {
+  quality?:'full'|'lite'
   style:string; source:CanvasImageSource; next?:CanvasImageSource; f:number; fps:number; frames?:number
   title?:string; palette?:string; mode?:'dark'|'light'|'alpha'; threshold?:number; softness?:number
   reduced?:boolean; invert?:boolean; fit?:'cover'|'contain'; anchor?:readonly [number,number]

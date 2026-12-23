@@ -1,10 +1,11 @@
 (function () {
   'use strict'
 
-  const {play, lettering, hover, inView, sequence} = globalThis.MF
+  const {play, lettering, hover, inView, sequence, tracks, info, ids, scores, sample} = globalThis.MF
   const {theme, paint, palettes, styles} = globalThis.Themes
-  const {kit} = globalThis.MFKit
+  const {kit, kitParts} = globalThis.MFKit
   const {shots, shotInfo, renderShot} = globalThis.MFCinema
+  const {createModel} = globalThis.MFModel || {}
 
   const $ = (selector, root = document) => root.querySelector(selector)
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)]
@@ -31,9 +32,114 @@
     return host
   }
   const paletteName = id => palettes.find(p => p.id === id)?.name || id
+  const styleName = id => styles.find(item => item.id === id)?.name || id
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const compactQuery = window.matchMedia('(max-width: 780px)')
+  const coarseQuery = window.matchMedia('(pointer: coarse)')
   const cleanups = []
+  const qualityHooks = []
+  const motionHooks = []
   let heroCtrl = null
+
+  const qualitySwitch = $('#qualitySwitch')
+  let qualityMode = 'auto'
+  let quality = 'full'
+
+  function detectLite() {
+    const cores = navigator.hardwareConcurrency || 8
+    const memory = navigator.deviceMemory || 8
+    return compactQuery.matches || coarseQuery.matches || cores <= 4 || memory <= 4
+  }
+
+  function resolveQuality() {
+    return qualityMode === 'auto' ? (detectLite() ? 'lite' : 'full') : qualityMode
+  }
+
+  function qualityLabel() {
+    const effective = quality === 'lite' ? '轻量' : '完整'
+    return qualityMode === 'auto' ? `自动 → ${effective}` : effective
+  }
+
+  function updateQualityUI() {
+    for (const button of $$('button', qualitySwitch)) {
+      const active = button.dataset.quality === qualityMode
+      button.setAttribute('aria-checked', String(active))
+      button.tabIndex = active ? 0 : -1
+    }
+    const label = qualityLabel()
+    const heroSpec = $('#heroSpec')
+    if (heroSpec) heroSpec.textContent = `质量：${label} · motion/themes/kit/cinema/model 已内联 · file:// 直接运行`
+    const qualityNotes = $('#qualityNotes')
+    if (qualityNotes) {
+      const modeText = qualityMode === 'auto'
+        ? `自动模式：当前设备${detectLite() ? '判定为移动端或低端，使用轻量' : '判定为常规设备，使用完整'}。`
+        : `手动固定为${quality === 'lite' ? '轻量' : '完整'}。`
+      qualityNotes.textContent = `${modeText}轻量会降低画布分辨率（DPR 上限 1，镜头最长边 640）、精简模型与特效细节；常驻画布约 30fps，动画时钟按真实时间推进。离屏预览暂停，减弱动态时 3D 只画静帧。`
+    }
+  }
+
+  function setQuality(mode) {
+    if (!['auto', 'lite', 'full'].includes(mode)) return
+    const next = (() => {
+      qualityMode = mode
+      return resolveQuality()
+    })()
+    const changed = next !== quality
+    quality = next
+    updateQualityUI()
+    if (changed) for (const hook of qualityHooks) hook()
+  }
+
+  quality = resolveQuality()
+  updateQualityUI()
+  qualitySwitch.addEventListener('click', event => {
+    const button = event.target.closest('button[data-quality]')
+    if (button) setQuality(button.dataset.quality)
+  })
+  qualitySwitch.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+    const buttons = $$('button', qualitySwitch)
+    const index = buttons.indexOf(document.activeElement)
+    if (index < 0) return
+    event.preventDefault()
+    const nextIndex = (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length
+    buttons[nextIndex].focus()
+    setQuality(buttons[nextIndex].dataset.quality)
+  })
+  for (const query of [compactQuery, coarseQuery]) query.addEventListener?.('change', () => {
+    if (qualityMode === 'auto') setQuality('auto')
+  })
+
+  const filmStyleSet = new Set(shots.flatMap(shot => shot.styles))
+  const scoreCount = Object.keys(scores).length
+  const controlCount = kitParts.length
+
+  const countText = {
+    statMotions: `${ids.length} 单项`,
+    statScores: `${scoreCount} 编排`,
+    statStyles: `${styles.length} 风格`,
+    statPalettes: `${palettes.length} 色板`,
+    statControls: `${controlCount} 控件`,
+    statShots: `${filmStyleSet.size} 镜头`,
+    statFamilies: `${shots.length} 族`
+  }
+  for (const [id, text] of Object.entries(countText)) {
+    const node = $(`#${id}`)
+    if (node) node.textContent = text
+  }
+
+  const setText = (id, text) => {
+    const node = $(`#${id}`)
+    if (node) node.textContent = text
+  }
+  setText('styleCountText', String(styles.length))
+  setText('stageStyleCount', String(styles.length))
+  setText('stagePaletteCount', String(palettes.length))
+  setText('cinemaCountText', String(shots.length))
+  setText('cinemaFamilyText', String(shots.length))
+  setText('cinemaStyleText', String(filmStyleSet.size))
+  setText('scoreTotalText', String(scoreCount))
+  setText('footerCounts', `${ids.length} 单项 / ${scoreCount} 编排 / ${styles.length} 风格 / ${palettes.length} 色板 / ${controlCount} 控件 / ${filmStyleSet.size} 镜头预设`)
 
   /* ============================================================
      hero
@@ -45,10 +151,15 @@
     burst: $('[data-hero-burst]'),
     caption: $('[data-hero-caption]')
   }
+  const heroTracks = tracks('title-strike')
+  const heroDuration = Math.max(...heroTracks.map(track => track.at + track.duration))
+  heroSlots.caption.textContent = `重击片头 · ${heroTracks.length} 轨 / ${heroDuration} MS`
+  let heroVisible = false
 
   function runHero() {
     heroCtrl?.cancel()
     heroCtrl = sequence('title-strike', heroSlots, {
+      quality,
       slots: {
         burst: {
           size: Math.min(window.innerWidth * 0.95, 900),
@@ -57,11 +168,34 @@
         }
       }
     })
+    if (!heroVisible) heroCtrl.pause()
   }
 
+  const heroIO = new IntersectionObserver(entries => {
+    heroVisible = entries.some(entry => entry.isIntersecting)
+    if (heroVisible) {
+      if (heroCtrl) heroCtrl.resume()
+      else runHero()
+    } else {
+      heroCtrl?.pause()
+    }
+  }, {threshold: 0.15})
+  heroIO.observe(heroSlots.camera)
   $('#heroReplay').addEventListener('click', runHero)
   runHero()
-  cleanups.push(() => heroCtrl?.cancel())
+  cleanups.push(() => {
+    heroIO.disconnect()
+    heroCtrl?.cancel()
+  })
+  const restartHero = () => {
+    if (heroVisible) runHero()
+    else {
+      heroCtrl?.cancel()
+      heroCtrl = null
+    }
+  }
+  qualityHooks.push(restartHero)
+  motionHooks.push(restartHero)
 
   /* ============================================================
      style themes
@@ -208,7 +342,11 @@
       usage: '圆形和矩形各占一格，共用一条水平轴。图形拼完再摆上栏名。',
       html: `
         <div class="bh-wrap" data-theme="panel">
-          <div class="bh-matrix" data-seq="matrix"></div>
+          <div class="bh-matrix" data-seq="matrix">
+            <div class="bh-static" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
           <div class="bh-side">
             <span data-theme="label" data-seq="label">形态习作</span>
             <div class="bh-title" data-theme="title" data-seq="title" aria-label="形态习作"></div>
@@ -434,15 +572,17 @@
   ]
 
   const styleGrid = $('#styleGrid')
+  const styleDemoMap = new Map(styleDemos.map(demo => [demo.id, demo]))
 
-  for (const demo of styleDemos) {
+  for (const [styleIndex, style] of styles.entries()) {
+    const demo = styleDemoMap.get(style.id) || globalThis.makeThemePlate(style, styleIndex)
     const card = make('article', 'style-card')
     card.dataset.style = demo.id
     card.innerHTML = `
       <div class="style-stage" data-style="${demo.id}"></div>
       <div class="style-meta">
         <div class="style-head">
-          <h3>${styles.find(item => item.id === demo.id)?.name || demo.id}</h3>
+          <h3>${style.name}</h3>
           <code class="style-code"></code>
         </div>
         <p class="style-usage">${demo.usage}</p>
@@ -472,22 +612,34 @@
     let current = null
     let ctrl = null
     let undo = null
+    let visible = false
+    const staticNode = $('.bh-static', stage)
 
     const cancel = () => {
       if (ctrl) {
         ctrl.cancel()
         ctrl = null
       }
+      stage.classList.remove('is-animating')
     }
 
     const runSequence = () => {
       cancel()
       const t = current
-      const options = {...t.fx, pace: t.pace}
+      const options = {...t.fx, pace: t.pace, quality}
       if (demo.fx) {
         options.slots = Object.fromEntries(Object.entries(demo.fx).map(([slot, opts]) => [slot, {...opts, ...t.fx}]))
       }
-      ctrl = sequence(t.recipe, targets, options)
+      const seq = sequence(t.recipe, targets, options)
+      ctrl = seq
+      if (staticNode && !motionQuery.matches) {
+        stage.classList.add('is-animating')
+        seq.finished.then(results => {
+          if (ctrl === seq && results.every(result => result === 'finished')) {
+            stage.classList.remove('is-animating')
+          }
+        })
+      }
     }
 
     const applyPalette = paletteId => {
@@ -525,12 +677,17 @@
     })
 
     const io = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        io.disconnect()
-        runSequence()
-      }
-    }, {threshold: 0.3})
+      visible = entries.some(entry => entry.isIntersecting)
+      if (visible) runSequence()
+      else cancel()
+    }, {threshold: 0.25})
     io.observe(stage)
+    const restartDemo = () => {
+      if (visible) runSequence()
+      else cancel()
+    }
+    qualityHooks.push(restartDemo)
+    motionHooks.push(restartDemo)
 
     cleanups.push(() => {
       io.disconnect()
@@ -547,6 +704,8 @@
 
   const kitRoot = $('#kitRoot')
   const kitBoard = $('#kitBoard')
+  const widgetBoard = $('#widgetBoard')
+  const kitScopes = $$('[data-kit-scope]')
   const kitCode = $('#kitCode')
   const kitStyleChips = $('#kitStyleChips')
   const kitPaletteChips = $('#kitPaletteChips')
@@ -554,22 +713,32 @@
   const kitDefaultPalette = styleId => styles.find(item => item.id === styleId)?.palette
   let kitStyleId = styles.find(item => item.id === 'anime') ? 'anime' : styles[0].id
   let kitPaletteId = kitDefaultPalette(kitStyleId)
+  const stageStyleKeys = ['backgroundColor', 'backgroundImage', 'backgroundSize', 'color', 'fontFamily', 'lineHeight']
 
   function applyKit() {
-    const result = kit(kitStyleId, kitPaletteId)
+    const result = kit(kitStyleId, kitPaletteId, {quality})
     if (!kitSheet) {
       kitSheet = document.createElement('style')
       kitSheet.dataset.mfKit = ''
       document.head.append(kitSheet)
     }
     kitSheet.textContent = result.css
-    kitRoot.className = result.className
-    const t = theme(kitStyleId, kitPaletteId)
-    for (const key of ['backgroundColor', 'backgroundImage', 'backgroundSize', 'color', 'fontFamily', 'lineHeight']) {
-      kitBoard.style[key] = ''
+    for (const scope of kitScopes) {
+      scope.classList.remove(...[...scope.classList].filter(name => name.startsWith('mf-kit-')))
+      scope.classList.add(result.className)
     }
-    Object.assign(kitBoard.style, t.stage)
-    kitCode.textContent = `kit('${kitStyleId}'${kitPaletteId === kitDefaultPalette(kitStyleId) ? '' : `, '${kitPaletteId}'`}) → .${result.className}`
+    const t = theme(kitStyleId, kitPaletteId)
+    for (const board of [kitBoard, widgetBoard]) {
+      for (const key of stageStyleKeys) board.style[key] = ''
+      Object.assign(board.style, t.stage)
+      board.style.setProperty('--mf-accent', t.colors.accent)
+      board.style.setProperty('--mf-alt', t.colors.alt)
+      board.style.setProperty('--mf-ink', t.colors.ink)
+      board.style.setProperty('--mf-bg', t.colors.bg)
+      board.style.setProperty('--mf-surface', t.colors.surface)
+      board.style.setProperty('--mf-on-accent', t.colors.onAccent)
+    }
+    kitCode.textContent = `kit('${kitStyleId}', '${kitPaletteId}', {quality: '${quality}'}) → .${result.className}`
     for (const chip of kitStyleChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.style === kitStyleId))
     for (const chip of kitPaletteChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.palette === kitPaletteId))
   }
@@ -602,6 +771,7 @@
   }
 
   applyKit()
+  qualityHooks.push(applyKit)
 
   const kitTab = $('.mf-tab', kitRoot)
   kitTab.addEventListener('click', () => {
@@ -616,10 +786,596 @@
     kitMeter.value = next
   })
 
+  const businessDialog = $('#businessDialog')
+  const dialogStatus = $('#dialogStatus')
+  const openDialog = () => {
+    if (typeof businessDialog.showModal === 'function') {
+      if (!businessDialog.open) businessDialog.showModal()
+    } else {
+      businessDialog.setAttribute('open', '')
+    }
+    dialogStatus.textContent = '已打开'
+  }
+  const closeDialog = () => {
+    if (typeof businessDialog.close === 'function') businessDialog.close()
+    else businessDialog.removeAttribute('open')
+    dialogStatus.textContent = '已关闭'
+  }
+  for (const button of $$('[data-action="open-dialog"]')) button.addEventListener('click', openDialog)
+  for (const button of $$('[data-action="close-dialog"]')) button.addEventListener('click', closeDialog)
+  businessDialog.addEventListener('close', () => { dialogStatus.textContent = '已关闭' })
+  businessDialog.addEventListener('click', event => {
+    if (event.target === businessDialog) closeDialog()
+  })
+
+  const businessNav = $('#businessNav')
+  const businessPage = $('#businessPage')
+  const businessPageBody = $('#businessPageBody')
+  const pageOrder = ['overview', 'orders', 'settings']
+  const pageContent = {
+    overview: ['概览', '今天有 3 条待处理事项，最近的发布窗口在 14:00。'],
+    orders: ['订单', '本周新增 12 笔订单，其中 2 笔等待确认。'],
+    settings: ['设置', '通知摘要保持开启，页面切换不刷新整页。']
+  }
+  let currentPage = 'overview'
+  function setPage(pageId, replay = true) {
+    const page = pageContent[pageId] ? pageId : 'overview'
+    currentPage = page
+    const [title, body] = pageContent[page]
+    businessPage.dataset.page = page
+    businessPageBody.innerHTML = `<strong>${title}</strong><br>${body}`
+    if (replay && !motionQuery.matches && quality !== 'lite') {
+      businessPage.style.animation = 'none'
+      void businessPage.offsetWidth
+      businessPage.style.animation = ''
+    }
+    for (const button of $$('button[data-page]', businessNav)) {
+      if (button.dataset.page === page) button.setAttribute('aria-current', 'page')
+      else button.removeAttribute('aria-current')
+    }
+  }
+  for (const button of $$('button[data-page]', businessNav)) {
+    button.addEventListener('click', () => setPage(button.dataset.page))
+  }
+  for (const button of $$('[data-action="next-page"]', businessPage)) {
+    button.addEventListener('click', () => {
+      const next = (pageOrder.indexOf(currentPage) + 1) % pageOrder.length
+      setPage(pageOrder[next])
+    })
+  }
+  setPage('overview', false)
+
+  const businessTable = $('#businessTable')
+  const tableStatus = $('#tableStatus')
+  const tableBody = $('tbody', businessTable)
+  let sortKey = null
+  let sortDirection = 1
+  for (const header of $$('th[data-sort]', businessTable)) {
+    const applySort = () => {
+      const key = header.dataset.sort
+      if (sortKey === key) sortDirection *= -1
+      else { sortKey = key; sortDirection = 1 }
+      const rows = [...tableBody.children]
+      rows.sort((a, b) => {
+        const left = key === 'value' ? Number(a.dataset.value) : a.dataset.name
+        const right = key === 'value' ? Number(b.dataset.value) : b.dataset.name
+        return (left > right ? 1 : left < right ? -1 : 0) * sortDirection
+      })
+      for (const row of rows) tableBody.append(row)
+      for (const th of $$('th[data-sort]', businessTable)) {
+        if (th === header) th.setAttribute('aria-sort', sortDirection > 0 ? 'ascending' : 'descending')
+        else th.removeAttribute('aria-sort')
+      }
+      tableStatus.textContent = `已按${key === 'value' ? '数值' : '项目'}${sortDirection > 0 ? '升序' : '降序'}`
+    }
+    header.addEventListener('click', applySort)
+    header.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        applySort()
+      }
+    })
+  }
+  const selectRow = row => {
+    const next = row.getAttribute('aria-selected') !== 'true'
+    for (const other of tableBody.children) other.setAttribute('aria-selected', 'false')
+    row.setAttribute('aria-selected', String(next))
+    tableStatus.textContent = next ? `已选中：${row.dataset.name}` : '未选中行'
+  }
+  for (const row of $$('tr', tableBody)) {
+    row.addEventListener('click', () => selectRow(row))
+    row.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        selectRow(row)
+      }
+    })
+  }
+
+  const skeleton = $('#businessSkeleton')
+  const skeletonContent = $('#skeletonContent')
+  let skeletonTimer = 0
+  for (const button of $$('[data-action="reload-skeleton"]')) {
+    button.addEventListener('click', () => {
+      clearTimeout(skeletonTimer)
+      skeleton.hidden = false
+      skeleton.setAttribute('aria-hidden', 'false')
+      skeletonContent.hidden = true
+      skeletonTimer = setTimeout(() => {
+        skeleton.hidden = true
+        skeleton.setAttribute('aria-hidden', 'true')
+        skeletonContent.hidden = false
+        skeletonTimer = 0
+      }, 900)
+    })
+  }
+  cleanups.push(() => clearTimeout(skeletonTimer))
+
+  const notice = $('#businessNotice')
+  for (const button of $$('[data-action="dismiss-notice"]')) {
+    button.addEventListener('click', () => { notice.hidden = true })
+  }
+  for (const button of $$('[data-action="restore-notice"]')) {
+    button.addEventListener('click', () => { notice.hidden = false })
+  }
+
+  const chart = $('#businessChart')
+  const chartBars = $$('i', chart)
+  const chartRange = $('#chartRange')
+  const chartValue = $('#chartValue')
+  const setBar = (bar, value) => {
+    const clamped = Math.max(0, Math.min(100, Math.round(value)))
+    bar.style.setProperty('--value', `${clamped}%`)
+    bar.dataset.value = String(clamped)
+  }
+  const syncRange = value => {
+    chartRange.value = String(value)
+    chartValue.textContent = `${value}%`
+  }
+  if (chartBars[0]) {
+    const initial = Number(chartRange.value)
+    setBar(chartBars[0], initial)
+    syncRange(initial)
+  }
+  chartRange.addEventListener('input', () => {
+    const value = Number(chartRange.value)
+    if (chartBars[0]) setBar(chartBars[0], value)
+    syncRange(value)
+  })
+  for (const button of $$('[data-action="shuffle-chart"]')) {
+    button.addEventListener('click', () => {
+      chartBars.forEach(bar => setBar(bar, 18 + Math.random() * 78))
+      const first = Number(chartBars[0]?.dataset.value || 60)
+      syncRange(first)
+    })
+  }
+
   cleanups.push(() => {
     kitSheet?.remove()
     kitSheet = null
   })
+
+  const modelCanvas = $('#modelCanvas')
+  const stage3dBoard = $('#stage3dBoard')
+  const stage3dMeta = $('#stage3dMeta')
+  const modelChips = $('#modelChips')
+  const stageStyleChips = $('#stageStyleChips')
+  const stagePaletteChips = $('#stagePaletteChips')
+  const gameThemeLine = $('#gameThemeLine')
+  const gameGrid = $('#gameGrid')
+  const gameRevealStage = $('.score-stage[data-recipe="game-reveal"]')
+  const themeArtCanvases = []
+  for (const canvas of $$('[data-recipe="game-reveal"] [data-art-model]')) {
+    themeArtCanvases.push({canvas, model: canvas.dataset.artModel})
+  }
+  const modelOptions = [
+    {id: 'card', name: '卡片'},
+    {id: 'gem', name: '宝石'},
+    {id: 'orrery', name: '星仪'}
+  ]
+  let stageStyleId = styles.find(item => item.id === 'isometric') ? 'isometric' : styles[0].id
+  let stagePaletteId = styles.find(item => item.id === stageStyleId)?.palette || palettes[0].id
+  let modelName = 'card'
+  let model = null
+  let modelRaf = 0
+  let modelVisible = false
+  let modelElapsed = 0
+  let modelLastTs = 0
+  let modelLastDraw = 0
+  let modelSizeKey = ''
+  const MODEL_FRAME = 1000 / 30
+  const MODEL_STATIC_MS = 720
+  const linkedStages = []
+
+  function linkedTheme() {
+    return theme(stageStyleId, stagePaletteId)
+  }
+
+  function paintLinkedBoard(t) {
+    for (const key of stageStyleKeys) stage3dBoard.style[key] = ''
+    Object.assign(stage3dBoard.style, t.stage)
+    stage3dBoard.style.setProperty('--mf-accent', t.colors.accent)
+    stage3dBoard.style.setProperty('--mf-alt', t.colors.alt)
+    stage3dBoard.style.setProperty('--mf-ink', t.colors.ink)
+    stage3dBoard.style.setProperty('--mf-bg', t.colors.bg)
+    stage3dBoard.style.setProperty('--mf-surface', t.colors.surface)
+    stage3dBoard.style.setProperty('--mf-on-accent', t.colors.onAccent)
+  }
+
+  function paintThemeArt() {
+    if (typeof createModel !== 'function') return
+    const t = linkedTheme()
+    for (const {canvas, model: artModel} of themeArtCanvases) {
+      const art = createModel(canvas, {
+        style: t.id,
+        palette: t.palette,
+        quality: 'lite',
+        model: artModel
+      })
+      try {
+        art.draw(720)
+      } finally {
+        art.dispose?.()
+      }
+    }
+  }
+
+  function ensureModelCanvas() {
+    const rect = modelCanvas.getBoundingClientRect()
+    const dpr = quality === 'lite' ? 1 : Math.max(1, window.devicePixelRatio || 1)
+    const width = Math.max(1, Math.round((rect.width || 640) * dpr))
+    const height = Math.max(1, Math.round((rect.height || 360) * dpr))
+    const key = `${width}x${height}`
+    if (key === modelSizeKey) return false
+    modelSizeKey = key
+    modelCanvas.width = width
+    modelCanvas.height = height
+    return true
+  }
+
+  function disposeModel() {
+    if (modelRaf) cancelAnimationFrame(modelRaf)
+    modelRaf = 0
+    modelLastTs = 0
+    modelLastDraw = 0
+    model?.dispose?.()
+    model = null
+  }
+
+  function modelTick(ts) {
+    modelRaf = 0
+    if (!modelVisible || document.hidden || !model || motionQuery.matches) return
+    if (!modelLastTs) modelLastTs = ts
+    modelElapsed += Math.min(100, ts - modelLastTs)
+    modelLastTs = ts
+    if (!modelLastDraw || ts - modelLastDraw >= MODEL_FRAME - 1) {
+      modelLastDraw = ts
+      model.draw(modelElapsed)
+    }
+    modelRaf = requestAnimationFrame(modelTick)
+  }
+
+  function startModelLoop() {
+    if (modelRaf || !modelVisible || document.hidden || !model) return
+    if (motionQuery.matches) {
+      model.draw(MODEL_STATIC_MS)
+      return
+    }
+    modelLastTs = 0
+    modelLastDraw = 0
+    modelRaf = requestAnimationFrame(modelTick)
+  }
+
+  function stopModelLoop() {
+    if (modelRaf) cancelAnimationFrame(modelRaf)
+    modelRaf = 0
+    modelLastTs = 0
+    modelLastDraw = 0
+  }
+
+  function pendingModelMeta(t) {
+    stage3dMeta.textContent = `${t.id} · ${t.palette} · ${modelName} · ${quality} · 进入视口后建模`
+  }
+
+  function rebuildModel() {
+    disposeModel()
+    const t = linkedTheme()
+    paintLinkedBoard(t)
+    if (!modelVisible) {
+      pendingModelMeta(t)
+      return
+    }
+    ensureModelCanvas()
+    if (typeof createModel !== 'function') {
+      stage3dMeta.textContent = `${t.id} · ${t.palette} · ${modelName} · ${quality} · model.mjs 未加载`
+      return
+    }
+    try {
+      model = createModel(modelCanvas, {
+        style: stageStyleId,
+        palette: stagePaletteId,
+        quality,
+        model: modelName
+      })
+    } catch (error) {
+      stage3dMeta.textContent = `${t.id} · ${t.palette} · ${modelName} · ${quality} · 初始化失败：${error.message}`
+      return
+    }
+    const backend = model?.backend || 'unknown'
+    stage3dMeta.textContent = `${t.id} · ${t.palette} · ${modelName} · ${quality} · backend ${backend}`
+    modelElapsed = motionQuery.matches ? MODEL_STATIC_MS : 0
+    modelLastTs = 0
+    modelLastDraw = 0
+    model?.draw?.(modelElapsed)
+    startModelLoop()
+  }
+
+  function updateLinkedThemeUI() {
+    const t = linkedTheme()
+    paintLinkedBoard(t)
+    for (const chip of modelChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.model === modelName))
+    for (const chip of stageStyleChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.style === stageStyleId))
+    for (const chip of stagePaletteChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.palette === stagePaletteId))
+    for (const stage of [...linkedStages, ...(gameRevealStage ? [gameRevealStage] : [])]) {
+      stage.style.setProperty('--mf-accent', t.colors.accent)
+      stage.style.setProperty('--mf-alt', t.colors.alt)
+      stage.style.setProperty('--mf-ink', t.colors.ink)
+      stage.style.setProperty('--mf-bg', t.colors.bg)
+      stage.style.setProperty('--mf-surface', t.colors.surface)
+      stage.style.setProperty('--mf-on-accent', t.colors.onAccent)
+    }
+    if (gameThemeLine) {
+      gameThemeLine.textContent = `当前主题：${t.id}（${styleName(t.id)}） · ${t.palette}（${paletteName(t.palette)}） · color ${t.fx.color} / alt ${t.fx.alt}`
+    }
+    paintThemeArt()
+    if (modelVisible) rebuildModel()
+    else {
+      disposeModel()
+      pendingModelMeta(t)
+    }
+  }
+
+  for (const option of modelOptions) {
+    const chip = make('button', 'chip')
+    chip.type = 'button'
+    chip.dataset.model = option.id
+    chip.textContent = option.name
+    chip.title = option.id
+    chip.addEventListener('click', () => {
+      if (modelName === option.id) return
+      modelName = option.id
+      for (const other of modelChips.children) other.setAttribute('aria-pressed', String(other === chip))
+      rebuildModel()
+    })
+    modelChips.append(chip)
+  }
+
+  for (const item of styles) {
+    const chip = make('button', 'chip')
+    chip.type = 'button'
+    chip.dataset.style = item.id
+    chip.textContent = item.name
+    chip.title = item.id
+    chip.addEventListener('click', () => {
+      if (stageStyleId === item.id) return
+      stageStyleId = item.id
+      stagePaletteId = item.palette
+      updateLinkedThemeUI()
+    })
+    stageStyleChips.append(chip)
+  }
+
+  for (const item of palettes) {
+    const chip = make('button', 'chip')
+    chip.type = 'button'
+    chip.dataset.palette = item.id
+    chip.textContent = item.name
+    chip.title = item.id
+    chip.addEventListener('click', () => {
+      if (stagePaletteId === item.id) return
+      stagePaletteId = item.id
+      updateLinkedThemeUI()
+    })
+    stagePaletteChips.append(chip)
+  }
+
+  const modelIO = new IntersectionObserver(entries => {
+    const wasVisible = modelVisible
+    modelVisible = entries.some(entry => entry.isIntersecting)
+    if (modelVisible) {
+      if (!wasVisible && !model) rebuildModel()
+      else {
+        ensureModelCanvas()
+        if (!model) rebuildModel()
+        else {
+          model.draw?.(modelElapsed)
+          startModelLoop()
+        }
+      }
+    } else {
+      stopModelLoop()
+    }
+  }, {threshold: 0.15})
+  modelIO.observe(stage3dBoard)
+
+  const modelResize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+    if (ensureModelCanvas() && modelVisible) rebuildModel()
+  }) : null
+  modelResize?.observe(modelCanvas)
+  $('#modelReplay').addEventListener('click', () => {
+    modelElapsed = motionQuery.matches ? MODEL_STATIC_MS : 0
+    modelLastTs = 0
+    modelLastDraw = 0
+    model?.draw?.(modelElapsed)
+    startModelLoop()
+  })
+  motionQuery.addEventListener?.('change', () => {
+    if (motionQuery.matches) {
+      stopModelLoop()
+      if (model && modelVisible) {
+        modelElapsed = MODEL_STATIC_MS
+        model.draw(modelElapsed)
+      }
+    } else if (modelVisible && model) {
+      modelLastTs = 0
+      modelLastDraw = 0
+      startModelLoop()
+    }
+  })
+  cleanups.push(() => {
+    modelIO.disconnect()
+    modelResize?.disconnect()
+    disposeModel()
+  })
+  qualityHooks.push(() => {
+    modelSizeKey = ''
+    if (modelVisible) rebuildModel()
+    else {
+      disposeModel()
+      ensureModelCanvas()
+      pendingModelMeta(linkedTheme())
+    }
+  })
+
+  const gameDefs = [
+    {
+      id: 'game-draw', name: '抽牌', kind: 'one',
+      desc: '一张牌沿弧线从牌堆抽出，翻转后落到手牌位置。',
+      usage: '起手抽牌、回合补充，配一张真实牌面。'
+    },
+    {
+      id: 'game-flip', name: '翻牌', kind: 'pair',
+      desc: '同一张牌从背面翻到正面，翻面前后各占一半节奏。',
+      usage: '揭示卡面或配对翻牌，翻面前先锁定数值。'
+    },
+    {
+      id: 'game-rare', name: '稀有揭示', kind: 'fx',
+      desc: '稀有光芒从中心炸开，环线与星屑向外扩散。',
+      usage: '高稀有度揭示，放在卡面出现之后。'
+    },
+    {
+      id: 'game-hit', name: '命中', kind: 'one',
+      desc: '受击目标短促后仰，亮度冲击后快速回位。',
+      usage: '攻击命中反馈，叠在受击单位身上。'
+    },
+    {
+      id: 'game-cast', name: '施法', kind: 'fx',
+      desc: '蓄力环收紧，斜光与碎片向右上射出。',
+      usage: '技能释放或蓄力完成，给弹道留出方向。'
+    },
+    {
+      id: 'game-status', name: '状态获得', kind: 'one',
+      desc: '状态标识从下方压入，回弹后锁定在队列中。',
+      usage: '增益、减益或回合状态变化提示。'
+    }
+  ]
+
+  const gameArtModels = {
+    'game-draw': 'card',
+    'game-flip': 'card',
+    'game-rare': 'gem',
+    'game-hit': 'card',
+    'game-cast': 'orrery',
+    'game-status': 'gem'
+  }
+
+  for (const def of gameDefs) {
+    const card = make('article', 'game-card')
+    card.dataset.game = def.id
+    const available = ids.includes(def.id)
+    const meta = available ? info(def.id) : {ms: 0, count: 0, kind: def.kind}
+    const stage = make('div', `game-stage tone-${def.kind}`)
+    let target
+    if (def.kind === 'pair') {
+      stage.innerHTML = `
+        <div class="game-flip-pair">
+          <div class="game-card-face game-face-back" data-face="back">
+            <canvas class="game-art" data-art-model="orrery" width="320" height="320" aria-hidden="true"></canvas>
+            <span class="game-face-mark">MF</span>
+          </div>
+          <div class="game-card-face game-face-front" data-face="front">
+            <strong class="game-rarity">SSR</strong>
+            <canvas class="game-art" data-art-model="card" width="320" height="320" aria-hidden="true"></canvas>
+            <span class="game-face-mark">翻牌</span>
+          </div>
+        </div>`
+      target = $$('.game-card-face', stage)
+    } else if (def.kind === 'fx') {
+      stage.innerHTML = `
+        <div class="game-fx fx-host" aria-hidden="true"></div>
+        <div class="game-actor game-actor-fx">
+          <canvas class="game-art" data-art-model="${gameArtModels[def.id]}" width="320" height="320" aria-hidden="true"></canvas>
+          <span class="game-actor-label">${def.name}</span>
+        </div>`
+      target = $('.game-fx', stage)
+    } else {
+      stage.innerHTML = `
+        <div class="game-actor">
+          <canvas class="game-art" data-art-model="${gameArtModels[def.id]}" width="320" height="320" aria-hidden="true"></canvas>
+          <span class="game-actor-label">${def.name}</span>
+        </div>`
+      target = $('.game-actor', stage)
+    }
+    for (const canvas of $$('[data-art-model]', stage)) {
+      themeArtCanvases.push({canvas, model: canvas.dataset.artModel})
+    }
+    linkedStages.push(stage)
+    const body = make('div', 'game-body')
+    body.innerHTML = `
+      <div class="fx-kicker"><span class="fx-fam">${def.id}</span><span class="fx-id" data-node-count>${meta.ms}ms</span></div>
+      <h3 class="fx-name">${def.name}</h3>
+      <p class="fx-desc">${def.desc}</p>
+      <p class="fx-use">${def.usage}</p>`
+    const countNode = $('[data-node-count]', body)
+    const updateGameMeta = () => {
+      const count = available ? sample(def.id, 0, {quality}).length : 0
+      countNode.textContent = `${meta.ms}ms · ${count} 节点`
+    }
+    updateGameMeta()
+    qualityHooks.push(updateGameMeta)
+    const actions = make('div', 'fx-actions')
+    const triggerBtn = make('button', 'btn-replay', '<span class="ico-replay" aria-hidden="true"></span>触发')
+    triggerBtn.type = 'button'
+    triggerBtn.dataset.trigger = def.id
+    if (!available) {
+      triggerBtn.disabled = true
+      triggerBtn.title = `${def.id} 尚未加载`
+    }
+    actions.append(triggerBtn)
+    body.append(actions)
+    card.append(stage, body)
+    gameGrid.append(card)
+
+    let ctrl = null
+    let visible = false
+    const cancel = () => {
+      if (ctrl) {
+        ctrl.cancel?.()
+        ctrl = null
+      }
+    }
+    triggerBtn.addEventListener('click', () => {
+      if (!available) return
+      cancel()
+      const t = linkedTheme()
+      const options = {quality, color: t.fx.color, alt: t.fx.alt}
+      if (def.kind === 'fx') options.size = 280
+      if (def.kind === 'one') options.color = t.colors.accent
+      ctrl = play(def.id, target, options)
+    })
+    const io = new IntersectionObserver(entries => {
+      visible = entries.some(entry => entry.isIntersecting)
+      if (!visible) cancel()
+    }, {threshold: 0.2})
+    io.observe(stage)
+    motionHooks.push(cancel)
+    cleanups.push(() => {
+      io.disconnect()
+      cancel()
+    })
+  }
+
+  updateLinkedThemeUI()
 
   /* ============================================================
      silhouette film
@@ -630,14 +1386,24 @@
   const filmCtx = filmCanvas.getContext('2d')
   const filmSource = document.createElement('canvas')
   const filmNext = document.createElement('canvas')
-  filmSource.width = filmNext.width = filmCanvas.width
-  filmSource.height = filmNext.height = filmCanvas.height
+  function applyFilmResolution() {
+    const width = quality === 'lite' ? 640 : 800
+    const height = quality === 'lite' ? 360 : 450
+    if (filmCanvas.width !== width || filmCanvas.height !== height) {
+      filmCanvas.width = width
+      filmCanvas.height = height
+    }
+    if (filmSource.width !== width || filmSource.height !== height) {
+      filmSource.width = filmNext.width = width
+      filmSource.height = filmNext.height = height
+    }
+  }
+  applyFilmResolution()
   const filmPlayer = $('#cinemaPlayer')
   const filmChips = $('#filmChips')
   const filmStyleChips = $('#filmStyleChips')
   const filmTime = $('#filmTime')
   const filmPauseBtn = $('#filmPause')
-  const styleName = id => styles.find(item => item.id === id)?.name || id
   let filmShot = shots[0]
   let filmStyleId = filmShot.styles[0]
 
@@ -756,7 +1522,7 @@
     $('#filmStyleId').textContent = `${info.style} · ${info.palette}`
     $('#filmName').textContent = info.name
     $('#filmUsage').textContent = info.usage
-    $('#filmInputs').textContent = `renderShot(ctx, { style: '${filmStyleId}', source, next, f, fps: ${FILM_FPS}, title: '${info.name}' }) · ${info.ms} ms`
+    $('#filmInputs').textContent = `renderShot(ctx, { style: '${filmStyleId}', source, next, f, fps: ${FILM_FPS}, quality: '${quality}', title: '${info.name}' }) · ${info.ms} ms`
     for (const chip of filmChips.children) {
       chip.setAttribute('aria-pressed', String(chip.dataset.shot === filmShot.family))
     }
@@ -800,6 +1566,7 @@
       threshold: 126,
       softness: 8,
       anchor: [0.5, 0.52],
+      quality,
       reduced: filmState.reduced
     })
     filmTime.textContent = filmState.reduced
@@ -945,6 +1712,11 @@
 
   renderFilmStyleChips(filmShot)
   setFilmStyle(filmStyleId)
+  qualityHooks.push(() => {
+    applyFilmResolution()
+    updateFilmMeta()
+    filmDraw()
+  })
 
   cleanups.push(() => {
     filmIO.disconnect()
@@ -1453,43 +2225,56 @@
     }
 
     if (mode === 'hover') {
-      const unbind = hover(def.id, built.target, {...options, host: built.host})
-      cleanups.push(unbind)
+      let unbind = null
+      const bindHover = () => {
+        unbind?.()
+        unbind = hover(def.id, built.target, {...options, host: built.host, quality})
+      }
+      bindHover()
       replayBtn.hidden = true
-    } else if (mode === 'lettering') {
+      qualityHooks.push(bindHover)
+      motionHooks.push(bindHover)
+      cleanups.push(() => {
+        unbind?.()
+        unbind = null
+      })
+    } else {
+      let visible = false
+      const isLoop = built.options?.loop || ['parallax', 'wire-cube', 'sonar', 'petal-fall', 'fireflies', 'radar-sweep'].includes(def.id)
       const start = () => {
         cancel()
-        ctrl = lettering(def.id, built.target, options)
+        if (mode === 'lettering') {
+          ctrl = lettering(def.id, built.target, {...options, quality})
+        } else {
+          ctrl = play(def.id, built.target, {...options, quality, ...(isLoop ? {loop: true} : {})})
+        }
       }
       replayBtn.addEventListener('click', start)
+      built.attach?.(start)
       const io = new IntersectionObserver(entries => {
-        if (entries.some(entry => entry.isIntersecting)) {
-          io.disconnect()
-          start()
-        }
-      }, {threshold: 0.35})
+        visible = entries.some(entry => entry.isIntersecting)
+        if (visible) start()
+        else cancel()
+      }, {threshold: 0.25})
       io.observe(stage)
-      cleanups.push(() => { io.disconnect(); cancel() })
-    } else {
-      const startNow = () => {
-        cancel()
-        ctrl = play(def.id, built.target, options)
+      const restartCard = () => {
+        if (visible) start()
+        else cancel()
       }
-      const auto = () => {
+      qualityHooks.push(restartCard)
+      motionHooks.push(restartCard)
+      cleanups.push(() => {
+        io.disconnect()
         cancel()
-        ctrl = inView(def.id, built.target, {...options, host: stage})
-      }
-      const isLoop = built.options?.loop || ['parallax', 'wire-cube', 'sonar', 'petal-fall', 'fireflies', 'radar-sweep'].includes(def.id)
-      replayBtn.addEventListener('click', isLoop ? auto : startNow)
-      built.attach?.(startNow)
-      auto()
-      cleanups.push(cancel)
+      })
     }
 
     grid.append(card)
   }
 
   const families = ['all', ...new Set(cards.map(card => card.family))]
+  setText('singleCountText', String(cards.length))
+  setText('singleFamilyText', String(families.length - 1))
   const chips = $('#familyChips')
   for (const family of families) {
     const count = family === 'all' ? cards.length : cards.filter(card => card.family === family).length
@@ -1528,6 +2313,7 @@
       glint: $('[data-slot="glint"]'),
       label: productLabelItems
     }, {
+      quality,
       slots: {glint: {size: 340, color: '#fff7e2', alt: '#ff5b2e'}}
     }),
 
@@ -1539,6 +2325,7 @@
         title: stage.querySelector('[data-slot="title"]'),
         bits: stage.querySelector('[data-slot="bits"]')
       }, {
+        quality,
         slots: {
           bolt: {size: 380, color: '#ffe9a8', alt: '#ff5b2e'},
           bits: {size: 380, color: '#fff3d6', alt: '#ff5b2e', seed: 23}
@@ -1550,7 +2337,7 @@
       axis: $('[data-slot="axis"]'),
       bars: [...$('[data-slot="bars"]').children],
       value: chartDigits
-    }),
+    }, {quality}),
 
     'thank-you': () => {
       const stage = recipeStage('thank-you')
@@ -1559,33 +2346,63 @@
         check: stage.querySelector('[data-slot="check"]'),
         spark: stage.querySelector('[data-slot="spark"]')
       }, {
+        quality,
         slots: {spark: {size: 260, color: '#fff3d6', alt: '#ff8a3d'}}
+      })
+    },
+
+    'game-reveal': () => {
+      const stage = recipeStage('game-reveal')
+      const t = linkedTheme()
+      return sequence('game-reveal', {
+        card: stage.querySelector('[data-slot="card"]'),
+        faces: $$('[data-slot="faces"]', stage),
+        aura: stage.querySelector('[data-slot="aura"]'),
+        badge: stage.querySelector('[data-slot="badge"]')
+      }, {
+        quality,
+        slots: {aura: {size: 320, color: t.fx.color, alt: t.fx.alt}}
       })
     }
   }
 
-  const recipeCtrls = new Map()
-
-  function runRecipe(name, viaView = false) {
-    if (viaView) {
-      const target = recipeStage(name)
-      const io = new IntersectionObserver(entries => {
-        if (entries.some(entry => entry.isIntersecting)) {
-          io.disconnect()
-          recipeCtrls.get(name)?.cancel()
-          recipeCtrls.set(name, recipeBuilders[name]())
-        }
-      }, {threshold: 0.4})
-      io.observe(target)
-      return
-    }
-    recipeCtrls.get(name)?.cancel()
-    recipeCtrls.set(name, recipeBuilders[name]())
+  if (Object.hasOwn(scores, 'game-reveal')) {
+    const revealTracks = tracks('game-reveal')
+    const revealMs = Math.max(...revealTracks.map(track => track.at + track.duration))
+    setText('gameRevealMeta', `${revealMs} ms · ${revealTracks.length} 轨`)
   }
 
+  const recipeCtrls = new Map()
+
   for (const name of Object.keys(recipeBuilders)) {
-    runRecipe(name, true)
-    $(`[data-replay="${name}"]`).addEventListener('click', () => runRecipe(name))
+    const stage = recipeStage(name)
+    const replay = $(`[data-replay="${name}"]`)
+    let visible = false
+    const stop = () => {
+      recipeCtrls.get(name)?.cancel()
+      recipeCtrls.delete(name)
+    }
+    const run = () => {
+      stop()
+      recipeCtrls.set(name, recipeBuilders[name]())
+    }
+    const io = new IntersectionObserver(entries => {
+      visible = entries.some(entry => entry.isIntersecting)
+      if (visible) run()
+      else stop()
+    }, {threshold: 0.3})
+    io.observe(stage)
+    replay?.addEventListener('click', run)
+    const restartRecipe = () => {
+      if (visible) run()
+      else stop()
+    }
+    qualityHooks.push(restartRecipe)
+    motionHooks.push(restartRecipe)
+    cleanups.push(() => {
+      io.disconnect()
+      stop()
+    })
   }
 
   cleanups.push(() => {
@@ -1608,6 +2425,7 @@
   updateMotionStatus()
   motionQuery.addEventListener?.('change', updateMotionStatus)
   motionQuery.addEventListener?.('change', () => {
+    for (const hook of motionHooks) hook()
     filmState.reduced = motionQuery.matches
     if (filmState.reduced) {
       filmHalt()
@@ -1619,7 +2437,25 @@
     }
   })
 
+  const onVisibility = () => {
+    if (document.hidden) {
+      stopModelLoop()
+      heroCtrl?.pause()
+      if (filmState.raf) cancelAnimationFrame(filmState.raf)
+      filmState.raf = 0
+      filmState.lastTs = 0
+      return
+    }
+    if (modelVisible) startModelLoop()
+    if (heroVisible && heroCtrl) heroCtrl.resume()
+    if (filmState.visible && filmState.playing && !filmState.reduced && !filmState.raf) {
+      filmState.raf = requestAnimationFrame(filmTick)
+    }
+  }
+  document.addEventListener('visibilitychange', onVisibility)
+
   window.addEventListener('pagehide', () => {
+    document.removeEventListener('visibilitychange', onVisibility)
     for (const fn of cleanups) fn()
   })
 })()

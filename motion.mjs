@@ -314,6 +314,7 @@ fx('cel-bolt',510,'accent',3,(p,i,n,o)=>{
 })
 fx('film-burn',690,'accent',2,(p,i,n,o)=>{
   const t=stagger(p,i,n,.15), s=o.size
+  if(o.quality==='lite') return part(s*.7,s*1.3,ink(i,o),move((i?1:-1)*s*(.85-.44*hump(t)),(.5-t)*s),.18*hump(t)**2,'50%')
   return part(s*1.6,s*1.6,`radial-gradient(ellipse,${ink(i,o)} 0%,transparent 68%)`,`${move((i?1:-1)*s*(.83-.62*hump(t)),(.5-t)*s)} ${sc(.4+.6*hump(t),1)}`,.76*hump(t)**2)
 })
 fx('sprocket',460,'accent',7,(p,i,n,o)=>{
@@ -418,16 +419,62 @@ fx('deep-bubbles',4800,'loop',12,(p,i,n,o)=>{const t=(p+noise(i))%1;return hoop(
 fx('pond-drop',1560,'accent',7,(p,i,n,o)=>{const t=stagger(p,i,n,.62);return hoop(.36*o.size,2,ink(i,o),`${move((noise(i,4)-.5)*o.size*.7,(noise(i)-.5)*o.size*.27)} ${sc(snap(t),.28*snap(t))}`,bloom(t))})
 fx('reticle',730,'accent',4,(p,i,n,o)=>{const w=.12*o.size,d=o.size*key(p,0,.38,.55,.14,.74,.19,1,.19);return part(w,w,'transparent',`${rot(i*90)} ${move(-d,-d)}`,bloom(p),'0',{borderLeft:`3px solid ${ink(i,o)}`,borderTop:`3px solid ${ink(i,o)}`})})
 fx('radar-sweep',2650,'loop',15,(p,i,n,o)=>part(.39*o.size,2,ink(i,o),`${rot(360*p-3*i)} ${move(.23*o.size)}`,(1-i/n)**2,'0'))
-fx('dial-ticks',1240,'accent',21,(p,i,n,o)=>{const t=stagger(p,abs(i-10),11,.39);return part(i%5?2:4,o.size*(i%5?.052:.115),ink(i,o),`${rot(12*i-120)} ${move(0,-o.size*.4)} ${sc(1,snap(t))}`,bloom(t),'0')})
-fx('phase-plot',2300,'loop',32,(p,i,n,o)=>{const x=(i%16)/15,a=i<16?1:-1;return part(4,4,i<16?o.color:o.alt,move(.9*o.size*(x-.5),a*.18*o.size*wave(p+x)),.97,'50%')})
+fx('dial-ticks',1240,'accent',21,(p,i,n,o)=>{const j=i*20/(n-1),t=stagger(p,abs(j-10),11,.39);return part(j%5?2:4,o.size*(j%5?.052:.115),ink(i,o),`${rot(12*j-120)} ${move(0,-o.size*.4)} ${sc(1,snap(t))}`,bloom(t),'0')})
+fx('phase-plot',2300,'loop',32,(p,i,n,o)=>{const half=n/2,x=(i%half)/(half-1),a=i<half?1:-1;return part(4,4,i<half?o.color:o.alt,move(.9*o.size*(x-.5),a*.18*o.size*wave(p+x)),.97,'50%')})
 fx('launch-grid',1850,'loop',10,(p,i,n,o)=>{const t=(p+i/n)%1;return part(o.size,2,ink(i,o),`${move(0,.43*o.size*t*t)} ${sc(.03+.96*t*t,1)}`,hump(t),'0')})
 fx('prism-tunnel',990,'accent',8,(p,i,n,o)=>{const t=stagger(p,i,n,.47),w=o.size;return part(w,w,'transparent',`${rot(46*t+i*9)} ${sc(.06+1.32*t*t)}`,bloom(t),'4%',{border:`4px solid ${ink(i,o)}`})})
 fx('bauhaus-pack',1140,'accent',9,(p,i,n,o)=>{const t=stagger(p,i,n,.32),s=o.size*.22,d=1-snap(t);return part(s,s,ink(i,o),move(s*(i%3-1+(i%2?2*d:0)),s*(floor(i/3)-1-(i%2?0:2*d))),bloom(t),['50%','0','50% 50% 0 0'][(i*5+floor(i/3))%3])})
 fx('memphis-pop',840,'accent',15,(p,i,n,o)=>{const t=stagger(p,i%4,4,.23),s=o.size*.08,k=i%3,r=`${rot(360*i/n)} ${move(s*(1+4*snap(t)))} ${rot(116*t)}`;return k===0?hoop(s,3,ink(i,o),r,bloom(t)):part(s,k===1?s:4,ink(i,o),r,bloom(t),'0',{clipPath:k===1?poly([50,0],[100,100],[0,100]):'none'})})
-fx('sun-rays',1440,'accent',19,(p,i,n,o)=>{const t=stagger(p,abs(i-9),10,.36);return part(2,o.size*(i%2?.19:.31),ink(i,o),`${move(0,.23*o.size)} ${rot((i-9)*9)} ${move(0,-.29*o.size)} ${sc(1,snap(t))}`,bloom(t),'0')})
+fx('sun-rays',1440,'accent',19,(p,i,n,o)=>{const j=i*18/(n-1)-9,t=stagger(p,abs(j),10,.36);return part(2,o.size*(i%2?.19:.31),ink(i,o),`${move(0,.23*o.size)} ${rot(j*9)} ${move(0,-.29*o.size)} ${sc(1,snap(t))}`,bloom(t),'0')})
 fx('print-drift',670,'accent',2,(p,i,n,o)=>{const d=(i?1:-1)*wave(p)*o.size*.065;return part(.72*o.size,.58*o.size,'transparent',move(d,-d*.6),hump(p),'0',{border:`3px solid ${ink(i,o)}`})})
 fx('star-cut',790,'accent',9,(p,i,n,o)=>{const t=stagger(p,i,n,.48),s=.13*o.size;return part(s,s,ink(i,o),`${rot(137*i)} ${move(o.size*(.13+.24*noise(i)))} ${rot(-53*t)} ${sc(hump(t))}`,bloom(t),'0',{clipPath:poly([50,0],[58,42],[100,50],[58,58],[50,100],[42,58],[0,50],[42,42])})})
 fx('ribbon-rain',1350,'accent',22,(p,i,n,o)=>{const t=stagger(p,noise(i),2,.18),s=o.size;return part(.019*s,.072*s,ink(i,o),`${move(s*t*(noise(i,8)-.5),s*(.38-(.56+.27*noise(i))*4*t*(1-t)))} ${rot(510*t+27*i)} ${sc(.15+abs(wave(t+i/n,3)),1)}`,bloom(t),'0')})
+
+one('game-draw',760,'enter',(p,o)=>{
+  const d=1-glide(span(p,0,.65)), arc=hump(span(p,.04,.82)), land=hump(span(p,.63,.96))
+  const lean=o.quality==='lite'?sc(1-.28*d):tilt(42*d-9*arc,-36*d+7*arc,-300*d+62*arc)
+  return tr(`${pos(80*d-8*arc,97*d-26*arc+2*land)} ${rot(26*d-11*arc+1.6*land)} ${lean}`,snap(span(p,0,.31)),'50% 80%')
+})
+pair('game-flip',720,(p,o)=>{
+  const rise=hump(span(p,.09,.88)), press=hump(span(p,0,.2)), settle=hump(span(p,.79,1))
+  const angle=p<.45?9*press-90*span(p,.15,.45)**2:90*(1-snap(span(p,.45,.92)))-6*hump(span(p,.65,.96))
+  const face=o.quality==='lite'?sc(max(.025,cos(angle*tau/360)),1):tilt(12*rise,angle,95*rise-45*press)
+  const transform=`${pos(0,4*press-11*rise+2*settle)} ${rot(-6*press+5*rise)} ${face}`
+  return [tr(transform,p<.45?1:0),tr(transform,p>=.45?1:0)]
+})
+fx('game-rare',1250,'accent',26,(p,i,n,o)=>{
+  const s=o.size, t=span(p,.16,1)
+  if(i===0) return hoop(s,2,o.alt,sc(.23+.75*snap(t)),bloom(t)*(1-t))
+  if(i===1) return part(.92*s,.92*s,o.quality==='lite'?o.color:`radial-gradient(circle,${o.alt},${o.color} 35%,transparent 70%)`,sc(.22+.78*snap(p)),bloom(p)*(o.quality==='lite'?.15:.54),'50%')
+  const j=floor((i-2)/2), u=j/((n-2)/2), a=360*u, r=noise(j,o.seed)
+  if(i%2===0){
+    const k=span(p,.08+.07*r,.69+.16*r)
+    return part(s*(j%3?.012:.032),s*(.23+.17*r),ink(j,o),`${rot(a+13*k)} ${move(0,-s*(.1+.22*snap(k)))} ${sc(1,hump(k))}`,bloom(k)*.82,'80% 0 80% 0')
+  }
+  const k=span(p,.21+.18*r,.83+.17*r), w=s*(.019+.025*r)
+  return part(w,w,ink(j+1,o),`${rot(a+16-8*k)} ${move(0,-s*(.24+.21*snap(k)))} ${rot(45-a)} ${sc(hump(k),1.5*hump(k))}`,bloom(k),'24% 0')
+})
+one('game-hit',400,'accent',(p,o)=>{
+  const kick=key(p,0,0,.1,1,.22,1,.41,-.24,.62,.07,1,0), squash=hump(span(p,0,.22))
+  const style=tr(`${pos(9*kick,-4*kick)} ${rot(7*kick)} ${skew(-9*squash)} ${sc(1-.16*squash,1+.09*squash)}`,1,'50% 90%')
+  if(o.quality!=='lite') style.filter=`brightness(${round(1+.72*squash)})`
+  return style
+})
+fx('game-cast',1100,'accent',21,(p,i,n,o)=>{
+  const s=o.size, charge=glide(span(p,0,.56)), fire=span(p,.56,1), burst=snap(fire)
+  if(i<2){
+    const k=.96-.61*charge+.68*burst
+    return part(s,s,'transparent',`${rot((i?1:-1)*(105*charge+40*burst))} ${sc(k*(i?.71:1))}`,bloom(p),'50%',{border:`${i?2:3}px ${i?'solid':'dashed'} ${ink(i,o)}`})
+  }
+  if(i===2) return part(s*.12,s,o.alt,`${rot(-28)} ${sc(.15+hump(fire),burst)}`,bloom(fire),'100% 0')
+  const j=i-3, a=360*j/(n-3)+170*charge+23*burst, r=noise(j,o.seed)
+  const d=s*((.36+.12*r)*(1-charge)+.09*charge+(.34+.18*r)*burst)
+  return part(.035*s,s*(.04+.06*r),ink(i,o),`${rot(a)} ${move(0,-d)} ${rot(45*(1-charge))} ${sc(1-.48*burst,1+1.7*hump(fire))}`,bloom(p),'90% 0')
+})
+one('game-status',640,'enter',p=>{
+  const d=1-snap(span(p,0,.65)), crest=hump(span(p,.06,.61)), lock=hump(span(p,.53,.94))
+  return tr(`${pos(0,68*d-23*crest+4*lock)} ${rot(-19*d+5*crest)} ${sc(1-.64*d+.12*lock,1+.3*crest-.1*lock)}`,glide(span(p,0,.24)),'50% 100%')
+})
 
 export function info(id) {
   const e=bank.get(id)
@@ -460,8 +507,19 @@ export function lettering(id,el,options={}) {
     return {...player,cancel(){player.cancel();restore()}}
   } catch(error) {restore();throw error}
 }
-const defaults={size:360,color:'currentColor',alt:'#ff7043',seed:17}
+const defaults={size:360,color:'currentColor',alt:'#ff7043',seed:17,quality:'full'}
+const liteCounts=new Map(Object.entries({
+  'game-rare':12,'game-cast':9,'dial-ticks':9,'phase-plot':14,'sun-rays':9,
+  'speed-lines':9,chips:7,'spark-cross':5,'ink-spray':9,'warp-field':10,
+  'double-helix':14,globe:22,'paper-orbit':5,dust:8,halftone:16,'petal-fall':7,reed:7,'seed-bloom':8,
+  fireflies:8,'deep-bubbles':6,'radar-sweep':7,'launch-grid':5,'memphis-pop':6,'star-cut':5,'ribbon-rain':8
+}))
+const liteFallbacks=new Map()
+for(const id of ['shutter','slash','iris','buffer-tear','page-peel','stair-cut','hourglass','clock-cut','rail-cut','comb-cut','corner-fold']) liteFallbacks.set(id,bank.get('crossfade').fn)
+for(const id of ['film-gate','corner-bloom','diamond','paper-rip','tide','wipe-label','margin-note','manga-panel','scan-window','rack-focus']) liteFallbacks.set(id,bank.get('museum').fn)
+for(const id of ['blade-out','crt-off']) liteFallbacks.set(id,bank.get('linen').fn)
 function validate(o) {
+  if(o.quality!==undefined&&o.quality!=='full'&&o.quality!=='lite') throw new RangeError('quality')
   for(const k of ['duration','size','count','columns']) {
     const v=o[k]
     if(v!==undefined && (!Number.isFinite(v)||v<=0||(['count','columns'].includes(k)&&(!Number.isInteger(v)||v>256)))) throw new RangeError(k)
@@ -474,7 +532,9 @@ function compile(id,options) {
   validate(options)
   const o={...defaults,...options}, duration=o.duration??e.ms
   for(const k in defaults) o[k]??=defaults[k]
-  const n=e.kind==='group'?o.count??e.count:e.count
+  const lite=o.quality==='lite'
+  const n=e.kind==='group'?o.count??e.count:lite?liteCounts.get(id)??e.count:e.count
+  const fn=lite?liteFallbacks.get(id)??e.fn:e.fn
   const reduced=o.reduced, loop=o.loop??false
   return ms=>{
     if(!Number.isFinite(ms)) throw new RangeError('ms')
@@ -486,9 +546,17 @@ function compile(id,options) {
       if(e.phase==='accent'||e.phase==='loop'||id.startsWith('hover-')||id==='scroll-push') p=0
       else p=1
     }
-    if(e.kind==='pair') return e.fn(p)
-    if(e.kind==='one') return [e.fn(p)]
-    return Array.from({length:n},(_,i)=>e.fn(p,i,n,o))
+    if(e.kind==='pair') return fn(p,o)
+    if(e.kind==='one') return [fn(p,o)]
+    return Array.from({length:n},(_,i)=>{
+      const style=fn(p,i,n,o)
+      if(lite&&style.clipPath){
+        delete style.clipPath
+        if(e.kind==='group') style.opacity=round(glide(stagger(p,i,n,.42)))
+        else style.borderRadius='90% 0'
+      }
+      return style
+    })
   }
 }
 export const sample=(id,ms,options={})=>compile(id,options)(ms)
@@ -522,16 +590,16 @@ export function play(id,target,options={}) {
   const at=compile(id,{...options,count:kind==='group'?nodes.length:count,reduced,loop})
   const delay=options.delay??0
   if(!Number.isFinite(delay)||delay<0) throw new RangeError('delay')
+  const first=at(0)
   let layer
   if(kind==='fx') {
     layer=target.ownerDocument.createElement('div')
     layer.setAttribute('aria-hidden','true')
     Object.assign(layer.style,{position:'absolute',inset:'0',pointerEvents:'none',overflow:'hidden'})
-    nodes=Array.from({length:reduced?0:count},()=>layer.appendChild(target.ownerDocument.createElement('i')))
+    nodes=Array.from({length:reduced?0:first.length},()=>layer.appendChild(target.ownerDocument.createElement('i')))
     if(!reduced) target.appendChild(layer)
   }
   for(const n of nodes) owners.get(n)?.cancel()
-  const first=at(0)
   const originals=nodes.map((n,i)=>Object.keys(first[i]).map(k=>{
     const name=kebab(k)
     return [name,n.style.getPropertyValue(name),n.style.getPropertyPriority(name)]
@@ -647,6 +715,7 @@ export function inView(id,target,options={}) {
 }
 
 export const scores=Object.freeze({
+  'game-reveal':[['card','game-draw',0],['faces','game-flip',610],['aura','game-rare',734],['badge','game-status',1210]],
   'essay-open':[['rule','proof-line',0],['title','quill',90],['note','margin-note',370]],
   'orbit-boot':[['screen','scan-window',0],['gauge','boot-bar',80],['lock','reticle',310],['digits','radix',570]],
   'cel-break':[['panel','manga-panel',0],['title','smear-run',168],['stars','star-cut',235],['word','comic-punch',360]],

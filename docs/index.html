@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Motion Forge · 动效样本（离线单文件）</title>
-  <meta name="description" content="Motion Forge 动效组件离线样本：风格主题、主题控件、剪影 MV、单项演示与整套编排。">
+  <meta name="description" content="Motion Forge 动效组件离线样本：风格主题、3D 舞台、主题控件、游戏动效、视频镜头、单项演示与整套编排。">
   <link rel="icon" href="data:,">
   <style>:root {
   --bg: #0b0d11;
@@ -14,7 +14,7 @@
   --line-strong: rgba(255, 255, 255, .16);
   --text: #f4efe4;
   --muted: #9499a4;
-  --faint: #6b7280;
+  --faint: #7f8794;
   --cream: #fff3d6;
   --accent: #ff5b2e;
   --accent-2: #7ce7ff;
@@ -445,19 +445,28 @@ button {
 /* claude · essay-open */
 
 .essay-wrap {
-  width: 86%;
+  width: 84%;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 10px;
+  gap: 8px;
+}
+
+.style-stage[data-style="claude"] .essay-wrap {
+  padding: 1em 1.15em !important;
+}
+
+.style-stage[data-style="claude"] .essay-wrap [data-theme="title"] {
+  font-size: 2em !important;
+  line-height: 1.15;
 }
 
 .essay-wrap [data-theme="body"] {
-  font-size: .95em;
+  font-size: .88em;
 }
 
 .essay-wrap [data-seq="note"] {
-  margin-top: 4px;
+  margin-top: 0;
 }
 
 /* sci-fi · orbit-boot */
@@ -578,18 +587,19 @@ button {
 }
 
 .cel-wrap [data-theme="body"] {
-  max-width: 62%;
+  max-width: min(62%, calc(100% - 126px)) !important;
   font-size: 11px;
 }
 
 .cel-word {
   position: absolute;
-  right: 14px;
-  bottom: 10px;
+  right: 10px;
+  bottom: 8px;
   display: flex;
   align-items: baseline;
+  max-width: calc(100% - 12px);
   font-family: var(--font-sans);
-  font-size: 24px;
+  font-size: clamp(18px, 5.2vw, 24px);
   font-weight: 900;
   font-style: italic;
   line-height: 1;
@@ -717,6 +727,57 @@ button {
   width: 100%;
   min-height: 196px;
 }
+
+.bh-static {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 4px;
+}
+
+.bh-static span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+}
+
+.bh-static span:nth-child(1) {
+  border-radius: 50%;
+  background: var(--mf-accent);
+}
+
+.bh-static span:nth-child(2) {
+  border-radius: 4px;
+  background: var(--mf-alt);
+}
+
+.bh-static span:nth-child(3) {
+  border-radius: 50% 50% 0 0;
+  background: var(--mf-ink);
+}
+
+.bh-static span:nth-child(4) {
+  border: 3px solid var(--mf-ink);
+  background: var(--mf-surface);
+}
+
+.bh-static span:nth-child(5) {
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  background: var(--mf-alt);
+}
+
+.bh-static span:nth-child(6) {
+  border: 4px solid var(--mf-accent);
+  border-radius: 50%;
+  background: transparent;
+}
+
+.style-stage.is-animating .bh-static { visibility: hidden; }
 
 .bh-side {
   display: flex;
@@ -2490,6 +2551,537 @@ button {
   color: var(--faint);
 }
 
+[hidden] { display: none !important; }
+
+.quality-switch {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .03);
+}
+
+.quality-switch button {
+  padding: 5px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--muted);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.quality-switch button:hover { color: var(--text); }
+
+.quality-switch button[aria-checked="true"] {
+  background: var(--cream);
+  color: var(--bg);
+}
+
+.quality-switch button[aria-checked="true"]:hover { color: var(--bg); }
+
+.stage3d-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  gap: clamp(16px, 2vw, 26px);
+  max-width: 1360px;
+  margin: 0 auto;
+  align-items: start;
+}
+
+.stage3d-board {
+  position: relative;
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: #07090d;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+#modelCanvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  background: transparent;
+}
+
+.stage3d-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding: 13px 16px;
+  border-top: 1px solid var(--line);
+  background: var(--panel);
+}
+
+.stage3d-meta {
+  min-width: 0;
+  flex: 1 1 180px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  letter-spacing: .03em;
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+
+.stage3d-bar .btn-ghost {
+  margin: 0;
+  padding: 8px 14px;
+}
+
+.stage3d-side {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.stage3d-side .chips.compact {
+  max-height: 178px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+.stage3d-side .chips.compact::-webkit-scrollbar { width: 4px; }
+.stage3d-side .chips.compact::-webkit-scrollbar-thumb { background: var(--line-strong); border-radius: 4px; }
+
+.widget-board {
+  max-width: 1360px;
+  margin: clamp(16px, 2vw, 26px) auto 0;
+  padding: clamp(16px, 2.4vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  min-width: 0;
+  overflow: hidden;
+}
+
+.widget-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 14px;
+  padding: 10px 12px;
+  border: 1px solid color-mix(in srgb, var(--mf-ink, #111) 16%, transparent);
+  border-radius: 12px;
+  background: var(--mf-surface, #fff);
+  color: var(--mf-ink, #111);
+}
+
+.widget-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: start;
+}
+
+.widget-cell {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  border: 1px solid color-mix(in srgb, var(--mf-ink, #111) 18%, transparent);
+  border-radius: 12px;
+  background: var(--mf-surface, #fff);
+  color: var(--mf-ink, #111);
+  box-shadow: 0 2px 10px rgba(0, 0, 0, .12);
+}
+
+.widget-wide { grid-column: 1 / -1; }
+
+.widget-board .kit-label {
+  color: color-mix(in srgb, var(--mf-ink, #111) 88%, var(--mf-surface, #fff));
+  opacity: 1;
+}
+
+.widget-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  max-width: 100%;
+}
+
+.widget-note {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.5;
+  color: color-mix(in srgb, var(--mf-ink, #111) 82%, var(--mf-surface, #fff));
+  overflow-wrap: anywhere;
+}
+
+.widget-copy {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--mf-ink, #111);
+}
+
+.widget-table-wrap {
+  width: 100%;
+}
+
+#businessTable {
+  width: 100%;
+  max-width: 100%;
+  table-layout: fixed;
+  background: var(--mf-surface, #fff);
+  color: var(--mf-ink, #111);
+}
+
+.widget-board #businessTable thead th {
+  background-color: var(--mf-surface, #fff);
+  background-image: none;
+  color: var(--mf-ink, #111);
+  border-bottom: 2px solid var(--mf-accent, #ff5b2e);
+}
+
+.widget-board #businessTable tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--mf-ink, #111) 5%, var(--mf-surface, #fff));
+}
+
+.widget-board .mf-table tbody tr { cursor: pointer; }
+
+.widget-board .mf-table tbody tr[aria-selected="true"] {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+.widget-board th[data-sort] { cursor: pointer; }
+
+.widget-cell .mf-page {
+  width: 100%;
+  padding: 12px;
+  border-radius: 10px;
+}
+
+.widget-cell .mf-chart { width: 100%; }
+
+#chartRange {
+  width: min(180px, 100%);
+  accent-color: var(--accent);
+}
+
+#chartValue {
+  font-family: var(--font-mono);
+  font-size: 12px;
+}
+
+#businessDialog {
+  width: min(30rem, calc(100vw - 24px));
+  max-width: calc(100vw - 24px);
+  max-height: calc(100vh - 24px);
+}
+
+.game-theme-line {
+  max-width: 1360px;
+  margin: -12px auto 22px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  line-height: 1.6;
+  color: var(--faint);
+  overflow-wrap: anywhere;
+}
+
+.game-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(14px, 1.6vw, 22px);
+  max-width: 1360px;
+  margin: 0 auto;
+}
+
+.game-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+
+.game-stage {
+  position: relative;
+  height: 220px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  isolation: isolate;
+  background:
+    radial-gradient(80% 90% at 50% 40%, color-mix(in srgb, var(--mf-accent, #ff5b2e) 18%, transparent), transparent 70%),
+    var(--mf-bg, #0d1016);
+  border-bottom: 1px solid var(--line);
+}
+
+.game-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(color-mix(in srgb, var(--mf-ink, #fff) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--mf-ink, #fff) 5%, transparent) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.game-actor {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 132px;
+  height: 156px;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid var(--mf-accent, #ff5b2e);
+  background: var(--mf-surface, #1a2330);
+  color: var(--mf-ink, #fff3d6);
+  font-family: var(--font-mono);
+  box-shadow: 0 18px 36px rgba(0, 0, 0, .3), inset 0 0 0 1px color-mix(in srgb, var(--mf-ink, #fff3d6) 8%, transparent);
+  overflow: hidden;
+}
+
+.game-actor-fx { width: 148px; height: 172px; }
+
+.game-art {
+  display: block;
+  width: 104px;
+  height: 104px;
+  flex: none;
+}
+
+.game-actor-fx .game-art { width: 112px; height: 112px; }
+
+.game-actor-label {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  max-width: 100%;
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--mf-accent, #ff5b2e);
+  color: var(--mf-on-accent, #170a05);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  line-height: 1.45;
+  white-space: nowrap;
+}
+
+.game-fx {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.game-flip-pair {
+  position: relative;
+  z-index: 1;
+  width: 112px;
+  height: 156px;
+}
+
+.game-card-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
+  padding: 8px;
+  border-radius: 14px;
+  border: 1px solid color-mix(in srgb, var(--mf-ink, #fff3d6) 22%, transparent);
+  background: var(--mf-surface, #fff);
+  color: var(--mf-ink, #111);
+  font-family: var(--font-mono);
+  overflow: hidden;
+}
+
+.game-face-back {
+  justify-content: center;
+  border-color: color-mix(in srgb, var(--mf-ink, #fff3d6) 22%, transparent);
+  background-color: var(--mf-surface, #fff);
+  background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--mf-ink, #fff3d6) 10%, transparent) 0 6px, transparent 6px 12px);
+  color: var(--mf-ink, #111);
+}
+
+.game-face-front {
+  border-color: var(--mf-accent, #ff5b2e);
+  background: var(--mf-surface, #fff);
+  color: var(--mf-ink, #111);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, .28);
+}
+
+.game-card-face .game-art {
+  width: 86px;
+  height: 86px;
+}
+
+.game-rarity {
+  display: inline-flex;
+  padding: 1px 9px;
+  border-radius: 999px;
+  background: var(--mf-accent, #ff5b2e);
+  color: var(--mf-on-accent, #170a05);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  line-height: 1.5;
+}
+
+.game-face-mark {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .12em;
+  line-height: 1.4;
+  color: var(--mf-ink, #111);
+  opacity: .78;
+}
+
+.game-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 18px 20px 20px;
+}
+
+.game-card .btn-replay:disabled { opacity: .5; cursor: not-allowed; }
+
+.tone-game {
+  display: grid;
+  place-items: center;
+  background:
+    radial-gradient(60% 60% at 50% 46%, color-mix(in srgb, var(--mf-accent, #ffd66b) 24%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--mf-surface, #141824) 0%, var(--mf-bg, #090b11) 100%);
+}
+
+.tone-game::before {
+  background:
+    linear-gradient(color-mix(in srgb, var(--mf-ink, #fff) 5%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--mf-ink, #fff) 5%, transparent) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+.gr-aura {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.gr-card {
+  position: relative;
+  z-index: 2;
+  width: 132px;
+  height: 184px;
+}
+
+.gr-face {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 9px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--mf-ink, #fff3d6) 22%, transparent);
+  background: var(--mf-surface, #fff);
+  color: var(--mf-ink, #111);
+  backface-visibility: hidden;
+  font-family: var(--font-mono);
+  overflow: hidden;
+}
+
+.gr-back {
+  background-color: var(--mf-surface, #fff);
+  background-image: repeating-linear-gradient(45deg, color-mix(in srgb, var(--mf-ink, #fff3d6) 10%, transparent) 0 6px, transparent 6px 12px);
+  color: var(--mf-ink, #111);
+}
+
+.gr-front {
+  justify-content: space-between;
+  border-color: var(--mf-accent, #ffd66b);
+  background: var(--mf-surface, #fff);
+  color: var(--mf-ink, #111);
+  box-shadow: 0 20px 44px rgba(0, 0, 0, .28), 0 0 36px color-mix(in srgb, var(--mf-accent, #ffd66b) 30%, transparent);
+}
+
+.gr-art {
+  display: block;
+  width: 98px;
+  height: 98px;
+  flex: none;
+}
+
+.gr-back-mark {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .18em;
+  line-height: 1.4;
+  color: var(--mf-ink, #111);
+  opacity: .72;
+}
+
+.gr-rarity {
+  display: inline-flex;
+  padding: 1px 10px;
+  border-radius: 999px;
+  background: var(--mf-accent, #ffd66b);
+  color: var(--mf-on-accent, #170a05);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .1em;
+  line-height: 1.5;
+}
+
+.gr-name {
+  display: inline-flex;
+  padding: 1px 10px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--mf-ink, #111) 25%, transparent);
+  background: var(--mf-surface, #fff);
+  color: var(--mf-ink, #111);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .14em;
+  line-height: 1.5;
+}
+
+.gr-badge {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  z-index: 3;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--mf-accent, #ffd66b);
+  color: var(--mf-on-accent, #170a05);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, .28);
+}
+
 /* ---------- responsive ---------- */
 
 .chips.compact {
@@ -2504,17 +3096,21 @@ button {
 
 @media (max-width: 1100px) {
   .fx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .game-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .notes-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kit-layout,
-  .cinema-layout { grid-template-columns: 1fr; }
+  .cinema-layout,
+  .stage3d-layout { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 780px) {
   .top-tag { display: none; }
-  .topbar { gap: 12px; }
+  .topbar { gap: 10px; }
   .brand { flex: none; font-size: 12px; letter-spacing: .1em; }
   .topnav {
-    margin-left: auto;
+    flex: 1 1 0;
+    min-width: 0;
+    margin-left: 0;
     gap: 11px;
     font-size: 12px;
     white-space: nowrap;
@@ -2524,11 +3120,16 @@ button {
   .topnav::-webkit-scrollbar { display: none; }
   .style-grid,
   .fx-grid,
+  .game-grid,
   .score-grid,
-  .notes-grid { grid-template-columns: 1fr; }
+  .notes-grid,
+  .widget-grid { grid-template-columns: 1fr; }
+  .widget-wide { grid-column: auto; }
   .style-stage { height: 300px; padding: 18px; }
   .fx-stage { height: 200px; }
+  .game-stage { height: 200px; }
   .score-stage { height: 280px; }
+  .stage3d-side .chips.compact { max-height: 150px; }
   .hero-stage { display: block; min-height: 0; margin: 18px 0 0; }
   .hero-camera { position: relative; inset: auto; min-height: 50svh; padding: 16px 0 24px; }
   .hero-bar { position: static; justify-content: flex-start; margin-top: 12px; }
@@ -2542,13 +3143,212 @@ button {
   .sh-wrap { height: 210px; }
   .kit-board { min-height: 360px; padding: 16px; }
   .kit-panel { padding: 16px; }
+  .widget-board { padding: 16px; }
+  .widget-cell { padding: 12px; }
   .cinema-side .chips.compact { gap: 5px; }
+}
+
+@media (max-width: 420px) {
+  .topbar { gap: 7px; padding: 0 12px; height: 58px; }
+  .brand { gap: 7px; font-size: 10.5px; letter-spacing: .07em; }
+  .brand-mark { width: 10px; height: 10px; }
+  .quality-switch { padding: 2px; gap: 1px; }
+  .quality-switch button { padding: 4px 7px; font-size: 10px; }
+  .topnav { gap: 9px; font-size: 11px; }
+  .section { padding-inline: 14px; }
+  .hero-camera { padding: 12px 0 18px; }
+  .hero-title { font-size: clamp(2.9rem, 17vw, 4.2rem); }
+  .style-stage { height: 280px; padding: 14px; }
+  .kit-board,
+  .widget-board { padding: 12px; }
+  .kit-panel { padding: 12px; }
+  .widget-cell { padding: 10px; }
+  .score-stage { height: 260px; }
+  .gr-card { width: 112px; height: 156px; }
+  .gr-face { padding: 8px 7px; gap: 4px; }
+  .gr-art { width: 78px; height: 78px; }
+  .gr-rarity { font-size: 10px; padding: 0 8px; }
+  .gr-name { font-size: 10px; padding: 0 8px; }
+  .game-actor { width: 120px; height: 146px; }
+  .game-actor-fx { width: 132px; height: 158px; }
+  .game-art { width: 92px; height: 92px; }
+  .game-actor-fx .game-art { width: 98px; height: 98px; }
+  .stage3d-bar { padding: 10px 12px; }
+  .game-body,
+  .fx-body { padding: 14px 16px 16px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .brand-mark { clip-path: none; }
 }
+
+.mp-plate {
+  container-type: inline-size;
+  position: relative;
+  width: min(100%, 440px);
+  height: min(100%, 240px);
+  color: var(--mf-ink);
+  --mp-a: var(--mf-accent);
+  --mp-b: var(--mf-alt);
+  --mp-sheet: var(--mf-surface);
+  --mp-tint: color-mix(in srgb, var(--mp-a) 12%, transparent);
+}
+
+.mp-sheet {
+  position: absolute;
+  inset: 0;
+  isolation: isolate;
+  padding: 0 !important;
+  font-size: clamp(12px, 3.8cqw, 15px);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mp-sheet [data-theme="title"] { font-size: min(9cqw, 36px) !important; }
+.mp-sheet [data-theme="label"] { font-size: clamp(11px, 3.4cqw, 13px) !important; }
+.mp-sheet [data-theme="body"] { font-size: clamp(12px, 3.7cqw, 15px); }
+.mp-sheet [data-theme="rule"] { flex: 1 1 auto; min-width: 0; }
+.mp-sheet [data-seq] > span { display: inline-block; }
+.mp-sheet svg { display: block; width: 100%; height: 100%; }
+.mp-box, .mp-pair, .mp-pair > div {
+  position: absolute;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.mp-pair, .mp-pair > div { inset: 0; }
+.mp-pair { overflow: hidden; }
+.mp-pair > div { background-color: var(--mp-sheet); }
+.mp-pair > div:first-child { opacity: 0; }
+.mp-row { justify-content: space-between; gap: 4cqw; }
+.mp-stack { flex-direction: column; gap: clamp(10px, 4cqw, 17px); }
+.mp-stack [data-theme="rule"] { flex: none; }
+.mp-left { align-items: flex-start; justify-content: center; }
+.mp-left:not(.mp-stack) { align-items: center; justify-content: flex-start; }
+.mp-fx { pointer-events: none; }
+.mp-index { font: 800 min(8.4cqw, 32px)/1 var(--font-mono); color: var(--mp-a); }
+.mp-tabs { flex-direction: column; align-items: stretch; gap: 5px; }
+.mp-tabs span { padding: 3px 8px; text-align: center; border: 1px solid var(--mp-a); background: var(--mp-tint); }
+
+.mp-brutalist { width: min(96%, 406px); }
+.mp-brutalist [data-theme="title"] { font-size: min(14.5cqw, 52px) !important; }
+.mp-brutalist [data-theme="title"] span { display: block; }
+.mp-brutalist [data-theme="rule"] { height: 7px !important; background: currentColor !important; }
+.mp-brutalist b { letter-spacing: .2em; }
+.mp-cyberpunk .mp-pair > div { background-image: linear-gradient(0deg,var(--mp-tint),transparent); }
+.mp-cyberpunk [data-theme="title"] { font-size: min(8.7cqw, 33px) !important; }
+.mp-wabi .mp-sheet { background-color: transparent !important; }
+.mp-wabi .mp-pair > div { background: none; }
+.mp-wabi [data-theme="title"], .mp-botanical [data-theme="title"] { font-size: min(11cqw, 42px) !important; }
+.mp-ink .mp-sheet { background: transparent !important; }
+.mp-vertical { writing-mode: vertical-rl; }
+.mp-vertical [data-theme="title"] { font-size: min(12cqw, 40px) !important; letter-spacing: .22em !important; }
+.mp-ink [data-theme="label"] { padding: .2em .32em !important; line-height: 1 !important; font-size: 16px !important; }
+.mp-deco .mp-sheet { outline: 1px solid var(--mp-b); outline-offset: -11px; }
+.mp-wings { gap: 1em; }
+.mp-wings i { flex: 1; height: 1px !important; width: auto !important; background: var(--mp-a); }
+.mp-wings [data-theme="body"] { letter-spacing: .3em; }
+.mp-y2k .mp-sheet { background-image: linear-gradient(167deg, var(--mp-tint), transparent 42%, var(--mp-tint) 43%, transparent); }
+.mp-capsule {
+  border: 1px solid currentColor;
+  border-radius: 99px;
+  gap: 4cqw;
+  background: linear-gradient(var(--mp-sheet),var(--mp-tint) 46%,var(--mp-sheet) 50%,var(--mp-tint));
+  box-shadow: 0 3px var(--mp-b);
+}
+.mp-soft { width: min(92%, 330px); }
+.mp-soft .mp-sheet { background-image: radial-gradient(ellipse at 50% 10%, var(--mp-tint), transparent 70%); }
+.mp-soft [data-theme="title"] { font-size: min(10cqw, 35px) !important; text-shadow: 0 3px var(--mp-tint); }
+.mp-letterpress [data-theme="title"] { font-size: min(11cqw, 44px) !important; letter-spacing: .18em !important; }
+.mp-letterpress .mp-row { border-block: 1px solid currentColor; font-size: 11px; }
+.mp-letterpress .mp-stack b { font: 800 min(7.8cqw, 31px)/1.2 serif; }
+.mp-letterpress .mp-stack { gap: 7px; }
+.mp-dream .mp-sheet { background-image: radial-gradient(ellipse at 4% 80%,var(--mp-tint),transparent 60%),radial-gradient(ellipse at 92% 0,var(--mp-tint),transparent 50%); }
+.mp-dream [data-theme="body"] { letter-spacing: .26em; }
+.mp-space .mp-sheet { background: transparent !important; }
+.mp-space .mp-pair > div { background: transparent; }
+.mp-space [data-theme="title"] { letter-spacing: .4em !important; padding-left: .4em; }
+.mp-space .mp-window::before, .mp-space .mp-window::after {
+  position: absolute;
+  content: '';
+  width: 11%;
+  height: 1px;
+  background: var(--mp-a);
+  left: 1%;
+}
+.mp-space .mp-window::after { left: auto; right: 1%; }
+.mp-botanical .mp-sheet { background-image: linear-gradient(115deg,var(--mp-tint),transparent 60%); }
+.mp-terminal .mp-sheet {
+  font-family: var(--font-mono);
+  background-image: repeating-linear-gradient(transparent 0 3px,var(--mp-tint) 3px 4px);
+  box-shadow: inset 0 0 25px var(--mp-tint);
+}
+.mp-terminal .mp-row svg { width: 38%; }
+.mp-terminal .mp-gauge { background: repeating-linear-gradient(90deg,var(--mp-a) 0 5%,transparent 5% 6%); }
+.mp-terminal .mp-index { letter-spacing: .09em; }
+.mp-kawaii { width: min(94%, 370px); }
+.mp-kawaii .mp-sheet { background-image: repeating-linear-gradient(transparent 0 23px,var(--mp-tint) 23px 24px); rotate: -2deg; }
+.mp-kawaii .mp-sheet::before {
+  content: '';
+  position: absolute;
+  background: var(--mp-b);
+  opacity: .5;
+  width: 24%;
+  height: 11%;
+  top: -4%;
+  left: 57%;
+  rotate: 8deg;
+}
+.mp-blueprint { width: min(94%, 416px); }
+.mp-blueprint .mp-sheet { background-color: color-mix(in srgb, var(--mp-sheet) 68%, transparent) !important; }
+.mp-blueprint b { font-size: min(7cqw, 24px); }
+.mp-couture .mp-art { background: linear-gradient(100deg,var(--mp-tint),transparent); }
+.mp-couture [data-theme="title"] { font-size: min(13cqw, 48px) !important; }
+.mp-couture [data-theme="body"] { letter-spacing: .15em; }
+.mp-rave .mp-sheet { background-image: linear-gradient(116deg,transparent 0 55%,var(--mp-tint) 55% 65%,transparent 65% 68%,var(--mp-tint) 68% 75%,transparent 75%); }
+.mp-rave .mp-pair > div { background: none; }
+.mp-rave [data-theme="title"] { font-size: min(13.8cqw, 54px) !important; }
+.mp-city .mp-sheet { overflow: hidden; }
+.mp-city .mp-pair > div { background-image: linear-gradient(transparent,var(--mp-tint)); }
+.mp-city [data-theme="title"] { font-size: min(7.2cqw, 28px) !important; padding-top: .2em; }
+.mp-noir .mp-stack { gap: 12px; }
+.mp-noir [data-theme="title"] { font-size: min(13cqw, 46px) !important; }
+.mp-noir [data-theme="rule"] { width: 55% !important; height: 1px !important; }
+.mp-blinds { background: repeating-linear-gradient(-18deg,var(--mf-bg) 0 11px,transparent 12px 24px); }
+.mp-noir [data-seq="credit"] { letter-spacing: .21em; color: var(--mp-a); }
+.mp-memphis [data-theme="title"] { font-size: min(10.8cqw, 39px) !important; }
+.mp-memphis [data-theme="label"] { rotate: 6deg; }
+.mp-ocean .mp-sheet { background-image: radial-gradient(ellipse at 45% 0%,var(--mp-tint),transparent 76%); }
+.mp-ocean .mp-row { border-top: 1px solid var(--mp-a); padding-top: 4%; }
+.mp-riso { width: min(95%, 410px); }
+.mp-riso [data-theme="title"] { writing-mode: vertical-rl; font-size: min(10.8cqw, 35px) !important; letter-spacing: .16em !important; }
+.mp-riso .mp-stack { gap: 9px; }
+.mp-riso [data-theme="rule"] { width: 60% !important; }
+.mp-riso .mp-art { background: radial-gradient(var(--mp-tint) 1px, transparent 1.1px) 0 0 / 5px 5px; }
+.mp-industrial .mp-tabs { font-family: var(--font-mono); }
+.mp-industrial .mp-tabs span { padding-block: 1px; }
+.mp-industrial .mp-art { border-right: 1px solid var(--mp-tint); }
+.mp-minimal [data-theme="title"] { font-size: min(7cqw, 25px) !important; }
+.mp-stats { justify-content: space-around; font-size: clamp(11px,3.5cqw,14px); border-top: 1px solid var(--mp-tint); }
+.mp-stats span:last-child { font-weight: 700; }
+.mp-motorsport .mp-sheet { background-image: repeating-conic-gradient(var(--mp-tint) 0 25%,transparent 25% 50%); background-size: 24px 24px; }
+.mp-motorsport .mp-pair > div { background: none; }
+.mp-motorsport [data-theme="title"] { font-size: min(12cqw, 44px) !important; }
+.mp-motorsport .mp-index { font-size: min(9cqw, 36px); font-style: italic; }
+.mp-craft { width: min(95%, 372px); }
+.mp-craft .mp-sheet { box-shadow: 3px 3px var(--mp-b), 6px 6px var(--mp-sheet), 7px 7px var(--mp-a); }
+.mp-binding { border-right: 1px solid var(--mp-b); background: repeating-linear-gradient(transparent 0 23px,var(--mp-b) 23px 25px,transparent 25px 33px); }
+.mp-ribbon [data-theme="label"] { height: 100%; padding-top: 28px !important; clip-path: polygon(0 0,100% 0,100% 100%,50% 80%,0 100%); }
+.mp-craft [data-theme="rule"] { width: 45% !important; height: 1px !important; }
+.mp-pixel { width: min(94%, 372px); }
+.mp-pixel .mp-sheet { background-image: linear-gradient(var(--mp-tint) 1px, transparent 1px),linear-gradient(90deg,var(--mp-tint) 1px,transparent 1px); background-size: 15px 15px; }
+.mp-pixel .mp-row { font-family: var(--font-mono); }
+.mp-sprite { flex-direction: column; }
+.mp-sprite > div { display: flex; height: 10px; }
+.mp-sprite i { width: 10px; }
+.mp-px1 { background: var(--mp-a); }
+.mp-px2 { background: var(--mp-b); }
 </style>
 </head>
 <body>
@@ -2557,10 +3357,17 @@ button {
       <span class="brand-mark" aria-hidden="true"></span>
       <span>MOTION FORGE</span>
     </a>
+    <div class="quality-switch" id="qualitySwitch" role="radiogroup" aria-label="预览质量">
+      <button type="button" role="radio" data-quality="auto" aria-checked="true">自动</button>
+      <button type="button" role="radio" data-quality="lite" aria-checked="false">轻量</button>
+      <button type="button" role="radio" data-quality="full" aria-checked="false">完整</button>
+    </div>
     <nav class="topnav" aria-label="页面导航">
       <a href="#styles">风格</a>
+      <a href="#stage3d">3D</a>
       <a href="#kit">控件</a>
-      <a href="#cinema">影绘</a>
+      <a href="#game">游戏</a>
+      <a href="#cinema">镜头</a>
       <a href="#single">单项</a>
       <a href="#score">编排</a>
       <a href="#notes">说明</a>
@@ -2572,8 +3379,16 @@ button {
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
         <p class="eyebrow">MOTION-FORGE / SHOWCASE · 2026.12</p>
-        <p class="hero-lead">41 套风格主题、37 组色板、160 个单项、32 套编排、6 类主题控件、41 套剪影 MV 镜头（18 个镜头族），全部内联进这一个 HTML。双击打开就能看，不需要服务器，也不访问网络。</p>
-        <p class="hero-stats"><span>160 单项</span><span>32 编排</span><span>41 风格</span><span>37 色板</span><span>6 控件</span><span>41 镜头</span></p>
+        <p class="hero-lead" id="heroLead">从风格、3D、控件到动效与镜头，挑一个直接看、直接试。</p>
+        <p class="hero-stats">
+          <span id="statMotions">0 单项</span>
+          <span id="statScores">0 编排</span>
+          <span id="statStyles">0 风格</span>
+          <span id="statPalettes">0 色板</span>
+          <span id="statControls">0 控件</span>
+          <span id="statShots">0 镜头</span>
+          <span id="statFamilies">0 族</span>
+        </p>
       </div>
 
       <div class="hero-stage">
@@ -2590,7 +3405,7 @@ button {
             <span class="ico-replay" aria-hidden="true"></span>
             重播片头
           </button>
-          <span class="hero-spec">motion + themes + kit + cinema 已内联 · file:// 直接运行</span>
+          <span class="hero-spec" id="heroSpec">motion + themes + kit + cinema + model 已内联 · file:// 直接运行</span>
         </div>
       </div>
     </section>
@@ -2600,18 +3415,51 @@ button {
         <span class="sec-num">01</span>
         <div>
           <h2 id="styles-title">风格与色板</h2>
-          <p>theme(style, palette) 给出舞台、面板、标题、正文、标签和装饰线；切换色板保留编排与节奏，只换颜色与字体。下面是 15 套代表风格，含新增的 4 套 3D 材质：轴测积木、浮雕瓷、折面棱镜和液态玻璃；全部 41 套可在下方控件区逐一查看。</p>
+          <p>theme(style, palette) 给出舞台、面板、标题、正文、标签和装饰线；切换色板保留风格、字体与节奏，只换颜色。下面展开全部 <span id="styleCountText">41</span> 套风格，含 4 套 3D 材质：轴测积木、浮雕瓷、折面棱镜和液态玻璃。</p>
         </div>
       </div>
       <div class="style-grid" id="styleGrid"></div>
     </section>
 
-    <section class="section" id="kit" aria-labelledby="kit-title">
+    <section class="section" id="stage3d" aria-labelledby="stage3d-title">
       <div class="sec-head">
         <span class="sec-num">02</span>
         <div>
+          <h2 id="stage3d-title">3D 舞台</h2>
+          <p>createModel(canvas, {style, palette, quality, model}) 按当前风格与色板实时建模，可切换卡片、宝石、星仪。webgl 与 canvas2d 共用同一张画布，切换时释放旧实例；离屏暂停。</p>
+        </div>
+      </div>
+      <div class="stage3d-layout">
+        <div class="stage3d-board" id="stage3dBoard">
+          <canvas id="modelCanvas" aria-label="3D 舞台实时预览"></canvas>
+          <div class="stage3d-bar">
+            <span class="stage3d-meta" id="stage3dMeta">按当前风格与色板实时建模</span>
+            <button class="btn-ghost" id="modelReplay" type="button">重置时间</button>
+          </div>
+        </div>
+        <aside class="stage3d-side">
+          <div>
+            <span class="kit-label">模型</span>
+            <div class="chips compact" id="modelChips" role="group" aria-label="3D 模型"></div>
+          </div>
+          <div>
+            <span class="kit-label">风格（<span id="stageStyleCount">41</span>）</span>
+            <div class="chips compact" id="stageStyleChips" role="group" aria-label="3D 风格"></div>
+          </div>
+          <div>
+            <span class="kit-label">色板（<span id="stagePaletteCount">37</span>）</span>
+            <div class="chips compact" id="stagePaletteChips" role="group" aria-label="3D 色板"></div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="section" id="kit" aria-labelledby="kit-title">
+      <div class="sec-head">
+        <span class="sec-num">03</span>
+        <div>
           <h2 id="kit-title">主题控件</h2>
-          <p>kit('anime', 'sakura') 返回一份作用域 CSS 和外壳类名，按钮、卡片、输入、徽标、分段切换、进度条都留在自己的作用域里，不重写项目全局样式。41 套风格与 37 组色板可任意组合。</p>
+          <p>kit('anime', 'sakura', {quality}) 返回一份作用域 CSS 和外壳类名，覆盖 6 类基础控件与 7 种业务控件：弹窗、导航、表格、骨架屏、通知、页面切换、图表更新。41 套风格与 37 组色板可任意组合。</p>
         </div>
       </div>
       <div class="kit-layout">
@@ -2627,7 +3475,7 @@ button {
           <code class="kit-code" id="kitCode"></code>
         </div>
         <div class="kit-board" id="kitBoard">
-          <div class="kit-root" id="kitRoot">
+          <div class="kit-root" id="kitRoot" data-kit-scope>
             <article class="mf-card">
               <span class="mf-badge">第七话</span>
               <h2>最后一班车</h2>
@@ -2644,19 +3492,126 @@ button {
           </div>
         </div>
       </div>
+
+      <div class="widget-board" id="widgetBoard" data-kit-scope>
+        <div class="widget-head">
+          <span class="kit-label">业务控件（7）</span>
+          <span class="widget-note" id="kitWidgetNote">弹窗、导航、表格、骨架屏、通知、页面切换、图表更新均可直接操作</span>
+        </div>
+        <div class="widget-grid">
+          <div class="widget-cell">
+            <span class="kit-label">导航</span>
+            <nav class="mf-nav" id="businessNav" aria-label="业务流程">
+              <button type="button" aria-current="page" data-page="overview">概览</button>
+              <button type="button" data-page="orders">订单</button>
+              <button type="button" data-page="settings">设置</button>
+            </nav>
+          </div>
+          <div class="widget-cell">
+            <span class="kit-label">页面切换</span>
+            <section class="mf-page" id="businessPage" aria-live="polite">
+              <div id="businessPageBody"><strong>概览</strong><br>今天有 3 条待处理事项，最近的发布窗口在 14:00。</div>
+              <div class="widget-row">
+                <button type="button" class="mf-tab" data-action="next-page">下一页</button>
+              </div>
+            </section>
+          </div>
+          <div class="widget-cell">
+            <span class="kit-label">弹窗</span>
+            <div class="widget-row">
+              <button type="button" class="mf-button" data-action="open-dialog">打开弹窗</button>
+              <span class="widget-note" id="dialogStatus">已关闭</span>
+            </div>
+          </div>
+          <div class="widget-cell widget-wide">
+            <span class="kit-label">表格</span>
+            <div class="widget-table-wrap">
+              <table class="mf-table" id="businessTable">
+                <thead>
+                  <tr>
+                    <th scope="col" data-sort="name" tabindex="0">项目</th>
+                    <th scope="col" data-sort="value" tabindex="0">数值</th>
+                    <th scope="col">状态</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr tabindex="0" data-id="orbit" data-name="星轨卡册" data-value="24"><td>星轨卡册</td><td>24</td><td>进行中</td></tr>
+                  <tr tabindex="0" data-id="lens" data-name="水滴透镜" data-value="18"><td>水滴透镜</td><td>18</td><td>已完成</td></tr>
+                  <tr tabindex="0" data-id="prism" data-name="折面棱镜" data-value="42"><td>折面棱镜</td><td>42</td><td>待确认</td></tr>
+                  <tr tabindex="0" data-id="glass" data-name="液态玻璃" data-value="31"><td>液态玻璃</td><td>31</td><td>进行中</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <span class="widget-note" id="tableStatus">点击行选中，点表头排序</span>
+          </div>
+          <div class="widget-cell">
+            <span class="kit-label">骨架屏</span>
+            <div class="mf-skeleton" id="businessSkeleton" role="status" aria-label="加载中" aria-hidden="true" hidden></div>
+            <div id="skeletonContent">
+              <p class="widget-copy">内容已加载：离线样本不发起请求，刷新只演示骨架屏切换。</p>
+            </div>
+            <button type="button" class="mf-button" data-action="reload-skeleton">刷新内容</button>
+          </div>
+          <div class="widget-cell">
+            <span class="kit-label">通知</span>
+            <aside class="mf-notice" id="businessNotice">
+              <strong>发布窗口已更新</strong>
+              <p class="widget-copy">今天 14:00 之后可以合并变更。</p>
+            </aside>
+            <div class="widget-row">
+              <button type="button" class="mf-tab" data-action="dismiss-notice">知道了</button>
+              <button type="button" class="mf-button" data-action="restore-notice">重新通知</button>
+            </div>
+          </div>
+          <div class="widget-cell widget-wide">
+            <span class="kit-label">图表更新</span>
+            <div class="mf-chart" id="businessChart" aria-label="周活跃柱状图">
+              <i style="--value:60%"></i>
+              <i style="--value:42%"></i>
+              <i style="--value:78%"></i>
+              <i style="--value:55%"></i>
+              <i style="--value:88%"></i>
+              <i style="--value:64%"></i>
+              <i style="--value:72%"></i>
+            </div>
+            <div class="widget-row">
+              <input type="range" id="chartRange" min="0" max="100" value="60" aria-label="首柱数值">
+              <output id="chartValue">60%</output>
+              <button type="button" class="mf-button" data-action="shuffle-chart">重新生成</button>
+            </div>
+          </div>
+        </div>
+        <dialog class="mf-dialog" id="businessDialog" aria-labelledby="businessDialogTitle">
+          <h2 id="businessDialogTitle">发布确认</h2>
+          <p>这是一张原生 dialog.mf-dialog 弹窗：按 Esc 或点下方按钮关闭。</p>
+          <button type="button" class="mf-button" data-action="close-dialog">关闭弹窗</button>
+        </dialog>
+      </div>
+    </section>
+
+    <section class="section" id="game" aria-labelledby="game-title">
+      <div class="sec-head">
+        <span class="sec-num">04</span>
+        <div>
+          <h2 id="game-title">游戏动效</h2>
+          <p>抽牌、翻牌、稀有揭示、命中、施法、状态获得，6 种游戏效果可逐一触发。color 与 alt 跟随上方 3D 舞台的当前风格与色板。</p>
+        </div>
+      </div>
+      <p class="game-theme-line" id="gameThemeLine">当前主题：与上方 3D 舞台共用风格与色板</p>
+      <div class="game-grid" id="gameGrid"></div>
     </section>
 
     <section class="section" id="cinema" aria-labelledby="cinema-title">
       <div class="sec-head">
-        <span class="sec-num">03</span>
+        <span class="sec-num">05</span>
         <div>
-          <h2 id="cinema-title">剪影 MV 镜头</h2>
-          <p>cinema.mjs 的 renderShot 逐帧接收已解码素材，在 Canvas 2D 上输出染色剪影、画窗与片名。这里用程序生成的高对比素材实时演示全部 18 个镜头族，覆盖 41 套风格；可切换镜头，也可切换同一镜头下的不同风格。</p>
+          <h2 id="cinema-title">视频镜头</h2>
+          <p>cinema.mjs 的 renderShot 逐帧接收已解码素材，在 Canvas 2D 上输出镜头画面与片名。这里实时演示 <span id="cinemaFamilyText">18</span> 个镜头族，覆盖 <span id="cinemaStyleText">41</span> 套风格预设；只有 shadow-play 是负形剪影接力，其余共享镜头调度。</p>
         </div>
       </div>
       <div class="cinema-layout">
         <div class="cinema-player" id="cinemaPlayer">
-          <canvas id="filmCanvas" width="800" height="450" aria-label="剪影 MV 实时预览"></canvas>
+          <canvas id="filmCanvas" width="800" height="450" aria-label="视频镜头实时预览"></canvas>
           <div class="cinema-bar">
             <button class="btn-primary" id="filmReplay" type="button">重播镜头</button>
             <button class="btn-ghost cinema-pause" id="filmPause" type="button">暂停</button>
@@ -2665,7 +3620,7 @@ button {
         </div>
         <aside class="cinema-side">
           <div>
-            <span class="kit-label">镜头族（18）</span>
+            <span class="kit-label">镜头族（<span id="cinemaCountText">18</span>）</span>
             <div class="chips compact" id="filmChips" role="group" aria-label="MV 镜头族"></div>
           </div>
           <div>
@@ -2684,10 +3639,10 @@ button {
 
     <section class="section" id="single" aria-labelledby="single-title">
       <div class="sec-head">
-        <span class="sec-num">04</span>
+        <span class="sec-num">06</span>
         <div>
           <h2 id="single-title">单项演示</h2>
-          <p>进入视口自动播放，点「重播」再触发一次。40 个样本覆盖 19 个分类，循环项离屏暂停，减弱动态时直接呈现静态结果。</p>
+          <p>进入视口自动播放，点「重播」再触发一次。<span id="singleCountText">40</span> 个样本覆盖 <span id="singleFamilyText">19</span> 个分类，循环项离屏暂停，减弱动态时直接呈现静态结果。</p>
         </div>
       </div>
       <div class="chips" id="familyChips" role="group" aria-label="按分类筛选"></div>
@@ -2696,10 +3651,10 @@ button {
 
     <section class="section" id="score" aria-labelledby="score-title">
       <div class="sec-head">
-        <span class="sec-num">05</span>
+        <span class="sec-num">07</span>
         <div>
           <h2 id="score-title">整套编排</h2>
-          <p>sequence 按每条轨道的 at 和 duration 排程。这里再看 4 套非主题编排：硬件、终局、图表、完成反馈。</p>
+          <p>sequence 按每条轨道的 at 和 duration 排程。这里从 <span id="scoreTotalText">33</span> 套编排里挑出 5 套代表样本：硬件、终局、图表、完成反馈，以及游戏稀有揭示。</p>
         </div>
       </div>
 
@@ -2776,12 +3731,36 @@ button {
           </div>
           <button class="btn-ghost" type="button" data-replay="thank-you">重播</button>
         </article>
+
+        <article class="score-card">
+          <div class="score-stage tone-game" data-recipe="game-reveal">
+            <div class="gr-aura" data-slot="aura" aria-hidden="true"></div>
+            <div class="gr-card" data-slot="card" aria-label="SSR 星轨">
+              <div class="gr-face gr-back" data-slot="faces">
+                <canvas class="gr-art" data-art-model="gem" width="320" height="320" aria-hidden="true"></canvas>
+                <span class="gr-back-mark">MF</span>
+              </div>
+              <div class="gr-face gr-front" data-slot="faces">
+                <strong class="gr-rarity">SSR</strong>
+                <canvas class="gr-art" data-art-model="card" width="320" height="320" aria-hidden="true"></canvas>
+                <span class="gr-name">星轨</span>
+              </div>
+            </div>
+            <div class="gr-badge" data-slot="badge">已获得</div>
+          </div>
+          <div class="score-body">
+            <div class="score-meta"><span>game-reveal</span><span id="gameRevealMeta">4 轨</span></div>
+            <h3>稀有揭示</h3>
+            <p>同一张牌抽出、翻面，稀有光芒与状态标识依次接上。</p>
+          </div>
+          <button class="btn-ghost" type="button" data-replay="game-reveal">重播</button>
+        </article>
       </div>
     </section>
 
     <section class="section notes" id="notes" aria-labelledby="notes-title">
       <div class="sec-head">
-        <span class="sec-num">06</span>
+        <span class="sec-num">08</span>
         <div>
           <h2 id="notes-title">说明</h2>
         </div>
@@ -2789,19 +3768,23 @@ button {
       <div class="notes-grid">
         <div class="note">
           <h3>离线单文件</h3>
-          <p>CSS、motion.mjs、themes.mjs、kit.mjs、cinema.mjs 和演示脚本全部内联。复制 index.html 到任何目录，双击即可打开，不发请求也不依赖字体或 CDN。</p>
+          <p>CSS、motion.mjs、themes.mjs、kit.mjs、cinema.mjs、model.mjs 和演示脚本全部内联。复制 index.html 到任何目录，双击即可打开，不发请求也不依赖字体或 CDN。</p>
         </div>
         <div class="note">
           <h3>主题控件</h3>
-          <p>kit() 只输出作用域 CSS 和外壳类名，可服务端直接输出；换风格或色板时替换类名和样式表，业务层继续负责表单语义与 aria-pressed。</p>
+          <p>kit() 只输出作用域 CSS 和外壳类名，可服务端直接输出；换风格或色板时替换类名和样式表，业务层继续负责表单语义、aria-current 与原生 dialog 开关。</p>
         </div>
         <div class="note">
-          <h3>影绘镜头</h3>
-          <p>renderShot 读取当前帧像素做明暗抠像，输出到独立 Canvas；单素材染色，双素材在切点前后分别取 source 与 next。18 个镜头族覆盖全部 41 套风格，演示素材由脚本实时绘制。</p>
+          <h3>3D 舞台与游戏动效</h3>
+          <p>createModel 按主题生成真实网格并在 webgl 与 canvas2d 之间共用画布，模型切换先 dispose；6 种游戏效果和 game-reveal 编排共用同一套主题颜色。</p>
+        </div>
+        <div class="note">
+          <h3>预览质量</h3>
+          <p id="qualityNotes">按设备自动选择轻量或完整。</p>
         </div>
         <div class="note">
           <h3>减弱动态</h3>
-          <p id="reducedStatus">正在读取 prefers-reduced-motion…</p>
+          <p id="reducedStatus">跟随系统 prefers-reduced-motion 设置。</p>
         </div>
       </div>
     </section>
@@ -2809,7 +3792,7 @@ button {
 
   <footer class="footer">
     <span>Motion Forge · 离线组件样本</span>
-    <span>160 单项 / 32 编排 / 41 风格 / 37 色板 / 41 镜头</span>
+    <span id="footerCounts">全部模块内联 · 离线运行</span>
   </footer>
 
   <script>(function(){
@@ -3130,6 +4113,7 @@ fx('cel-bolt',510,'accent',3,(p,i,n,o)=>{
 })
 fx('film-burn',690,'accent',2,(p,i,n,o)=>{
   const t=stagger(p,i,n,.15), s=o.size
+  if(o.quality==='lite') return part(s*.7,s*1.3,ink(i,o),move((i?1:-1)*s*(.85-.44*hump(t)),(.5-t)*s),.18*hump(t)**2,'50%')
   return part(s*1.6,s*1.6,`radial-gradient(ellipse,${ink(i,o)} 0%,transparent 68%)`,`${move((i?1:-1)*s*(.83-.62*hump(t)),(.5-t)*s)} ${sc(.4+.6*hump(t),1)}`,.76*hump(t)**2)
 })
 fx('sprocket',460,'accent',7,(p,i,n,o)=>{
@@ -3234,16 +4218,62 @@ fx('deep-bubbles',4800,'loop',12,(p,i,n,o)=>{const t=(p+noise(i))%1;return hoop(
 fx('pond-drop',1560,'accent',7,(p,i,n,o)=>{const t=stagger(p,i,n,.62);return hoop(.36*o.size,2,ink(i,o),`${move((noise(i,4)-.5)*o.size*.7,(noise(i)-.5)*o.size*.27)} ${sc(snap(t),.28*snap(t))}`,bloom(t))})
 fx('reticle',730,'accent',4,(p,i,n,o)=>{const w=.12*o.size,d=o.size*key(p,0,.38,.55,.14,.74,.19,1,.19);return part(w,w,'transparent',`${rot(i*90)} ${move(-d,-d)}`,bloom(p),'0',{borderLeft:`3px solid ${ink(i,o)}`,borderTop:`3px solid ${ink(i,o)}`})})
 fx('radar-sweep',2650,'loop',15,(p,i,n,o)=>part(.39*o.size,2,ink(i,o),`${rot(360*p-3*i)} ${move(.23*o.size)}`,(1-i/n)**2,'0'))
-fx('dial-ticks',1240,'accent',21,(p,i,n,o)=>{const t=stagger(p,abs(i-10),11,.39);return part(i%5?2:4,o.size*(i%5?.052:.115),ink(i,o),`${rot(12*i-120)} ${move(0,-o.size*.4)} ${sc(1,snap(t))}`,bloom(t),'0')})
-fx('phase-plot',2300,'loop',32,(p,i,n,o)=>{const x=(i%16)/15,a=i<16?1:-1;return part(4,4,i<16?o.color:o.alt,move(.9*o.size*(x-.5),a*.18*o.size*wave(p+x)),.97,'50%')})
+fx('dial-ticks',1240,'accent',21,(p,i,n,o)=>{const j=i*20/(n-1),t=stagger(p,abs(j-10),11,.39);return part(j%5?2:4,o.size*(j%5?.052:.115),ink(i,o),`${rot(12*j-120)} ${move(0,-o.size*.4)} ${sc(1,snap(t))}`,bloom(t),'0')})
+fx('phase-plot',2300,'loop',32,(p,i,n,o)=>{const half=n/2,x=(i%half)/(half-1),a=i<half?1:-1;return part(4,4,i<half?o.color:o.alt,move(.9*o.size*(x-.5),a*.18*o.size*wave(p+x)),.97,'50%')})
 fx('launch-grid',1850,'loop',10,(p,i,n,o)=>{const t=(p+i/n)%1;return part(o.size,2,ink(i,o),`${move(0,.43*o.size*t*t)} ${sc(.03+.96*t*t,1)}`,hump(t),'0')})
 fx('prism-tunnel',990,'accent',8,(p,i,n,o)=>{const t=stagger(p,i,n,.47),w=o.size;return part(w,w,'transparent',`${rot(46*t+i*9)} ${sc(.06+1.32*t*t)}`,bloom(t),'4%',{border:`4px solid ${ink(i,o)}`})})
 fx('bauhaus-pack',1140,'accent',9,(p,i,n,o)=>{const t=stagger(p,i,n,.32),s=o.size*.22,d=1-snap(t);return part(s,s,ink(i,o),move(s*(i%3-1+(i%2?2*d:0)),s*(floor(i/3)-1-(i%2?0:2*d))),bloom(t),['50%','0','50% 50% 0 0'][(i*5+floor(i/3))%3])})
 fx('memphis-pop',840,'accent',15,(p,i,n,o)=>{const t=stagger(p,i%4,4,.23),s=o.size*.08,k=i%3,r=`${rot(360*i/n)} ${move(s*(1+4*snap(t)))} ${rot(116*t)}`;return k===0?hoop(s,3,ink(i,o),r,bloom(t)):part(s,k===1?s:4,ink(i,o),r,bloom(t),'0',{clipPath:k===1?poly([50,0],[100,100],[0,100]):'none'})})
-fx('sun-rays',1440,'accent',19,(p,i,n,o)=>{const t=stagger(p,abs(i-9),10,.36);return part(2,o.size*(i%2?.19:.31),ink(i,o),`${move(0,.23*o.size)} ${rot((i-9)*9)} ${move(0,-.29*o.size)} ${sc(1,snap(t))}`,bloom(t),'0')})
+fx('sun-rays',1440,'accent',19,(p,i,n,o)=>{const j=i*18/(n-1)-9,t=stagger(p,abs(j),10,.36);return part(2,o.size*(i%2?.19:.31),ink(i,o),`${move(0,.23*o.size)} ${rot(j*9)} ${move(0,-.29*o.size)} ${sc(1,snap(t))}`,bloom(t),'0')})
 fx('print-drift',670,'accent',2,(p,i,n,o)=>{const d=(i?1:-1)*wave(p)*o.size*.065;return part(.72*o.size,.58*o.size,'transparent',move(d,-d*.6),hump(p),'0',{border:`3px solid ${ink(i,o)}`})})
 fx('star-cut',790,'accent',9,(p,i,n,o)=>{const t=stagger(p,i,n,.48),s=.13*o.size;return part(s,s,ink(i,o),`${rot(137*i)} ${move(o.size*(.13+.24*noise(i)))} ${rot(-53*t)} ${sc(hump(t))}`,bloom(t),'0',{clipPath:poly([50,0],[58,42],[100,50],[58,58],[50,100],[42,58],[0,50],[42,42])})})
 fx('ribbon-rain',1350,'accent',22,(p,i,n,o)=>{const t=stagger(p,noise(i),2,.18),s=o.size;return part(.019*s,.072*s,ink(i,o),`${move(s*t*(noise(i,8)-.5),s*(.38-(.56+.27*noise(i))*4*t*(1-t)))} ${rot(510*t+27*i)} ${sc(.15+abs(wave(t+i/n,3)),1)}`,bloom(t),'0')})
+
+one('game-draw',760,'enter',(p,o)=>{
+  const d=1-glide(span(p,0,.65)), arc=hump(span(p,.04,.82)), land=hump(span(p,.63,.96))
+  const lean=o.quality==='lite'?sc(1-.28*d):tilt(42*d-9*arc,-36*d+7*arc,-300*d+62*arc)
+  return tr(`${pos(80*d-8*arc,97*d-26*arc+2*land)} ${rot(26*d-11*arc+1.6*land)} ${lean}`,snap(span(p,0,.31)),'50% 80%')
+})
+pair('game-flip',720,(p,o)=>{
+  const rise=hump(span(p,.09,.88)), press=hump(span(p,0,.2)), settle=hump(span(p,.79,1))
+  const angle=p<.45?9*press-90*span(p,.15,.45)**2:90*(1-snap(span(p,.45,.92)))-6*hump(span(p,.65,.96))
+  const face=o.quality==='lite'?sc(max(.025,cos(angle*tau/360)),1):tilt(12*rise,angle,95*rise-45*press)
+  const transform=`${pos(0,4*press-11*rise+2*settle)} ${rot(-6*press+5*rise)} ${face}`
+  return [tr(transform,p<.45?1:0),tr(transform,p>=.45?1:0)]
+})
+fx('game-rare',1250,'accent',26,(p,i,n,o)=>{
+  const s=o.size, t=span(p,.16,1)
+  if(i===0) return hoop(s,2,o.alt,sc(.23+.75*snap(t)),bloom(t)*(1-t))
+  if(i===1) return part(.92*s,.92*s,o.quality==='lite'?o.color:`radial-gradient(circle,${o.alt},${o.color} 35%,transparent 70%)`,sc(.22+.78*snap(p)),bloom(p)*(o.quality==='lite'?.15:.54),'50%')
+  const j=floor((i-2)/2), u=j/((n-2)/2), a=360*u, r=noise(j,o.seed)
+  if(i%2===0){
+    const k=span(p,.08+.07*r,.69+.16*r)
+    return part(s*(j%3?.012:.032),s*(.23+.17*r),ink(j,o),`${rot(a+13*k)} ${move(0,-s*(.1+.22*snap(k)))} ${sc(1,hump(k))}`,bloom(k)*.82,'80% 0 80% 0')
+  }
+  const k=span(p,.21+.18*r,.83+.17*r), w=s*(.019+.025*r)
+  return part(w,w,ink(j+1,o),`${rot(a+16-8*k)} ${move(0,-s*(.24+.21*snap(k)))} ${rot(45-a)} ${sc(hump(k),1.5*hump(k))}`,bloom(k),'24% 0')
+})
+one('game-hit',400,'accent',(p,o)=>{
+  const kick=key(p,0,0,.1,1,.22,1,.41,-.24,.62,.07,1,0), squash=hump(span(p,0,.22))
+  const style=tr(`${pos(9*kick,-4*kick)} ${rot(7*kick)} ${skew(-9*squash)} ${sc(1-.16*squash,1+.09*squash)}`,1,'50% 90%')
+  if(o.quality!=='lite') style.filter=`brightness(${round(1+.72*squash)})`
+  return style
+})
+fx('game-cast',1100,'accent',21,(p,i,n,o)=>{
+  const s=o.size, charge=glide(span(p,0,.56)), fire=span(p,.56,1), burst=snap(fire)
+  if(i<2){
+    const k=.96-.61*charge+.68*burst
+    return part(s,s,'transparent',`${rot((i?1:-1)*(105*charge+40*burst))} ${sc(k*(i?.71:1))}`,bloom(p),'50%',{border:`${i?2:3}px ${i?'solid':'dashed'} ${ink(i,o)}`})
+  }
+  if(i===2) return part(s*.12,s,o.alt,`${rot(-28)} ${sc(.15+hump(fire),burst)}`,bloom(fire),'100% 0')
+  const j=i-3, a=360*j/(n-3)+170*charge+23*burst, r=noise(j,o.seed)
+  const d=s*((.36+.12*r)*(1-charge)+.09*charge+(.34+.18*r)*burst)
+  return part(.035*s,s*(.04+.06*r),ink(i,o),`${rot(a)} ${move(0,-d)} ${rot(45*(1-charge))} ${sc(1-.48*burst,1+1.7*hump(fire))}`,bloom(p),'90% 0')
+})
+one('game-status',640,'enter',p=>{
+  const d=1-snap(span(p,0,.65)), crest=hump(span(p,.06,.61)), lock=hump(span(p,.53,.94))
+  return tr(`${pos(0,68*d-23*crest+4*lock)} ${rot(-19*d+5*crest)} ${sc(1-.64*d+.12*lock,1+.3*crest-.1*lock)}`,glide(span(p,0,.24)),'50% 100%')
+})
 
 function info(id) {
   const e=bank.get(id)
@@ -3276,8 +4306,19 @@ function lettering(id,el,options={}) {
     return {...player,cancel(){player.cancel();restore()}}
   } catch(error) {restore();throw error}
 }
-const defaults={size:360,color:'currentColor',alt:'#ff7043',seed:17}
+const defaults={size:360,color:'currentColor',alt:'#ff7043',seed:17,quality:'full'}
+const liteCounts=new Map(Object.entries({
+  'game-rare':12,'game-cast':9,'dial-ticks':9,'phase-plot':14,'sun-rays':9,
+  'speed-lines':9,chips:7,'spark-cross':5,'ink-spray':9,'warp-field':10,
+  'double-helix':14,globe:22,'paper-orbit':5,dust:8,halftone:16,'petal-fall':7,reed:7,'seed-bloom':8,
+  fireflies:8,'deep-bubbles':6,'radar-sweep':7,'launch-grid':5,'memphis-pop':6,'star-cut':5,'ribbon-rain':8
+}))
+const liteFallbacks=new Map()
+for(const id of ['shutter','slash','iris','buffer-tear','page-peel','stair-cut','hourglass','clock-cut','rail-cut','comb-cut','corner-fold']) liteFallbacks.set(id,bank.get('crossfade').fn)
+for(const id of ['film-gate','corner-bloom','diamond','paper-rip','tide','wipe-label','margin-note','manga-panel','scan-window','rack-focus']) liteFallbacks.set(id,bank.get('museum').fn)
+for(const id of ['blade-out','crt-off']) liteFallbacks.set(id,bank.get('linen').fn)
 function validate(o) {
+  if(o.quality!==undefined&&o.quality!=='full'&&o.quality!=='lite') throw new RangeError('quality')
   for(const k of ['duration','size','count','columns']) {
     const v=o[k]
     if(v!==undefined && (!Number.isFinite(v)||v<=0||(['count','columns'].includes(k)&&(!Number.isInteger(v)||v>256)))) throw new RangeError(k)
@@ -3290,7 +4331,9 @@ function compile(id,options) {
   validate(options)
   const o={...defaults,...options}, duration=o.duration??e.ms
   for(const k in defaults) o[k]??=defaults[k]
-  const n=e.kind==='group'?o.count??e.count:e.count
+  const lite=o.quality==='lite'
+  const n=e.kind==='group'?o.count??e.count:lite?liteCounts.get(id)??e.count:e.count
+  const fn=lite?liteFallbacks.get(id)??e.fn:e.fn
   const reduced=o.reduced, loop=o.loop??false
   return ms=>{
     if(!Number.isFinite(ms)) throw new RangeError('ms')
@@ -3302,9 +4345,17 @@ function compile(id,options) {
       if(e.phase==='accent'||e.phase==='loop'||id.startsWith('hover-')||id==='scroll-push') p=0
       else p=1
     }
-    if(e.kind==='pair') return e.fn(p)
-    if(e.kind==='one') return [e.fn(p)]
-    return Array.from({length:n},(_,i)=>e.fn(p,i,n,o))
+    if(e.kind==='pair') return fn(p,o)
+    if(e.kind==='one') return [fn(p,o)]
+    return Array.from({length:n},(_,i)=>{
+      const style=fn(p,i,n,o)
+      if(lite&&style.clipPath){
+        delete style.clipPath
+        if(e.kind==='group') style.opacity=round(glide(stagger(p,i,n,.42)))
+        else style.borderRadius='90% 0'
+      }
+      return style
+    })
   }
 }
 const sample=(id,ms,options={})=>compile(id,options)(ms)
@@ -3338,16 +4389,16 @@ function play(id,target,options={}) {
   const at=compile(id,{...options,count:kind==='group'?nodes.length:count,reduced,loop})
   const delay=options.delay??0
   if(!Number.isFinite(delay)||delay<0) throw new RangeError('delay')
+  const first=at(0)
   let layer
   if(kind==='fx') {
     layer=target.ownerDocument.createElement('div')
     layer.setAttribute('aria-hidden','true')
     Object.assign(layer.style,{position:'absolute',inset:'0',pointerEvents:'none',overflow:'hidden'})
-    nodes=Array.from({length:reduced?0:count},()=>layer.appendChild(target.ownerDocument.createElement('i')))
+    nodes=Array.from({length:reduced?0:first.length},()=>layer.appendChild(target.ownerDocument.createElement('i')))
     if(!reduced) target.appendChild(layer)
   }
   for(const n of nodes) owners.get(n)?.cancel()
-  const first=at(0)
   const originals=nodes.map((n,i)=>Object.keys(first[i]).map(k=>{
     const name=kebab(k)
     return [name,n.style.getPropertyValue(name),n.style.getPropertyPriority(name)]
@@ -3463,6 +4514,7 @@ function inView(id,target,options={}) {
 }
 
 const scores=Object.freeze({
+  'game-reveal':[['card','game-draw',0],['faces','game-flip',610],['aura','game-rare',734],['badge','game-status',1210]],
   'essay-open':[['rule','proof-line',0],['title','quill',90],['note','margin-note',370]],
   'orbit-boot':[['screen','scan-window',0],['gauge','boot-bar',80],['lock','reticle',310],['digits','radix',570]],
   'cel-break':[['panel','manga-panel',0],['title','smear-run',168],['stars','star-cut',235],['word','comic-punch',360]],
@@ -3757,7 +4809,7 @@ globalThis.Themes=Object.freeze({palettes,styles,theme,paint});
 'use strict';
 const {theme}=globalThis.Themes
 
-const kitParts=Object.freeze(['card','button','badge','input','meter','tab'])
+const kitParts=Object.freeze(['card','button','badge','input','meter','tab','dialog','nav','table','skeleton','notice','page','chart'])
 const declarations=obj=>Object.entries(obj).map(([k,v])=>`${k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())}:${v};`).join('')
 
 function details({id,colors:{surface:s,ink:i,accent:a,alt:b,onAccent:o,bg:g},stage,rule}){
@@ -3830,7 +4882,7 @@ function details({id,colors:{surface:s,ink:i,accent:a,alt:b,onAccent:o,bg:g},sta
       input:book,meter:'height:5px',fill:`linear-gradient(90deg,${a},${b})`},
     grimoire:{
       card:`border-radius:.25em;background:radial-gradient(circle,transparent 37%,${a}88 38% 39%,transparent 40% 55%,${a}99 56% 57%,transparent 58%) right -4em top -4em/15em 15em no-repeat,${s};isolation:isolate`,
-      orbit:`position:absolute;z-index:-1;top:-1em;right:-1em;width:9em;height:9em;border-radius:50%;background:repeating-conic-gradient(${b}99 0 1deg,transparent 1deg 6deg);mask:radial-gradient(transparent 57%,black 58% 68%,transparent 69%)`,
+      orbit:`position:absolute;z-index:-1;inset:0;border-radius:inherit;background:repeating-conic-gradient(${b}77 0 1deg,transparent 1deg 6deg) right -1em top -1em/9em 9em no-repeat;mask:radial-gradient(transparent 57%,black 58% 68%,transparent 69%) right -1em top -1em/9em 9em no-repeat`,
       title:`font-family:Georgia,"Songti SC",serif;font-weight:500`,img:`border-radius:50% 50% 0 0/35% 35% 0 0;outline:3px double ${a}`,
       action:`border-radius:1em 0;border:3px double currentColor;letter-spacing:.09em`,mark:`width:.55em;height:.55em;rotate:45deg;border:1px solid currentColor;outline:1px dotted currentColor;outline-offset:2px`,
       badge:`${seal};border-radius:0;padding:.25em 1.5em;clip-path:polygon(0 50%,.9em 0,calc(100% - .9em) 0,100% 50%,calc(100% - .9em) 100%,.9em 100%)`,input:`border:3px double ${a};border-radius:0`,meter:`border:1px solid ${b};padding:2px;height:11px`,fill:`linear-gradient(90deg,${a},${b},${a})`},
@@ -3874,9 +4926,111 @@ function details({id,colors:{surface:s,ink:i,accent:a,alt:b,onAccent:o,bg:g},sta
   return themes[id]
 }
 
-function kit(id,palette){
+function business(t,d,rule,scope,lite){
+  const {id,colors:{ink:i,surface:s,accent:a,alt:b,onAccent:o},panel,title,body,pace}=t
+  const stripe=(angle,step,width)=>`repeating-linear-gradient(${angle}deg,transparent 0 ${step-width}px,${s} ${step-width}px ${step}px)`
+  const dot=(size,step)=>`radial-gradient(${s} ${size}px,transparent ${size+.4}px) 0 0/${step}px ${step}px`
+  const [nav,table,entry,shape,texture]=({
+    claude:['line','ledger','lift','2px 2px 0 0',`linear-gradient(${i} 2px,transparent 2px)`],
+    'sci-fi':['rail','grid','scan','1px',stripe(0,7,1)],
+    shojo:['pill','soft','bloom','80% 20% 4px 4px / 20px 14px 4px 4px',dot(1,9)],
+    mecha:['rail','band','slide','0',`${stripe(120,13,3)},linear-gradient(${b} 6px,transparent 6px)`],
+    'after-school':['ticket','ledger','slide','6px 6px 0 0',`linear-gradient(${b} 4px,${s} 4px 6px,transparent 6px)`],
+    grimoire:['seal','double','bloom','50% 50% 0 0 / 19px 19px 0 0',`linear-gradient(90deg,transparent 42%,${b} 42% 58%,transparent 58%)`],
+    'shadow-play':['block','band','veil','0 32px 0 0',`linear-gradient(${i},${i})`],
+    anime:['block','band','punch','0',`${dot(1.2,5)},linear-gradient(164deg,${i} 10px,transparent 11px)`],
+    swiss:['line','band','slide','0',`linear-gradient(${i} 5px,${s} 5px 8px,transparent 8px)`],
+    postmodern:['block','soft','punch','0 18px 0 12px',`linear-gradient(135deg,${b} 14px,transparent 14px)`],
+    bauhaus:['pill','band','lift','40px 40px 0 0',`linear-gradient(90deg,transparent 50%,${b} 50%)`],
+    brutalist:['block','grid','punch','0',`linear-gradient(${i} 9px,transparent 9px)`],
+    cyberpunk:['rail','band','scan','0',`linear-gradient(${b} 18%,transparent 18% 24%,${s} 24% 27%,transparent 27%)`],
+    wabi:['line','ledger','veil','7px 1px 3px 1px',`linear-gradient(174deg,${i}80 6px,transparent 7px)`],
+    ink:['seal','ledger','lift','70% 15% 30% 5% / 8px 3px 6px 4px',`linear-gradient(8deg,${i} 40%,transparent 92%)`],
+    deco:['seal','double','bloom','0',`repeating-linear-gradient(90deg,${b} 0 1px,transparent 1px 5px)`],
+    y2k:['pill','soft','punch','99px',`linear-gradient(105deg,transparent 10%,#fff9 35%,transparent 48%,#0003)`],
+    soft:['pill','soft','bloom','16px',`linear-gradient(#fff7,transparent 9px 80%,#0003)`],
+    letterpress:['line','double','lift','0',stripe(55,5,1)],
+    dream:['pill','soft','veil','50% / 20%',`radial-gradient(ellipse at 50% 5%,${b},transparent 76%)`],
+    space:['line','ledger','bloom','20px 20px 0 0',`linear-gradient(${b} 3px,transparent 4px 8px,${s} 8px 10px,transparent 11px)`],
+    botanical:['pill','ledger','lift','24px 2px 20px 2px',`linear-gradient(74deg,transparent 48%,${s}88 49% 51%,transparent 52%)`],
+    terminal:['block','grid','scan','0',stripe(0,10,2)],
+    kawaii:['ticket','soft','punch','14px 8px 12px 7px',dot(1.5,8)],
+    blueprint:['rail','grid','slide','0',`${stripe(0,12,1)},${stripe(90,12,1)}`],
+    couture:['line','ledger','lift','0',`linear-gradient(90deg,transparent 46%,${s} 46% 54%,transparent 54%)`],
+    rave:['block','band','slide','0',stripe(115,16,5)],
+    city:['ticket','band','slide','9px 9px 0 0',`linear-gradient(transparent 65%,${s} 65% 70%,${b} 70%)`],
+    noir:['line','double','veil','0',`linear-gradient(150deg,${i} 12px,${s} 13px 16px,transparent 16px)`],
+    memphis:['block','grid','punch','18px 0 0',dot(2,9)],
+    ocean:['pill','soft','lift','0 18px',`radial-gradient(circle at 25% 20%,transparent 2px,${s} 3px,transparent 4px),linear-gradient(165deg,${b},transparent 55%)`],
+    riso:['ticket','ledger','slide','2px',`${dot(.8,4)},linear-gradient(90deg,${b} 4px,transparent 4px)`],
+    industrial:['rail','grid','lift','3px',`radial-gradient(circle at 50% 6px,${i} 2px,transparent 3px),linear-gradient(90deg,#fff4,transparent 30%,#0003)`],
+    minimal:['line','soft','veil','5px 5px 0 0','none'],
+    motorsport:['rail','band','slide','0',`linear-gradient(110deg,transparent 58%,${s} 58% 64%,${b} 64%)`],
+    craft:['ticket','ledger','lift','0 4px 4px 0',`repeating-linear-gradient(0deg,${s} 0 4px,transparent 4px 7px) 4px 0/1px 100% no-repeat`],
+    pixel:['block','grid','scan','0',`${stripe(0,14,3)},${stripe(90,14,3)}`],
+    isometric:['block','grid','punch','3px',`linear-gradient(150deg,${i} 6px,transparent 7px),linear-gradient(90deg,transparent 72%,${b} 72%)`],
+    porcelain:['pill','soft','veil','12px',`linear-gradient(90deg,#0002,#fff8 18%,transparent 46%,#0003 94%,#fff8)`],
+    facets:['rail','band','bloom','0',`conic-gradient(from 28deg at 42% 36%,${b} 65deg,transparent 66deg 152deg,#fff5 153deg 238deg,transparent 239deg)`],
+    'liquid-glass':['pill','soft','bloom','99px',`radial-gradient(ellipse at 38% 5px,white 1px,transparent 4px),linear-gradient(90deg,#fff9,transparent 20% 72%,#0003 90%,#fff9)`]
+  })[id]
+  const current={
+    line:`box-shadow:inset 0 -3px ${a};border-radius:0`,
+    rail:`border-inline-start:5px solid ${b};box-shadow:inset 0 0 0 1px ${a};background:${a}16`,
+    pill:`background:${a};color:${o};border-radius:${id==='botanical'?'2em .25em':'99px'}`,
+    block:`background:${i};color:${s};border-radius:${panel.borderRadius}`,
+    ticket:`background:${a}17;border-inline:2px dashed ${a};border-radius:.35em`,
+    seal:`border:3px double ${a};background:${a}10;border-radius:${panel.borderRadius}`
+  }[nav]
+  const header={band:`background:${i};color:${s}`,grid:`background:${a}18`,double:`border-block:4px double ${i}`,ledger:`border-bottom:2px solid ${i}`,soft:`background:${a}13`}[table]
+  const start={lift:'translateY(.65em)',slide:'translateX(-.85em)',bloom:'scale(.94)',punch:'scale(.96) rotate(-1deg)',scan:'translateY(-4px)',veil:'none'}[entry]
+  const time=Math.round(270*pace)+'ms'
+  const ease=entry==='scan'?'steps(5,end)':entry==='punch'?'cubic-bezier(.18,.98,.42,1.45)':'cubic-bezier(.2,.75,.25,1)'
+  const paint=`background:${texture},${a};border-radius:${shape}`
+  const link='.mf-nav > button'
+  return [
+    rule('.mf-dialog',`border:0;max-height:calc(100% - 2rem);width:min(30rem,100% - 2rem);overflow:auto;overscroll-behavior:contain;margin:auto;font-family:${body.fontFamily};line-height:1.55`,declarations(panel),d.card),
+    rule('.mf-dialog::backdrop','background:#060915a8'),
+    rule('.mf-dialog h2',declarations(title),'font-size:clamp(1.35rem,5vw,2rem);margin-block:0 .5em',d.title),
+    rule('.mf-nav',`display:flex;flex-wrap:wrap;gap:.25rem;padding:.4rem;background:${s};color:${i};border-radius:${panel.borderRadius};border-bottom:1px solid ${i}38`),
+    rule(link,`box-sizing:border-box;flex:1 1 auto;max-width:100%;min-width:44px;min-height:44px;padding:.5em .7em;overflow-wrap:anywhere;cursor:pointer;color:inherit;background:transparent;border:0;font:inherit;font-family:${title.fontFamily};font-style:${title.fontStyle||'normal'};letter-spacing:${title.letterSpacing};line-height:1.4`),
+    rule(link+'[aria-current="page"]',current,'font-weight:700;text-decoration:underline;text-underline-offset:.24em'),
+    d.mark&&rule(link+'[aria-current="page"]::before','content:"";display:inline-block;margin-inline-end:.55em',d.mark),
+    rule(link+':not(:disabled,[aria-disabled="true"],[aria-current="page"]):hover',`background:${i}12;text-decoration:underline`),
+    rule('.mf-table',`width:100%;table-layout:fixed;border-collapse:${table==='soft'?'separate':'collapse'};border-spacing:0 .18em;font-family:${body.fontFamily};font-variant-numeric:tabular-nums;color:${i};background:${s};line-height:1.45`),
+    rule('.mf-table :is(th,td)',`padding:.6em clamp(.32em,2vw,.9em);text-align:start;overflow-wrap:anywhere;border-${table==='grid'?'inline':'bottom'}:1px solid ${i}30`,table==='grid'&&`border-block:1px solid ${i}30`),
+    rule('.mf-table thead th',`font-family:${title.fontFamily};letter-spacing:${title.letterSpacing};font-weight:${Math.max(600,+title.fontWeight)}`,header),
+    rule('.mf-table :is(td,th):last-child','text-align:end'),
+    rule('.mf-table tbody tr:nth-child(even)',`background:${i}08`),
+    rule('.mf-table tbody tr:is(:focus-within,:hover)',`background:${a}16`),
+    table==='soft'&&rule('.mf-table tr > :first-child','border-radius:.8em 0 0 .8em'),
+    table==='soft'&&rule('.mf-table tr > :last-child','border-radius:0 .8em .8em 0'),
+    rule('.mf-skeleton',`position:relative;overflow:hidden;height:3.6em;padding-inline-start:min(4.5em,28%);background:linear-gradient(${a}44 0 0) left top/62% 28% no-repeat content-box,linear-gradient(${i}24 0 0) left 56%/100% 18% no-repeat content-box,linear-gradient(${i}24 0 0) left bottom/82% 18% no-repeat content-box`),
+    rule('.mf-skeleton::before','content:"";position:absolute;inset-block:0;inset-inline-start:0;width:min(3.6em,23%);opacity:.32',paint),
+    rule('.mf-notice',`font-family:${body.fontFamily};line-height:1.55`,declarations(panel),'position:relative;padding:1em 1.1em;padding-inline-start:2em'),
+    rule('.mf-notice::before','content:"";position:absolute;inset-block:1em;inset-inline-start:.8em;width:.45em;pointer-events:none',paint),
+    rule('.mf-page',`font-family:${body.fontFamily};color:${i};background:${s};line-height:1.55;display:flow-root`),
+    rule('.mf-page::before','content:"";margin-block-end:.85em',declarations(t.rule)),
+    rule('.mf-chart',`height:8rem;display:flex;align-items:flex-end;justify-content:space-evenly;gap:min(2%,.8rem);padding:.6rem .5rem 0;border-bottom:1px solid ${i}66;background:repeating-linear-gradient(to top,transparent 0 calc(25% - 1px),${i}20 calc(25% - 1px) 25%) content-box,${s}`),
+    rule('.mf-chart > i','display:block;flex:1 1 0;min-width:0;max-width:3.2em;height:clamp(0%,var(--value,0%),100%);transform-origin:bottom',paint),
+    rule(':is(.mf-page,.mf-chart,.mf-nav)[hidden]','display:none'),
+    !lite&&`@media (prefers-reduced-motion:no-preference){
+      @keyframes ${scope}-enter{from{opacity:0;transform:${start}}}
+      @keyframes ${scope}-sweep{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+      @keyframes ${scope}-grow{from{transform:scaleY(0)}}
+      ${rule(':is(.mf-dialog[open],.mf-notice,.mf-page)',`animation:${scope}-enter ${time} ${ease}`)}
+      ${rule('.mf-chart > i',`animation:${scope}-grow ${time} ease-out;transition:height ${time} ease-out`)}
+      ${rule('.mf-skeleton::after',`content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(105deg,transparent 30%,${s}90 50%,transparent 70%);animation:${scope}-sweep ${Math.round(1250*pace)}ms ease-in-out 2`)}
+      ${rule(link,'transition:background-color .16s,color .16s')}
+    }`,
+    `@media (forced-colors:active){${rule('.mf-chart > i','background:CanvasText;forced-color-adjust:none')}${rule(link+'[aria-current="page"]','outline:2px solid Highlight;outline-offset:-3px')}}`
+  ].filter(Boolean).join('')
+}
+
+function kit(id,palette,{quality='full'}={}){
+  if(!['full','lite'].includes(quality))throw new RangeError(`Unknown kit quality: ${quality}`)
+  const lite=quality==='lite'
   const t=theme(id,palette)
-  const className=`mf-kit-${t.id}--${t.palette}`
+  const className=`mf-kit-${t.id}--${t.palette}${lite?'--lite':''}`
   const root=`.${className}`
   const d=details(t)
   const {ink:i,surface:s,accent:a,onAccent:o}=t.colors
@@ -3886,7 +5040,9 @@ function kit(id,palette){
   const enabled=':not(:disabled,[aria-disabled="true"])'
   const fill=`background:${d.fill?d.fill+',':''}${a};border-radius:inherit`
   const rule=(selector,...styles)=>`${root} ${selector}{${styles.filter(Boolean).join(';')}}\n`
-  const opaque=id==='liquid-glass'&&rule('.mf-card',`background:${s};-webkit-backdrop-filter:none;backdrop-filter:none`)
+  const controls=':is(.mf-button,.mf-tab,.mf-input,.mf-nav > button)'
+  const panels=':is(.mf-card,.mf-dialog,.mf-notice)'
+  const opaque=id==='liquid-glass'&&rule(panels,`background:${s};-webkit-backdrop-filter:none;backdrop-filter:none`)
   const css=[
     rule(`:is(${kitParts.map(p=>'.mf-'+p).join(',')})`,'box-sizing:border-box;min-width:0;max-width:100%;overflow-wrap:anywhere;vertical-align:middle'),
     rule('.mf-card',declarations(t.panel),`position:relative;font-family:${t.body.fontFamily};line-height:1.55`,d.card),
@@ -3909,10 +5065,12 @@ function kit(id,palette){
     rule('.mf-meter::-moz-progress-bar',fill),
     `@media (hover:hover){${rule(action+enabled+':hover','translate:0 -2px;filter:brightness(1.08)',id==='shadow-play'?`background:${s};color:${i};border-color:${i}`:'')}${rule('.mf-input'+enabled+':hover',`border-color:${a}`)}}`,
     rule(action+enabled+':active','translate:0 2px;filter:brightness(.9)',d.active),
-    rule(interactive+':is(:disabled,[aria-disabled="true"])','opacity:.55;cursor:not-allowed;filter:grayscale(.65)'),
-    rule(interactive+':focus-visible',`outline:3px solid ${i};outline-offset:3px;box-shadow:0 0 0 3px ${s}`,d.focus),
+    business(t,d,rule,className,lite),
+    rule(controls+':is(:disabled,[aria-disabled="true"])','opacity:.55;cursor:not-allowed;filter:grayscale(.65)'),
+    rule(controls+':focus-visible',`outline:3px solid ${i};outline-offset:3px;box-shadow:0 0 0 3px ${s}`,d.focus),
+    lite?rule(panels,`box-shadow:none;backdrop-filter:none;background-color:${s};background-image:none`)+rule(controls,'transition:none;filter:none!important;translate:none!important'):'',
     opaque?`@supports not (backdrop-filter:blur(1px)){${opaque}}@media (prefers-reduced-transparency:reduce){${opaque}${rule(interactive,'transition:none;translate:none!important')}}`:'',
-    `@media (max-width:480px){${id==='grimoire'?rule('.mf-card::before','right:0'):''}${rule('.mf-card','padding:1.1em')}${rule('.mf-card h2','font-size:clamp(1.35rem,7vw,2rem)')}${rule(action,'padding-inline:.7em')}}`,
+    `@media (max-width:480px){${rule('.mf-card','padding:1.1em')}${rule('.mf-card h2','font-size:clamp(1.35rem,7vw,2rem)')}${rule(action,'padding-inline:.7em')}}`,
     `@media (prefers-reduced-motion:reduce){${rule(interactive,'transition:none;translate:none!important')}}`
   ].join('')
   return {css,className}
@@ -3967,7 +5125,7 @@ function draw(c,src,x,y,w,h,z=1,ax=.5,ay=.5,contain=false){
   c.drawImage(src,x+(w-iw*s)*ax,y+(h-ih*s)*ay,iw*s,ih*s)
 }
 const cache=new WeakMap()
-function matte(c,src,w,h,o,bg,fg){
+function matte(c,src,w,h,o,fg){
   const mode=o.mode??'dark',cut=o.threshold??128,soft=o.softness??0
   if(!['dark','light','alpha'].includes(mode)||![cut,soft].every(v=>Number.isFinite(v)&&v>=0&&v<=255)) throw new RangeError('matte settings')
   let m=cache.get(c)
@@ -3988,11 +5146,12 @@ function matte(c,src,w,h,o,bg,fg){
     }
     m.putImageData(frame,0,0)
   }
-  c.fillStyle=bg;c.fillRect(0,0,w,h)
   return m.canvas
 }
 function renderShot(c,o){
   const {style,source,next,f,fps,palette,title='',reduced=false,anchor=[.5,.5]}=o
+  const lite=o.quality==='lite'
+  if(o.quality!==undefined&&!lite&&o.quality!=='full')throw new RangeError('quality')
   const q=shotInfo(style),t=theme(style,palette),n=o.frames??Math.max(2,Math.round(q.ms*fps/1000))
   if(!Number.isFinite(fps)||fps<=0||!Number.isFinite(f)||!Number.isInteger(n)||n<2||anchor.length!==2||!anchor.every(v=>Number.isFinite(v)&&v>=0&&v<=1))throw new RangeError('timeline or anchor')
   const w=c.canvas.width,h=c.canvas.height,u=Math.min(w,h),p=reduced?.6:clamp(f/(n-1)),k=q.family
@@ -4061,7 +5220,7 @@ function renderShot(c,o){
         const x=margin+(w-2*margin)*smooth(p),y=h*(.46-.07*Math.sin(p*tau))
         const rx=r*(1+.12*Math.sin(p*tau)),ry=r*r/rx
         layer(()=>{
-          for(let i=0;i<10;i++){
+          for(let i=0;i<10;i+=lite?3:1){
             const edge=1-.012*i-.0014*i*i,zoom=1.02+.205*smooth(i/9)
             oval(x,y,rx*edge,ry*edge)
             layer(()=>{c.translate(x,y);c.scale(zoom,zoom);c.translate(-x,-y);photo()})
@@ -4080,7 +5239,9 @@ function renderShot(c,o){
       case 'relay':{
         const transition=!!next&&!reduced,back=transition&&p>=.5
         if(back!==!!o.invert){paper=ink;text=bg}
-        const m=matte(c,back?next:source,w,h,o,paper,text)
+        const scale=lite?Math.min(1,320/Math.max(w,h)):1
+        const m=matte(c,back?next:source,Math.max(1,Math.round(w*scale)),Math.max(1,Math.round(h*scale)),o,text)
+        if(paper!==bg)block(paper,0,0,w,h)
         const s=transition?smooth((p-.28)/.21)*(1-smooth((p-.54)/.23)):0
         const [x,y]=anchor,z=1+(back?.35:7)*s*s
         if(back){
@@ -4097,20 +5258,20 @@ function renderShot(c,o){
         const j=Math.floor(p*18)/18,L=.43*(1-smooth(j/.22)),d=.16*h
         block(ink,0,0,w,h)
         layer(()=>{path([[0,(.24+L)*h],[w,(.08+L)*h],[w,(.79-L)*h],[0,(.95-L)*h]]);photo(j<.12?1.46:j<.22?1.18:1.04)
-          for(let i=0;i<108;i++){
+          for(let i=0;i<(lite?36:108);i++){
             const v=i*2.39996,r=.23+.21*(i%13)/13+.07*enter,ray=(v,l)=>[cx+w*l*Math.cos(v),cy+h*l*Math.sin(v)]
             path([ray(v,.9),ray(v+.011,r),ray(v+.026,.9)],i%3?ink:bg)
           }
         })
         band(h*(.22+L),-d,a,h*.014);band(h*(.953-L),-d,b,h*.017)
-        for(let i=0;i<17;i++)for(let j=0;j<5;j++)oval(w*.03+i*u*.025,u*(.028+j*.022),u*(5-j)*.0016,u*(5-j)*.0016,b)
+        for(let i=0;i<17;i+=lite?2:1)for(let j=0;j<(lite?3:5);j++)oval(w*.03+i*u*.025,u*(.028+j*.022),u*(5-j)*.0016,u*(5-j)*.0016,b)
         break
       }
       case 'rose':{
         const R=.17+.28*enter
         oval(cx,cy,w*R+u*.02,h*R+u*.02,a,u*.002)
         layer(()=>{oval(cx,cy,w*R,h*R);photo(1+.05*p)})
-        for(let i=0;i<26;i++)layer(()=>{
+        for(let i=0;i<26;i+=lite?2:1)layer(()=>{
           const v=tau*i/26+p*.51,r=u*(.012+.016*(i%4)/3)
           c.translate(cx+w*.435*Math.cos(v),cy+h*.427*Math.sin(v));c.rotate(v*3+p)
           if(i%3){c.beginPath();c.moveTo(0,r);c.bezierCurveTo(-r*1.7,-r,-r*.3,-r*1.8,0,-r);c.bezierCurveTo(r*.6,-r*2,r*1.4,0,0,r);c.fillStyle=i%2?a:b;c.fill()}
@@ -4140,7 +5301,7 @@ function renderShot(c,o){
         layer(()=>{c.translate(cx,cy)
           for(let i=0;i<3;i++)layer(()=>{const R=u*(.42-i*.055+.14*(1-enter)),color=i===1?b:a
             c.rotate((i===1?-1:1)*(.8*p+1.2*enter));oval(0,0,R,R,color,u*.003)
-            for(let j=0;j<48;j++){c.rotate(tau/48);if(j%6===0)path([[0,-R-u*.03],[u*.012,-R],[0,-R+u*.03],[-u*.012,-R]],color);else block(color,0,-R,u*.002,u*.013)}
+            for(let j=0;j<48;j+=lite?2:1){c.rotate(tau/48*(lite?2:1));if(j%6===0)path([[0,-R-u*.03],[u*.012,-R],[0,-R+u*.03],[-u*.012,-R]],color);else block(color,0,-R,u*.002,u*.013)}
             if(i===2)path([[0,-R],[R,0],[0,R],[-R,0],[0,-R]],color,u*.002)
           })
         });break
@@ -4169,7 +5330,7 @@ function renderShot(c,o){
       }
       case 'wash':case 'tide':{
         const wet=k==='wash',edge=[]
-        for(let i=0;i<=120;i++){
+        for(let i=0;i<=120;i+=lite?3:1){
           const x=i/120,y=.04+.98*enter+.026*Math.sin(x*13+p*7)+.019*Math.sin(x*(wet?145:8)-p*9)+.045*Math.sin(x*5+p)
           edge.push(wet?[w*y,h*x]:[w*x,h*(1-y)])
         }
@@ -4204,13 +5365,615 @@ function renderShot(c,o){
 
 globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
 })();</script>
+  <script>(function(){
+'use strict';
+const {styles,theme}=globalThis.Themes
+
+const modelTau=2*Math.PI
+const modelPoint=(r,a,z=0)=>[r*Math.cos(a),r*Math.sin(a),z]
+const modelLoop=(n,fn)=>Array.from({length:n},(_,i)=>fn(i*modelTau/n,i))
+const modelDisc=(r,n=48,a=0)=>modelLoop(n,t=>modelPoint(r,t+a))
+const modelBox=(x,y,w,h,a=0)=>[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,v])=>[
+  x+(u*w*Math.cos(a)-v*h*Math.sin(a))/2,y+(u*w*Math.sin(a)+v*h*Math.cos(a))/2])
+
+function modelSeal(motif){
+  const shapes=[]
+  const add=(points,c=0,h=.04)=>shapes.push({points,c,h})
+  const bar=(x,y,w,h,a=0,c=0)=>add(modelBox(x,y,w,h,a),c)
+  const dot=(x,y,r,c=0,n=20)=>add(modelDisc(r,n).map(([u,v])=>[u+x,v+y]),c,.06)
+  const spoke=(a,r,w,l,c=0)=>bar(r*Math.cos(a),r*Math.sin(a),l,w,a,c)
+  const rays=(n,r,w,l,c=0,off=0)=>modelLoop(n,t=>spoke(t+off,r,w,l,c))
+  const petals=(n,r,w,l,c=0)=>modelLoop(n,t=>add(modelLoop(12,a=>{
+    const x=r+l*Math.cos(a),y=w*Math.sin(a)
+    return [x*Math.cos(t)-y*Math.sin(t),x*Math.sin(t)+y*Math.cos(t)]
+  }),c))
+  const arc=(r,w,c=0,start=0,end=modelTau,n=24)=>{
+    for(let i=0;i<n;i++){
+      const a=start+(end-start)*i/n,b=a+(end-start)/n
+      add([modelPoint(r-w,a),modelPoint(r,a),modelPoint(r,b),modelPoint(r-w,b)],c)
+    }
+  }
+  const zig=(x,y,s,c=0)=>{for(let i=0;i<4;i++)bar(x+i*s,y,s*1.46,s*.28,i%2?-.78:.78,c)}
+  switch(motif){
+    case 'book': bar(-.04,0,.085,1.55,-.62);for(let i=0;i<4;i++)bar(i*.12-.13,i*.16-.06,.48,.11,.34,1);bar(.36,-.62,.81,.055);break
+    case 'scope': arc(.57,.045);rays(4,.66,.08,.48,1);dot(0,0,.105);break
+    case 'petal': petals(5,.41,.21,.38);dot(0,0,.2,1);break
+    case 'armor': for(const s of [-1,1]){bar(s*.34,0,.26,1.32,-s*.42);bar(s*.64,.16,.1,.78,-s*.42,1)}dot(0,.28,.17,1,4);break
+    case 'ticket': bar(0,.11,1.42,.85);for(const s of [-1,1]){bar(s*.33,.2,.52,.43,0,2);bar(s*.39,-.47,.1,.52,-s*.6,1)}break
+    case 'sigil': arc(.82,.035);rays(8,.39,.055,.78,0,.39);dot(0,0,.35,1,4);dot(0,0,.18,2,4);break
+    case 'eclipse': dot(0,0,.77,0,40);dot(.17,.09,.59,2,40);break
+    case 'cel': rays(7,.45,.16,.82);dot(0,0,.44,1,7);bar(0,0,1.7,.105,.6,2);break
+    case 'rule': bar(-.43,0,.35,1.46);bar(.23,.47,.85,.35);bar(.23,-.16,.85,.83,0,3);break
+    case 'offset': bar(-.15,-.1,1.04,1.03,-.2,1);bar(.13,.1,1,1,.24);dot(.49,.48,.28,3);break
+    case 'block': dot(-.32,.31,.39);bar(.39,.31,.53,.74,0,1);add([[-.74,-.63],[.65,-.63],[.65,-.12]],3);break
+    case 'hard': bar(0,0,1.38,1.3);bar(0,0,.82,.75,0,2);bar(0,0,1.72,.23,.67);break
+    case 'neon': for(let i=-2;i<=2;i++)bar(i%2?.16:-.16,i*.27,1.23,.17,.1,i%2?1:0);break
+    case 'wash': arc(.77,.12,0,.52,5.96,32);dot(.54,-.47,.17,1);break
+    case 'stamp': bar(0,0,1.34,1.34);bar(0,0,1.2,1.19,0,2);bar(0,0,.13,1);for(const s of [-1,1])bar(s*.23,s*.19,.52,.13);break
+    case 'gilt': for(let i=-5;i<=5;i++)spoke(1.57+i*.27,.49,.065,.83-Math.abs(i)*.055);for(let i=0;i<3;i++)bar(0,-.13-i*.17,.35+i*.29,.11,0,1);break
+    case 'chrome': rays(4,.38,.17,.94,0,.33);dot(0,0,.48,1,4);dot(0,0,.25,2,4);break
+    case 'soft': petals(4,.35,.35,.39);dot(0,0,.33,1);break
+    case 'press': for(const s of [-1,1])bar(0,.55*s,1.38,.07);bar(-.36,0,.58,.81);for(let i=-2;i<=2;i++)bar(.35,i*.18,.59,.08,0,1);break
+    case 'halo': arc(.8,.07);arc(.54,.08,1);dot(0,0,.29);break
+    case 'star': rays(4,.45,.06,.89);rays(4,.28,.09,.56,1,.785);dot(0,0,.27);break
+    case 'leaf': bar(0,0,.05,1.51);for(const s of [-1,1])for(let i=0;i<3;i++)bar(s*.27,i*.37-.41,.59-i*.06,.19,s*.6,i%2);break
+    case 'scan': for(const s of [-1,1])bar(-.29,s*.21,.66,.16,-s*.7);bar(.42,-.39,.58,.16,0,1);break
+    case 'sticker': dot(-.28,.21,.42);dot(.28,.21,.42);add([[-.64,.02],[0,-.73],[.64,.02]]);dot(.39,.36,.1,2);break
+    case 'grid': for(let i=-2;i<=2;i++){bar(i*.31,0,.034,1.39);bar(0,i*.31,1.39,.034)}bar(0,0,1.68,.07,.78,1);break
+    case 'couture': for(const s of [-1,1]){bar(s*.22,0,.083,1.51,s*.29);bar(s*.42,.66,.4,.06,0,1)}dot(0,-.58,.17,1,4);break
+    case 'stripe': for(let i=-3;i<=3;i++)bar(i*.21,0,.13,.32+Math.abs(Math.cos(i*1.3))*1.03,-.25,(i+3)%2);break
+    case 'horizon': dot(0,.14,.59,1);for(let i=0;i<4;i++)bar(0,-i*.17,1.62-i*.15,.105,0,i%2?0:2);break
+    case 'letterbox': bar(0,0,1.59,1.1);bar(0,0,1.44,.62,0,2);bar(0,0,.11,.72,-.49,1);break
+    case 'dots': for(let i=-1;i<=1;i++)for(let j=-1;j<=1;j++)dot(i*.45,j*.43,.14,(i+j+2)%2);zig(-.45,.08,.28,3);break
+    case 'tide': for(let i=0;i<3;i++)arc(.49,.095,i%2,.28,2.86,12),shapes.slice(-12).forEach(p=>p.points.forEach(v=>v[1]-=.64-i*.38));break
+    case 'riso': dot(-.18,.09,.57);dot(.18,-.09,.57,1);arc(.32,.06,2);break
+    case 'rivet': dot(0,0,.83,0,6);dot(0,0,.52,2);dot(0,0,.37,1);bar(0,0,.68,.095,.7,3);break
+    case 'hair': arc(.63,.04);dot(.45,.45,.115,1);break
+    case 'race': for(let i=-1;i<2;i++)bar(i*.43,0,.26,1.23,-.4,i===1?1:0);break
+    case 'stitch': for(let i=-2;i<=2;i++)for(const s of [-1,1])bar(i*.31,s*.27,.14,.42,s*.55,s>0?0:1);break
+    case 'pixel': for(const [i,row] of ['01010','11111','10101','01110','10001'].entries())for(let j=0;j<5;j++)if(row[j]==='1')bar((j-2)*.3,(2-i)*.3,.288,.288);break
+    case 'extrusion': for(let i=0;i<3;i++){const a=i*modelTau/3+.52;add([[0,0],modelPoint(.8,a),modelPoint(.8,a+1.047),modelPoint(.8,a+2.094)],i===2?3:i)}break
+    case 'relief': petals(9,.46,.12,.4);petals(6,.21,.1,.19,2);dot(0,0,.13,1);break
+    case 'crystal': for(let i=0;i<6;i++)add([[-.17,.11],modelPoint(.85,i*modelTau/6),modelPoint(.85,(i+1)*modelTau/6)],i%3);break
+    case 'meniscus': dot(0,0,.78);dot(.02,-.03,.68,2);arc(.56,.09,1,.93,2.77,12);dot(.33,-.33,.12);break
+    default: throw new RangeError(motif)
+  }
+  return shapes
+}
+
+function modelMesh(model,style,seal,colors){
+  const data=[]
+  let part=0
+  const tri=(a,b,c,tint,gloss=.6,normals)=>{
+    const [x,y,z]=b.map((v,i)=>v-a[i]),[u,v,w]=c.map((v,i)=>v-a[i])
+    const normal=[y*w-z*v,z*u-x*w,x*v-y*u]
+    const length=Math.hypot(...normal)
+    if(length<1e-9)return
+    for(const [i,p] of [a,b,c].entries())data.push(...p,...(normals?.[i]||normal.map(k=>k/length)),...colors[tint],gloss,part)
+  }
+  const bridge=(a,b,tint,gloss)=>a.forEach((p,i)=>{
+    const j=(i+1)%a.length
+    tri(p,a[j],b[j],tint,gloss);tri(p,b[j],b[i],tint,gloss)
+  })
+  const level=(points,z,s=1)=>points.map(([x,y])=>[x*s,y*s,z])
+  const cap=(points,c,g)=>{for(let i=2;i<points.length;i++)tri(points[0],points[i-1],points[i],c,g)}
+  const solid=(points,z,h,c,edge=c,g=.65,bevel=.025)=>{
+    const base=level(points,z),mid=level(points,z+h*.78)
+    const [cx,cy]=points.reduce(([a,b],[x,y])=>[a+x/points.length,b+y/points.length],[0,0])
+    const top=points.map(([x,y])=>[x+(cx-x)*bevel,y+(cy-y)*bevel,z+h])
+    cap(base,c,g);bridge(base,mid,edge,g);bridge(mid,top,edge,.98);cap(top,c,g)
+  }
+  const hoop=(r,w,z,c,n=96)=>{
+    const path=[[r-w,-.65],[r,-.65],[r+w,0],[r,.65],[r-w,.65],[r-w*1.3,0]]
+    const loops=path.map(([radius,h])=>level(modelDisc(radius,n),z+h*w))
+    loops.forEach((p,i)=>bridge(p,loops[(i+1)%loops.length],c,.96))
+  }
+  const ball=(center,r,c)=>{
+    const normal=(a,b)=>[Math.cos(a)*Math.cos(b),Math.sin(a)*Math.cos(b),Math.sin(b)]
+    const surface=n=>n.map((v,i)=>center[i]+r*v)
+    const face=(...ns)=>tri(...ns.map(surface),c,.91,ns)
+    for(let k=-5;k<5;k++)modelLoop(20,a=>{
+      const step=Math.PI/10,b=k*step
+      const A=normal(a,b),B=normal(a+step,b),C=normal(a+step,b+step),D=normal(a,b+step)
+      face(A,B,C);face(A,C,D)
+    })
+  }
+  const angular=style.radius<6
+  const gloss=style.font==='song'||style.motif==='book'?.22:angular?.55:.87
+  const rounded=(w,h,r)=>Array.from({length:4},(_,k)=>{
+    const a=k*Math.PI/2
+    return Array.from({length:9},(_,i)=>[(w-r)*(k===0||k===3?1:-1)+r*Math.cos(a+i*Math.PI/16),(h-r)*(k<2?1:-1)+r*Math.sin(a+i*Math.PI/16)])
+  }).flat()
+  let scale,z
+  if(model==='card'){
+    const contour=rounded(.73,1.01,.045+style.radius*.006)
+    solid(contour,-.106,.185,2,0,gloss,.045)
+    solid(level(contour,0,.916),.079,.02,2,1,gloss)
+    bridge(level(contour,.101,.89),level(contour,.101,.905),0,.99)
+    for(const s of [-1,1]){
+      solid(modelBox(0,s*.78,.73,.013),.102,.015,0)
+      for(const k of [-1,1])solid(modelDisc(.042,4).map(([x,y])=>[x+k*.46,y+s*.78]),.103,.038,1)
+    }
+    if(style.motif==='stitch'||style.motif==='grid'||style.motif==='press')for(let i=-8;i<=8;i++)solid(modelBox(-.604,i*.094,.03,.053),.102,.02,0)
+    scale=.57;z=.102
+  }else if(model==='gem'){
+    const n=angular?8:style.radius>15?16:12
+    const ring=(r,z,a=0)=>level(modelDisc(r,n,a),z)
+    const girdle=ring(.925,-.06),rim=ring(.925,.012),crown=ring(.728,.314,Math.PI/n),table=ring(.444,.485)
+    for(let i=0;i<n;i++){
+      const j=(i+1)%n
+      tri(girdle[i],girdle[j],[0,0,-.99],i%3?0:1,1)
+      tri(rim[i],rim[j],crown[i],i%3?1:0,1)
+      tri(rim[j],crown[i],crown[j],i%2?0:3,.97)
+      tri(crown[i],crown[j],table[j],i%2?1:0,1)
+      tri(crown[i],table[i],table[j],i%3?0:2,.94)
+    }
+    bridge(girdle,rim,2,1);cap(table,2,.97);hoop(.401,.013,.49,1,n)
+    scale=.41;z=.492
+  }else{
+    solid(modelDisc(.392),-.16,.32,2,0,.94,.08)
+    hoop(.35,.02,.16,1)
+    scale=.35;z=.162
+    for(part=1;part<=3;part++){
+      const r=.395+part*.205,c=part===2?1:0
+      hoop(r,part===3?.033:.024,0,c,angular?48:96)
+      if(part===3){
+        hoop(r-.098,.009,0,1)
+        modelLoop(style.font==='mono'?60:48,(a,i)=>{
+          const [x,y]=modelPoint(r-.06,a)
+          solid(modelBox(x,y,i%4?.034:.084,i%4?.011:.024,a),-.008,.028,i%4?c:1)
+        })
+      }
+      for(const a of [0,Math.PI])ball(modelPoint(r,a),a?.046:.085,a?c:1)
+    }
+    part=0
+  }
+  seal.forEach(({points,c,h},i)=>solid(level(points,0,scale),z,h*scale+.006+i*.00055,c,c===2?0:c,gloss,.055))
+  return new Float32Array(data)
+}
+
+const modelVertex=`
+attribute vec3 pos,normal,color;
+attribute vec2 props;
+uniform vec2 fit;
+uniform vec3 angle;
+uniform float time;
+varying vec3 N,P,C;
+varying float gloss;
+mat3 rot(vec3 a){
+  vec3 c=cos(a),s=sin(a);
+  return mat3(c.z,s.z,0.,-s.z,c.z,0.,0.,0.,1.)*
+    mat3(c.y,0.,-s.y,0.,1.,0.,s.y,0.,c.y)*
+    mat3(1.,0.,0.,0.,c.x,s.x,0.,-s.x,c.x);
+}
+void main(){
+  mat3 m=rot(angle);
+  if(props.y>2.5)m*=rot(vec3(.18,.15,time*.32));
+  else if(props.y>1.5)m*=rot(vec3(.89,.38*sin(time),-time*.81));
+  else if(props.y>.5)m*=rot(vec3(-.36,.94,time*1.17));
+  P=m*pos;
+  N=m*normal;
+  C=color;
+  gloss=props.x;
+  gl_Position=vec4(P.xy*fit*4.,-P.z,4.-P.z);
+}`
+const modelFragment=`
+precision mediump float;
+varying vec3 N,P,C;
+varying float gloss;
+uniform vec3 bounce;
+void main(){
+  vec3 V=normalize(vec3(0.,0.,4.)-P);
+  vec3 n=normalize(N);
+  if(dot(n,V)<0.)n=-n;
+  vec3 L=normalize(vec3(-.67,.88,.75));
+  vec3 R=reflect(-V,n);
+  float edge=pow(1.-clamp(dot(n,V),0.,1.),3.);
+  float key=max(dot(n,L),0.);
+  float highlight=pow(max(dot(n,normalize(L+V)),0.),12.+gloss*76.);
+  float strip=smoothstep(.86,.99,abs(R.x+.27*R.y));
+  float sky=smoothstep(.24,.37,R.y)*(1.-smoothstep(.38,.86,R.y));
+  float fill=.48*smoothstep(.42,.94,dot(n,V))*(1.-smoothstep(.0,.8,key));
+  vec3 base=C*(.38+.65*key+.13*n.y+fill)+bounce*(.065+.17*edge);
+  vec3 light=vec3(1.,.96,.88)*highlight*.76+vec3(.8,.91,1.)*(strip*.43+sky*.21+edge*.4);
+  gl_FragColor=vec4(base+light*gloss,.76+.175*P.z);
+}`
+
+const modelFocus=`
+precision mediump float;
+uniform sampler2D frame;
+uniform vec2 pixel;
+void main(){
+  vec2 uv=gl_FragCoord.xy*pixel;
+  vec4 center=texture2D(frame,uv);
+  if(center.a<.01){gl_FragColor=vec4(0.);return;}
+  float blur=smoothstep(.05,.2,abs(center.a-.8));
+  float cover=clamp(center.a/.58,0.,1.);
+  float occlusion=0.;
+  vec3 sum=center.rgb;
+  float count=1.;
+  for(int i=0;i<8;i++){
+    float a=float(i)*.785398;
+    vec2 dir=vec2(cos(a),sin(a));
+    vec4 tap=texture2D(frame,uv+dir*blur*.006);
+    float weight=step(.5,tap.a);
+    sum+=tap.rgb*weight;count+=weight;
+    float dz=texture2D(frame,uv+vec2(-.006,.008)+dir*.004).a-center.a;
+    occlusion+=smoothstep(.004,.017,dz);
+  }
+  gl_FragColor=vec4(sum/count*(1.-.035*occlusion),cover);
+}`
+
+const modelSurfaces=new WeakMap()
+function modelRenderer(canvas,build,bounce,scale){
+  let surface=modelSurfaces.get(canvas)
+  if(!surface){
+    surface=canvas.ownerDocument.createElement('canvas')
+    modelSurfaces.set(canvas,surface)
+  }
+  let gl
+  try{gl=surface.getContext('webgl',{premultipliedAlpha:false,alpha:true,depth:true,antialias:true})}catch{return null}
+  if(!gl||gl.isContextLost())return null
+  const mesh=build(),count=mesh.length/11
+  const release=[]
+  const dispose=()=>{
+    gl.useProgram(null)
+    gl.bindBuffer(gl.ARRAY_BUFFER,null)
+    gl.bindTexture(gl.TEXTURE_2D,null)
+    for(const drop of release.splice(0))drop()
+    surface.width=surface.height=1
+  }
+  function program(vertex,fragment){
+    const p=gl.createProgram()
+    release.push(()=>gl.deleteProgram(p))
+    for(const [kind,source] of [[gl.VERTEX_SHADER,vertex],[gl.FRAGMENT_SHADER,fragment]]){
+      const shader=gl.createShader(kind)
+      gl.shaderSource(shader,source);gl.compileShader(shader)
+      gl.attachShader(p,shader);gl.deleteShader(shader)
+    }
+    gl.linkProgram(p)
+    if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(p))
+    return p
+  }
+  function buffer(data){
+    const b=gl.createBuffer()
+    release.push(()=>gl.deleteBuffer(b))
+    gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW)
+    return b
+  }
+  try{
+    const main=program(modelVertex,modelFragment)
+    const focus=program('attribute vec2 xy;void main(){gl_Position=vec4(xy,0.,1.);}',modelFocus)
+    const positions=buffer(mesh),screen=buffer(new Float32Array([-1,-1,3,-1,-1,3]))
+    const texture=gl.createTexture()
+    release.push(()=>gl.deleteTexture(texture))
+    gl.bindTexture(gl.TEXTURE_2D,texture)
+    gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR)
+    for(const wrap of [gl.TEXTURE_WRAP_S,gl.TEXTURE_WRAP_T])gl.texParameteri(gl.TEXTURE_2D,wrap,gl.CLAMP_TO_EDGE)
+    const fields=['pos','normal','color','props'].map(name=>gl.getAttribLocation(main,name))
+    const xy=gl.getAttribLocation(focus,'xy'),pixel=gl.getUniformLocation(focus,'pixel')
+    const [angle,fit,time,tint]=['angle','fit','time','bounce'].map(name=>gl.getUniformLocation(main,name))
+    function paint(ctx,size,t,rotation){
+      if(gl.isContextLost())return false
+      const n=Math.min(1536,Math.ceil(size))
+      if(surface.width!==n||surface.height!==n)surface.width=surface.height=n
+      gl.viewport(0,0,n,n)
+      gl.enable(gl.DEPTH_TEST);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+      gl.useProgram(main);gl.bindBuffer(gl.ARRAY_BUFFER,positions)
+      fields.forEach((id,i)=>{
+        gl.enableVertexAttribArray(id);gl.vertexAttribPointer(id,i===3?2:3,gl.FLOAT,false,44,i*12)
+      })
+      gl.uniform3fv(angle,rotation);gl.uniform3fv(tint,bounce)
+      gl.uniform2f(fit,scale,scale);gl.uniform1f(time,t)
+      gl.drawArrays(gl.TRIANGLES,0,count)
+      for(const id of fields)gl.disableVertexAttribArray(id)
+      gl.bindTexture(gl.TEXTURE_2D,texture)
+      gl.copyTexImage2D(gl.TEXTURE_2D,0,gl.RGBA,0,0,n,n,0)
+      gl.disable(gl.DEPTH_TEST);gl.useProgram(focus)
+      gl.bindBuffer(gl.ARRAY_BUFFER,screen);gl.enableVertexAttribArray(xy)
+      gl.vertexAttribPointer(xy,2,gl.FLOAT,false,0,0);gl.uniform2f(pixel,1/n,1/n)
+      gl.drawArrays(gl.TRIANGLES,0,3);gl.disableVertexAttribArray(xy)
+      ctx.drawImage(surface,-.5,-.5,1,1)
+      return true
+    }
+    return {paint,dispose}
+  }catch{dispose();return null}
+}
+
+function modelLite(ctx,model,seal,colors,t,[rx,ry,rz]){
+  const [a,b,base,ink]=colors
+  const path=(points,color)=>{
+    ctx.beginPath()
+    for(const [x,y] of points)ctx.lineTo(x,y)
+    ctx.closePath();ctx.fillStyle=color;ctx.fill()
+  }
+  const ellipse=(x,y,w,h,color,line=0,angle=0)=>{
+    ctx.beginPath();ctx.ellipse(x,y,w,h,angle,0,modelTau)
+    if(line){ctx.strokeStyle=color;ctx.lineWidth=line;ctx.stroke()}
+    else{ctx.fillStyle=color;ctx.fill()}
+  }
+  ctx.scale(.385,-.385);ctx.rotate(rz)
+  let scale
+  if(model==='card'){
+    ctx.transform(Math.cos(ry),Math.sin(ry)*.1,0,Math.cos(rx),0,0)
+    for(const [z,c] of [[-.075,b],[0,a],[.034,base]]){
+      ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(-.72+z*.5,-1+z,1.44-z,2-z*2,.13);ctx.fill()
+    }
+    for(const s of [-1,1])path(modelBox(0,s*.78,.87,.025),a)
+    scale=.6
+  }else if(model==='gem'){
+    const sway=Math.sin(t*.83),depth=.43+.05*Math.cos(t*.61)
+    const rim=modelLoop(12,u=>[.95*Math.cos(u)+.08*sway*Math.sin(u),.17+depth*Math.sin(u)])
+    const table=modelLoop(12,u=>[.46*Math.cos(u+.18*sway)-.06*sway,.22+.27*Math.sin(u+.18*sway)])
+    const tip=[.18*sway,-.95]
+    path([rim[6],tip,rim[0]],a)
+    for(let i=6;i<12;i++)path([rim[i],rim[(i+1)%12],tip],i%3===0?ink:i%2?a:b)
+    path(rim,b)
+    for(let i=0;i<12;i++){
+      const j=(i+1)%12
+      path([rim[i],rim[j],table[i]],i%2?a:b)
+      path([rim[j],table[j],table[i]],i%3?i%2?b:a:ink)
+    }
+    path(table,base);ctx.translate(-.06*sway,.22);scale=.29
+  }else{
+    ellipse(0,0,1,.95,a,.05)
+    for(let i=0;i<3;i++){
+      const angle=t*.35+i*1.1
+      ellipse(0,0,.91,.32+i*.07,i%2?b:a,.024,angle)
+      ellipse(...modelPoint(.91,angle).slice(0,2),.078,.078,i%2?a:b)
+    }
+    ellipse(0,0,.43,.43,a);ellipse(0,0,.4,.4,base);scale=.41
+  }
+  ctx.scale(scale,scale)
+  for(const {points,c} of seal)path(points,colors[c])
+}
+
+function createModel(canvas,{style='deco',palette,quality='full',model='orrery'}={}){
+  if(!['card','gem','orrery'].includes(model)||!['full','lite'].includes(quality))throw new RangeError('Unknown model or quality')
+  const {colors:{accent,alt,surface,ink},pace}=theme(style,palette)
+  const direction=styles.find(item=>item.id===style)
+  const seal=modelSeal(direction.motif),colors=[accent,alt,surface,ink]
+  const ctx=canvas.getContext('2d')
+  if(!ctx)throw new TypeError('Expected a 2D canvas')
+  let gpu=null,disposed=false
+  if(quality==='full'){
+    const rgb=colors.map(hex=>hex.slice(1).match(/../g).map(x=>parseInt(x,16)/255))
+    gpu=modelRenderer(canvas,()=>modelMesh(model,direction,seal,rgb),rgb[1],model==='card'?.70:.77)
+  }
+  function draw(ms){
+    if(disposed)return
+    if(!Number.isFinite(ms))throw new TypeError('Expected finite milliseconds')
+    const {width,height}=canvas,size=Math.min(width,height)
+    if(!size)return
+    const t=ms*.001/pace
+    const rotation=model==='gem'?[-1+.25*Math.sin(t*.56),.28*Math.cos(t*.62),.26*Math.sin(t*.8)]:
+      [.18+.21*Math.sin(t*.7),.58*Math.cos(t*.81),-.12+.14*Math.sin(t*.6)]
+    ctx.save()
+    try{
+      ctx.resetTransform();ctx.clearRect(0,0,width,height)
+      ctx.translate(width/2,height/2);ctx.scale(size,size)
+      ctx.save();ctx.translate(0,.438);ctx.scale(.31-.018*Math.sin(t),.038)
+      const shadow=ctx.createRadialGradient(0,0,0,0,0,1)
+      shadow.addColorStop(0,'#09051655');shadow.addColorStop(1,'#09051600')
+      ctx.fillStyle=shadow;ctx.fillRect(-1,-1,2,2);ctx.restore()
+      ctx.translate(0,-.021-.016*Math.sin(t))
+      if(gpu&&!gpu.paint(ctx,size,t,rotation)){gpu.dispose();gpu=null}
+      if(!gpu)modelLite(ctx,model,seal,colors,t,rotation)
+    }finally{ctx.restore()}
+  }
+  function dispose(){if(!disposed){disposed=true;gpu?.dispose();gpu=null}}
+  return {draw,dispose,get backend(){return gpu?'webgl':'canvas2d'}}
+}
+
+globalThis.MFModel=Object.freeze({createModel});
+})();</script>
+  <script>;(() => {
+  'use strict'
+
+  const a = 'var(--mf-accent)', b = 'var(--mf-alt)', ink = 'var(--mf-ink)', paper = 'var(--mf-surface)', bg = 'var(--mf-bg)'
+  const repeat = (n, draw) => Array.from({length:n}, (_,i) => draw(i)).join('')
+  const svg = (art, width=160, height=140) => `<svg aria-hidden="true" viewBox="0 0 ${width} ${height}" fill="none" stroke-linejoin="round" stroke-linecap="round">${art}</svg>`
+  const path = (d, fill=a, opacity=1) => `<path d="${d}" fill="${fill}" opacity="${opacity}"/>`
+  const line = (d, stroke=ink, width=1.5, opacity=1) => `<path d="${d}" stroke="${stroke}" stroke-width="${width}" opacity="${opacity}"/>`
+  const dot = (x,y,r,fill=a,opacity=1) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" opacity="${opacity}"/>`
+  const ring = (x,y,r,stroke=a,width=1) => `<circle cx="${x}" cy="${y}" r="${r}" stroke="${stroke}" stroke-width="${width}"/>`
+  const star = (x,y,r,c=b) => `<g transform="translate(${x} ${y}) scale(${r/10})">${path('M0-10Q1-1 9 0Q1 1 0 10Q-1 1-9 0Q-1-1 0-10',c)}</g>`
+  const spokes = (n, shape, x=80,y=70) => repeat(n,i => `<g transform="rotate(${i*360/n} ${x} ${y})">${shape}</g>`)
+  const slot = name => name ? ` data-seq="${name}"` : ''
+  const box = (x,y,w,h,content,cls='',track='') => `<div class="mp-box ${cls}" style="left:${x}%;top:${y}%;width:${w}%;height:${h}%"${slot(track)}>${content}</div>`
+  const group = text => [...text].map(c => `<span>${c}</span>`).join('')
+  const title = (text,track='title',split=true) => `<h3 data-theme="title"${slot(track)}>${split ? group(text) : text}</h3>`
+  const tag = (text,track='') => `<span data-theme="label"${slot(track)}>${text}</span>`
+  const copy = (text,track='') => `<div data-theme="body"${slot(track)}>${text}</div>`
+  const rule = track => `<i data-theme="rule"${slot(track)}></i>`
+  const pair = (first,last) => `<div class="mp-pair" data-seq="shots"><div>${first}</div><div>${last}</div></div>`
+  const fx = (name,x=0,y=0,w=100,h=100) => box(x,y,w,h,'','mp-fx',name)
+  const index = (text,track='number') => `<strong class="mp-index"${slot(track)}>${group(text)}</strong>`
+  const art = (x,y,w,h,drawing,track='') => box(x,y,w,h,svg(drawing),'mp-art',track)
+  const catalog = {
+    brutalist: ['signal-red lemon news', () =>
+      box(6,8,88,16,tag('快报  /  09') + '<b>城市版</b>','mp-row') +
+      box(6,29,88,4,rule('rule')) +
+      box(6,36,57,55,title('<span>旧厂房</span><span>开夜市</span>','headline',false),'mp-left') +
+      box(64,36,32,55,pair(svg(path('M14 10H146V130H14Z',b)+dot(80,70,41,paper)),svg(repeat(3,i=>`<g transform="translate(0 ${i*39})">${path('M8 3H105L151 27H55ZM55 27H151L105 43H8Z',i===1?b:a)}</g>`))))],
+
+    cyberpunk: ['ion laser reactor', () => {
+      const street = (c,d) => svg(dot(150,49,43,d,.85) + repeat(5,i=>line(`M99 ${47+i*8}h102`,paper,2+i)) +
+        repeat(14,i=>{const h=17+(i*31)%58;return path(`M${i*22} 96v-${h}h21V96`,bg)+line(`M${i*22+3} 94v-${h-3}h14`,c,1.4)+line(`M${i*22+9} 90v-${h-11}`,d,3,.56)}) +
+        line('M0 96H300M0 123H300M0 105H300M0 138H300',d,1) + repeat(15,i=>line(`M150 96L${i*49-193} 141`,c,1)),300)
+      return box(0,0,100,73,pair(street(a,b),street(b,a))) + fx('mark',12,1,76,72) +
+        box(4,73,92,25,title('霓虹渡口')+tag('东区 · 接入'),'mp-row')
+    }],
+
+    wabi: ['flax seal clay', () => {
+      const bowl = (c,x) => svg(dot(x,47,36,c,.12)+path('M9 117Q81 109 154 117Q99 124 9 117',ink,.13)+
+        path('M27 72Q76 81 132 70Q126 102 97 110L96 116H64L62 110Q32 103 27 72',c)+
+        path('M27 72Q73 60 132 70Q87 84 27 72',paper)+line('M28 72Q72 59 131 70Q85 84 28 72',ink,.9)+
+        line('M46 89Q67 99 98 93M49 94Q69 103 89 99',paper,1,.6)+line('M74 60C48 42 99 39 70 13M89 58Q82 50 94 40',ink,1,.35))
+      return box(35,2,63,88,pair(bowl(b,61),bowl(a,102))) + box(8,54,42,35,title('茶歇','headline',false)+rule()+copy('雨落在檐下'),'mp-left mp-stack')
+    }],
+
+    ink: ['tea flax news', () =>
+      art(1,2,67,96,dot(62,36,21,a,.73)+path('M0 103L30 67L43 74L78 37L92 52L101 49L149 111Z',b,.18)+
+        path('M8 107L28 84L41 88L68 66L88 84L98 80L138 104Q97 94 8 107',ink,.37)+
+        path('M4 107L28 81L36 93L58 82L82 106L61 101L66 105Z',ink,.77)+
+        line('M9 112H96M59 119H142M40 124H110M98 107H151',ink,.9,.48)+line('M83 109q12 9 24-1M94 111l1-13 6 12M105 28q6-2 8 3q4-6 9-5',ink,1.7)) +
+      fx('flower',7,0,40,56)+box(69,7,21,66,title('江上雪','title',false),'mp-vertical')+box(70,74,19,18,tag('冬','seal'))],
+
+    deco: ['ruby copper astral', () =>
+      fx('rays',0,0,100,72) + art(0,1,100,60,repeat(13,i=>line(`M80 122L${12+i*11.3} ${20+Math.abs(6-i)*8}`,a,2))+
+        path('M80 22L128 74L80 126L32 74Z',paper)+line('M80 22L128 74L80 126L32 74ZM80 30L120 74L80 118L40 74Z',a,2)+
+        path('M80 40L94 76L80 108L66 76Z',a)+path('M80 40L80 108L66 76Z',b)+line('M9 82L47 122H113L151 82M17 78L51 115H109L143 78',a,2),'seal')+
+      box(5,60,90,22,title('金穗剧院','name'))+box(15,84,70,10,rule()+copy('初夜场')+'<i></i>','mp-wings')],
+
+    y2k: ['pool pearl sky', () =>
+      fx('warp') + art(14,0,72,69,dot(80,70,51,b,.25)+ring(80,70,50,ink,2)+ring(80,70,47,paper,4)+
+        path('M80 23L94 55L130 59L103 83L112 117L80 99L48 117L57 83L30 59L66 55Z',a)+
+        path('M80 23V73L30 59L66 55ZM80 73L112 117L103 83L130 59Z',paper,.78)+
+        line('M31 71C-61 164 219 32 131 54',b,5)+star(134,26,18,a)+star(19,105,11,ink),'mark') +
+      fx('ring',6,0,88,70)+box(6,67,88,26,title('星闪挂件','caption',false)+tag('银色限定'),'mp-capsule')],
+
+    soft: ['peach sorbet lilac', () =>
+      fx('ribbon')+art(8,2,84,67,spokes(8,dot(80,30,23,b))+dot(80,74,45,ink,.13)+dot(80,69,44,a)+ring(80,68,37,paper,2)+
+        dot(66,65,4,paper)+dot(94,65,4,paper)+line('M68 79Q80 93 92 79',paper,4)+path('M48 50Q52 34 75 31Q54 42 48 50',paper,.66)+star(14,40,10,a)+star(148,96,9,a),'badge')+
+      box(3,69,94,24,title('笑脸勋章'))],
+
+    letterpress: ['seal clay primary', () =>
+      box(4,4,92,27,title('江城早报'))+box(5,31,90,13,'<b>周六</b>'+rule()+'<b>第 08 版</b>','mp-row')+
+      art(4,45,42,50,path('M3 7H157V133H3Z',bg)+dot(109,51,29,b,.5)+path('M8 95H152V117H8ZM31 97V65H66V97M68 99V36H95V99M98 95V77H129V95',ink)+
+        line('M6 80Q79 116 154 80M7 84Q80 120 154 84M8 107H152',paper,2)+repeat(6,i=>line(`M74 ${46+i*8}h14`,paper,2)),'art')+
+      fx('edge',0,36,51,64)+box(49,45,49,50,'<b>江桥通车</b>'+copy('清晨六点，首班车<br>从南岸开往老城。'),'mp-left mp-stack')],
+
+    dream: ['astral marine ruby', () =>
+      box(3,8,94,24,title('入梦之前'))+art(2,28,96,57,dot(80,59,52,a,.15)+dot(80,59,42,a,.3)+dot(80,59,32,b)+dot(92,49,28,paper)+
+        star(113,29,10)+star(54,17,6,ink)+star(29,71,11,a)+repeat(4,i=>`<ellipse cx="80" cy="${102+i*9}" rx="${73-i*13}" ry="${7-i}" stroke="${a}" opacity="${.9-i*.2}"/>`))+
+      fx('water',0,27,100,66)+box(0,83,100,12,copy('月亮掉进了湖里','note'))],
+
+    space: ['indigo ion film', () => {
+      const planet = (c,d) => svg(ring(80,70,65,c,2)+ring(80,70,59,d,.7)+dot(80,70,42,c)+path('M64 31Q127 88 58 105A42 42 0 1 0 64 31',bg,.7)+
+        line('M39 64C-54 150 211 30 120 67',d,4)+dot(119,32,4,d)+dot(43,99,2,d)+star(43,32,7,ink))
+      return fx('tunnel')+box(1,3,98,70,pair(planet(b,a),planet(a,b)),'mp-window')+box(4,74,92,22,title('环星航线','name'))
+    }],
+
+    botanical: ['tea pool flax', () =>
+      art(1,0,56,100,repeat(6,i=>`<g transform="translate(${39+i*13} ${110-i*15}) rotate(${i%2?84:-7})">${path('M0 0Q-46-9-28-46Q4-30 0 0',i%2?b:a,.6+i*.06)}${line('M0 0L-23-38M-10-17L-22-21M-14-24L-12-33',paper,1)}</g>`)+
+        line('M19 135Q83 74 114 9',a,2)+path('M105 25Q102 4 137 2Q135 19 105 25',a))+
+      fx('flower',5,1,48,62)+box(56,14,42,69,tag('图版 06','seal')+title('羽蕨','title',false)+copy('林下阴湿处<br>叶片成对舒展'),'mp-left mp-stack')],
+
+    terminal: ['matrix carbon ion', () =>
+      box(6,7,88,18,tag('存储器检测')+'<b>03 : 12</b>','mp-row')+
+      box(6,29,88,36,copy('› 正在读取扇区<br>› 校验完成')+svg(repeat(9,i=>line(`M${20+i*14} 113v-${23+(i*53)%77}`,a,8))+line('M8 123H152',b,2)),'mp-row','screen')+
+      fx('lock',58,15,41,59)+box(6,69,88,5,'','mp-gauge','gauge')+box(6,77,88,17,'<b>可用字节</b>'+index('065536','digits'),'mp-row')],
+
+    kawaii: ['sakura pearl plum', () =>
+      box(7,9,49,16,tag('周日计划','label'),'mp-left') + fx('shapes') +
+      box(7,32,55,52,title('野餐日')+copy('带上草莓、面包<br>和一块小花布。'),'mp-left mp-stack')+
+      art(59,19,39,67,path('M29 43Q76 11 130 43C168 80 103 133 80 135C54 133-7 71 29 43',a)+
+        path('M82 36Q43 8 34 24L52 38L23 52L66 49L80 70L96 48L135 55L111 37L129 19Q98 14 82 36',b)+line('M80 38L86 8',b,7)+
+        line('M43 67l2 6M112 66l-2 6M65 106l2 6M94 105l-2 6',paper,5)+dot(64,78,5,paper)+dot(96,78,5,paper)+line('M72 87Q80 95 88 87',paper,3)+star(145,92,12))],
+
+    blueprint: ['marine ion copper', () =>
+      art(3,5,62,82,path('M17 49L80 14L143 49V94L80 128L17 94Z',a,.12)+line('M17 49L80 14L143 49V94L80 128L17 94ZM17 49L80 83L143 49M80 83V128M17 72L80 106L143 72',a,2)+
+        '<ellipse cx="80" cy="49" rx="30" ry="15" stroke="currentColor" stroke-width="2"/>'+line('M80 25V73M42 49H118M11 43V10H149V44M7 14L15 6M145 14L153 6',ink,.9),'device')+
+      box(66,8,31,60,'<span>正视</span><span>侧视</span><span>俯视</span>','mp-tabs','cards')+
+      box(5,78,90,18,'<b>轴承座</b>'+tag('孔径 30 毫米','label'),'mp-row')],
+
+    couture: ['brass film orchid', () =>
+      art(0,0,61,100,path('M15 0H145V140H15Z',a,.11)+dot(80,56,51,b,.2)+path('M62 17Q80 34 98 17L111 31L94 57Q103 96 143 124Q71 147 16 123Q57 90 66 57L49 31Z',a)+
+        path('M62 17L80 48L98 17Q80 30 62 17M66 57L32 126L64 131L79 59L83 132L122 129L94 57Z',bg,.47)+path('M94 57L86 75L109 103L96 71L101 65Z',b)+line('M66 57Q80 62 94 57M49 31L80 48L111 31',b,2),'cover')+
+      box(59,5,40,89,title('晚宴')+rule()+copy('秋冬系列<br>缎面长裙','credit'),'mp-stack mp-left')],
+
+    rave: ['arcade lava carbon', () => {
+      const disc = c => svg(dot(80,70,63,c,.12)+repeat(9,i=>ring(80,70,29+i*4,c,i%3?1:3))+dot(80,70,23,c)+dot(80,70,7,paper)+path('M80 70L19 46L42 17ZM80 70L141 94L118 123Z',ink,.24))
+      return box(44,2,56,74,pair(disc(b),disc(a))) + fx('rays',42,0,58,81)+
+        box(5,10,50,58,tag('地下二层')+title('低频场','title',false),'mp-left mp-stack')+
+        box(5,70,90,21,rule()+index('23:00'),'mp-row')
+    }],
+
+    city: ['sunset pool sakura', () => {
+      const view = (c,d) => svg(dot(208,67,48,c,.8)+line('M1 109H300M0 115H300M174 121H243M190 128H221',c,3)+
+        repeat(13,i=>path(`M${i*24} 103v-${10+(i*47)%65}h22V103Z`,d,.22+.12*(i%5)))+path('M28 104V24H48V104M26 22H50L38 4ZM251 104V51H282V104Z',d)+
+        repeat(5,i=>line(`M33 ${32+i*14}h8M258 ${57+i*9}h17`,paper,3))+line('M0 12Q120 60 300 8M0 21Q110 73 300 20',ink,1.3),300)
+      return box(4,5,92,19,tag('滨海线','mark')+index('07'),'mp-row')+box(0,24,100,58,pair(view(a,b),view(b,a)))+box(0,78,100,19,title('下一站，海湾','',false))
+    }],
+
+    noir: ['brass marine ruby', () =>
+      art(1,0,57,100,path('M30 23L46 21L150 132H5Z',a,.22)+path('M22 25L33 9H45L53 25Z',a)+line('M39 0V12',a,2)+
+        path('M65 129L72 92L86 84L83 73L76 71L72 66H80L86 53H105L108 66H117L110 72L103 75L101 84L121 94L132 129Z',bg)+line('M65 129L72 92L86 84L83 73L76 71L72 66H80L86 53H105',a,2))+
+      box(0,0,100,100,'','mp-blinds','photo')+box(52,9,45,79,title('夜访','',false)+rule()+copy('午夜场')+`<div data-seq="credit">${group('林川作品')}</div>`,'mp-stack')],
+
+    memphis: ['sorbet primary pool', () =>
+      art(1,1,43,94,dot(76,75,58,b)+path('M26 116L67 9L134 116Z',a)+path('M49 111L90 4L157 111Z',paper,.4)+line('M5 68L30 45L47 69L70 47L91 71L112 48L136 70',ink,7)+
+        repeat(15,i=>dot(76+i%5*14,96+Math.floor(i/5)*14,4,ink))) + fx('shapes') +
+      box(45,11,54,79,tag('周末限定','label')+title('跳色派对')+copy('圆点厅 · 下午三点'),'mp-left mp-stack')],
+
+    ocean: ['marine indigo ion', () =>
+      art(1,0,98,72,path('M8 0H39L97 140H80ZM51 0H69L116 140H105Z',a,.12)+path('M25 67Q33 9 80 10Q129 12 135 67Q114 56 103 74Q80 58 58 74Q47 58 25 67',a,.65)+
+        line('M25 67Q33 9 80 10Q129 12 135 67M58 74Q53 33 80 10Q110 29 103 74',a,2)+repeat(5,i=>line(`M${40+i*19} 70q-12 14 0 27t-2 ${15+i*3}`,i%2?b:a,2))+
+        ring(14,51,6)+ring(147,34,8,b)+ring(132,16,3)+dot(28,102,3,b)) + fx('water',0,7,100,68)+box(6,73,88,21,title('水母群')+copy('水深十二米','note'),'mp-row')],
+
+    riso: ['sakura pool lemon', () => {
+      const fruit = (c,x) => `<g transform="translate(${x} 0)">${dot(80,83,52,c,.72)}${path('M80 37Q87-1 135 9Q128 36 80 37',c)}${line('M81 43L68 6',c,5)}</g>`
+      return art(1,2,58,96,fruit(a,-8)+fruit(b,8)+repeat(30,i=>dot(62+i%6*8,65+Math.floor(i/6)*8,1.8,paper,.8)),'art') + fx('edge',0,0,62,100)+
+        box(61,8,38,84,title('果实季')+rule()+copy('双色孔版<br>第七印'),'mp-left mp-stack')
+    }],
+
+    industrial: ['reactor amber brass', () =>
+      art(3,6,55,86,spokes(12,path('M70 5H90L94 24H66Z',a))+dot(80,70,53,a)+dot(80,70,43,bg)+ring(80,70,38,b,2)+spokes(6,dot(80,41,5,b))+dot(80,70,20,a)+dot(80,70,11,paper),'device')+
+      box(59,11,38,50,tag('传动组','label')+title('主齿轮','',false),'mp-left mp-stack')+
+      box(59,62,34,27,'<span>模数 2</span><span>齿数 12</span>','mp-tabs','cards')],
+
+    minimal: ['pool lilac tea', () =>
+      box(7,8,86,26,title('步行记录','',false)+copy('近七日'),'mp-row','lead') +
+      box(6,34,88,36,svg(`<path d="M4 70C43 69 56 22 92 38S144 64 176 34S223 55 246 33L296 8" stroke="${a}" stroke-width="3" pathLength="1" data-seq="line"/>${dot(296,8,4,b)}`,302,80))+
+      box(6,74,88,20,'<span>周一 4 千步</span><span>周四 6 千步</span><span>今天 8 千步</span>','mp-stats','cards')],
+
+    motorsport: ['carbon reactor signal-red', () => {
+      const coupe = c => svg(path('M10 83L28 74L69 69L116 37H183L225 66L284 80L295 106H4Z',c)+path('M89 67L123 43H145V67ZM153 43H180L211 67H153Z',bg)+
+        line('M11 89L98 88L138 75M208 88H272M11 77L3 54H32',b,5)+[64,232].map(x=>dot(x,102,25,paper)+ring(x,102,20,ink,6)+dot(x,102,10,b)).join(''),300)
+      return box(5,4,90,24,title('冲线','title',false)+tag('决赛 · 第三圈'),'mp-row') + box(6,23,88,54,pair(coupe(b),coupe(a)))+fx('rays',42,28,55,56)+
+        box(5,74,90,19,rule()+index('1:24.06'),'mp-row')
+    }],
+
+    craft: ['clay tea seal', () =>
+      box(6,3,8,94,'','mp-binding')+box(21,14,62,70,title('山行札记','title',false)+rule('rule')+copy('第三章 · 过松林'),'mp-left mp-stack')+
+      box(73,0,17,39,tag('秋','note'),'mp-ribbon')+art(62,48,32,43,line('M14 128Q81 72 140 17',b,3)+repeat(4,i=>`<g transform="translate(${42+i*24} ${105-i*22})">${path('M0 0Q-23-15-13-48Q9-31 0 0M0 0Q24-9 44 5Q16 19 0 0',b,.78)}</g>`))],
+
+    pixel: ['arcade carbon amber', () => {
+      const sprite = ['00001110000','00012221000','00112221100','01111111110','01101110110','01101110110','01111111110','00110001100','00110001100','01110001110']
+      const tiles = sprite.map(row=>`<div>${[...row].map(p=>`<i class="mp-px${p}"></i>`).join('')}</div>`).join('')
+      return box(7,8,86,14,'<b>关卡 01</b><b>得分 00800</b>','mp-row')+box(20,27,60,42,tiles,'mp-sprite','tiles')+
+        fx('stars',5,6,90,81)+box(5,72,90,21,title('准备起跳','title',false))
+    }]
+  }
+
+  globalThis.makeThemePlate = function(style, index) {
+    const [alternatives, draw] = catalog[style.id]
+    const tracks = globalThis.MF.tracks(style.recipe).map(({slot,id}) => [slot,globalThis.MF.info(id).kind])
+    const fx = Object.fromEntries(tracks.filter(([,kind]) => kind === 'fx').map(([slot]) => [slot,{size:slot === 'lock' ? 110 : slot === 'flower' ? 138 : 225}]))
+    return {
+      id: style.id,
+      palettes: [style.palette,...alternatives.split(' ')],
+      usage: style.usage,
+      html: `<div class="mp-plate mp-${style.id}"><div class="mp-sheet" data-theme="panel">${draw()}</div></div>`,
+      slots(root) {
+        return Object.fromEntries(tracks.map(([slot,kind]) => {
+          const host = root.querySelector(`[data-seq="${slot}"]`)
+          return [slot,kind === 'group' || kind === 'pair' ? [...host.children] : host]
+        }))
+      },
+      fx
+    }
+  }
+})();</script>
   <script>(function () {
   'use strict'
 
-  const {play, lettering, hover, inView, sequence} = globalThis.MF
+  const {play, lettering, hover, inView, sequence, tracks, info, ids, scores, sample} = globalThis.MF
   const {theme, paint, palettes, styles} = globalThis.Themes
-  const {kit} = globalThis.MFKit
+  const {kit, kitParts} = globalThis.MFKit
   const {shots, shotInfo, renderShot} = globalThis.MFCinema
+  const {createModel} = globalThis.MFModel || {}
 
   const $ = (selector, root = document) => root.querySelector(selector)
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)]
@@ -4237,9 +6000,114 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
     return host
   }
   const paletteName = id => palettes.find(p => p.id === id)?.name || id
+  const styleName = id => styles.find(item => item.id === id)?.name || id
   const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)')
+  const compactQuery = window.matchMedia('(max-width: 780px)')
+  const coarseQuery = window.matchMedia('(pointer: coarse)')
   const cleanups = []
+  const qualityHooks = []
+  const motionHooks = []
   let heroCtrl = null
+
+  const qualitySwitch = $('#qualitySwitch')
+  let qualityMode = 'auto'
+  let quality = 'full'
+
+  function detectLite() {
+    const cores = navigator.hardwareConcurrency || 8
+    const memory = navigator.deviceMemory || 8
+    return compactQuery.matches || coarseQuery.matches || cores <= 4 || memory <= 4
+  }
+
+  function resolveQuality() {
+    return qualityMode === 'auto' ? (detectLite() ? 'lite' : 'full') : qualityMode
+  }
+
+  function qualityLabel() {
+    const effective = quality === 'lite' ? '轻量' : '完整'
+    return qualityMode === 'auto' ? `自动 → ${effective}` : effective
+  }
+
+  function updateQualityUI() {
+    for (const button of $$('button', qualitySwitch)) {
+      const active = button.dataset.quality === qualityMode
+      button.setAttribute('aria-checked', String(active))
+      button.tabIndex = active ? 0 : -1
+    }
+    const label = qualityLabel()
+    const heroSpec = $('#heroSpec')
+    if (heroSpec) heroSpec.textContent = `质量：${label} · motion/themes/kit/cinema/model 已内联 · file:// 直接运行`
+    const qualityNotes = $('#qualityNotes')
+    if (qualityNotes) {
+      const modeText = qualityMode === 'auto'
+        ? `自动模式：当前设备${detectLite() ? '判定为移动端或低端，使用轻量' : '判定为常规设备，使用完整'}。`
+        : `手动固定为${quality === 'lite' ? '轻量' : '完整'}。`
+      qualityNotes.textContent = `${modeText}轻量会降低画布分辨率（DPR 上限 1，镜头最长边 640）、精简模型与特效细节；常驻画布约 30fps，动画时钟按真实时间推进。离屏预览暂停，减弱动态时 3D 只画静帧。`
+    }
+  }
+
+  function setQuality(mode) {
+    if (!['auto', 'lite', 'full'].includes(mode)) return
+    const next = (() => {
+      qualityMode = mode
+      return resolveQuality()
+    })()
+    const changed = next !== quality
+    quality = next
+    updateQualityUI()
+    if (changed) for (const hook of qualityHooks) hook()
+  }
+
+  quality = resolveQuality()
+  updateQualityUI()
+  qualitySwitch.addEventListener('click', event => {
+    const button = event.target.closest('button[data-quality]')
+    if (button) setQuality(button.dataset.quality)
+  })
+  qualitySwitch.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight'].includes(event.key)) return
+    const buttons = $$('button', qualitySwitch)
+    const index = buttons.indexOf(document.activeElement)
+    if (index < 0) return
+    event.preventDefault()
+    const nextIndex = (index + (event.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length
+    buttons[nextIndex].focus()
+    setQuality(buttons[nextIndex].dataset.quality)
+  })
+  for (const query of [compactQuery, coarseQuery]) query.addEventListener?.('change', () => {
+    if (qualityMode === 'auto') setQuality('auto')
+  })
+
+  const filmStyleSet = new Set(shots.flatMap(shot => shot.styles))
+  const scoreCount = Object.keys(scores).length
+  const controlCount = kitParts.length
+
+  const countText = {
+    statMotions: `${ids.length} 单项`,
+    statScores: `${scoreCount} 编排`,
+    statStyles: `${styles.length} 风格`,
+    statPalettes: `${palettes.length} 色板`,
+    statControls: `${controlCount} 控件`,
+    statShots: `${filmStyleSet.size} 镜头`,
+    statFamilies: `${shots.length} 族`
+  }
+  for (const [id, text] of Object.entries(countText)) {
+    const node = $(`#${id}`)
+    if (node) node.textContent = text
+  }
+
+  const setText = (id, text) => {
+    const node = $(`#${id}`)
+    if (node) node.textContent = text
+  }
+  setText('styleCountText', String(styles.length))
+  setText('stageStyleCount', String(styles.length))
+  setText('stagePaletteCount', String(palettes.length))
+  setText('cinemaCountText', String(shots.length))
+  setText('cinemaFamilyText', String(shots.length))
+  setText('cinemaStyleText', String(filmStyleSet.size))
+  setText('scoreTotalText', String(scoreCount))
+  setText('footerCounts', `${ids.length} 单项 / ${scoreCount} 编排 / ${styles.length} 风格 / ${palettes.length} 色板 / ${controlCount} 控件 / ${filmStyleSet.size} 镜头预设`)
 
   /* ============================================================
      hero
@@ -4251,10 +6119,15 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
     burst: $('[data-hero-burst]'),
     caption: $('[data-hero-caption]')
   }
+  const heroTracks = tracks('title-strike')
+  const heroDuration = Math.max(...heroTracks.map(track => track.at + track.duration))
+  heroSlots.caption.textContent = `重击片头 · ${heroTracks.length} 轨 / ${heroDuration} MS`
+  let heroVisible = false
 
   function runHero() {
     heroCtrl?.cancel()
     heroCtrl = sequence('title-strike', heroSlots, {
+      quality,
       slots: {
         burst: {
           size: Math.min(window.innerWidth * 0.95, 900),
@@ -4263,11 +6136,34 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
         }
       }
     })
+    if (!heroVisible) heroCtrl.pause()
   }
 
+  const heroIO = new IntersectionObserver(entries => {
+    heroVisible = entries.some(entry => entry.isIntersecting)
+    if (heroVisible) {
+      if (heroCtrl) heroCtrl.resume()
+      else runHero()
+    } else {
+      heroCtrl?.pause()
+    }
+  }, {threshold: 0.15})
+  heroIO.observe(heroSlots.camera)
   $('#heroReplay').addEventListener('click', runHero)
   runHero()
-  cleanups.push(() => heroCtrl?.cancel())
+  cleanups.push(() => {
+    heroIO.disconnect()
+    heroCtrl?.cancel()
+  })
+  const restartHero = () => {
+    if (heroVisible) runHero()
+    else {
+      heroCtrl?.cancel()
+      heroCtrl = null
+    }
+  }
+  qualityHooks.push(restartHero)
+  motionHooks.push(restartHero)
 
   /* ============================================================
      style themes
@@ -4414,7 +6310,11 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
       usage: '圆形和矩形各占一格，共用一条水平轴。图形拼完再摆上栏名。',
       html: `
         <div class="bh-wrap" data-theme="panel">
-          <div class="bh-matrix" data-seq="matrix"></div>
+          <div class="bh-matrix" data-seq="matrix">
+            <div class="bh-static" aria-hidden="true">
+              <span></span><span></span><span></span><span></span><span></span><span></span>
+            </div>
+          </div>
           <div class="bh-side">
             <span data-theme="label" data-seq="label">形态习作</span>
             <div class="bh-title" data-theme="title" data-seq="title" aria-label="形态习作"></div>
@@ -4640,15 +6540,17 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
   ]
 
   const styleGrid = $('#styleGrid')
+  const styleDemoMap = new Map(styleDemos.map(demo => [demo.id, demo]))
 
-  for (const demo of styleDemos) {
+  for (const [styleIndex, style] of styles.entries()) {
+    const demo = styleDemoMap.get(style.id) || globalThis.makeThemePlate(style, styleIndex)
     const card = make('article', 'style-card')
     card.dataset.style = demo.id
     card.innerHTML = `
       <div class="style-stage" data-style="${demo.id}"></div>
       <div class="style-meta">
         <div class="style-head">
-          <h3>${styles.find(item => item.id === demo.id)?.name || demo.id}</h3>
+          <h3>${style.name}</h3>
           <code class="style-code"></code>
         </div>
         <p class="style-usage">${demo.usage}</p>
@@ -4678,22 +6580,34 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
     let current = null
     let ctrl = null
     let undo = null
+    let visible = false
+    const staticNode = $('.bh-static', stage)
 
     const cancel = () => {
       if (ctrl) {
         ctrl.cancel()
         ctrl = null
       }
+      stage.classList.remove('is-animating')
     }
 
     const runSequence = () => {
       cancel()
       const t = current
-      const options = {...t.fx, pace: t.pace}
+      const options = {...t.fx, pace: t.pace, quality}
       if (demo.fx) {
         options.slots = Object.fromEntries(Object.entries(demo.fx).map(([slot, opts]) => [slot, {...opts, ...t.fx}]))
       }
-      ctrl = sequence(t.recipe, targets, options)
+      const seq = sequence(t.recipe, targets, options)
+      ctrl = seq
+      if (staticNode && !motionQuery.matches) {
+        stage.classList.add('is-animating')
+        seq.finished.then(results => {
+          if (ctrl === seq && results.every(result => result === 'finished')) {
+            stage.classList.remove('is-animating')
+          }
+        })
+      }
     }
 
     const applyPalette = paletteId => {
@@ -4731,12 +6645,17 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
     })
 
     const io = new IntersectionObserver(entries => {
-      if (entries.some(entry => entry.isIntersecting)) {
-        io.disconnect()
-        runSequence()
-      }
-    }, {threshold: 0.3})
+      visible = entries.some(entry => entry.isIntersecting)
+      if (visible) runSequence()
+      else cancel()
+    }, {threshold: 0.25})
     io.observe(stage)
+    const restartDemo = () => {
+      if (visible) runSequence()
+      else cancel()
+    }
+    qualityHooks.push(restartDemo)
+    motionHooks.push(restartDemo)
 
     cleanups.push(() => {
       io.disconnect()
@@ -4753,6 +6672,8 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
 
   const kitRoot = $('#kitRoot')
   const kitBoard = $('#kitBoard')
+  const widgetBoard = $('#widgetBoard')
+  const kitScopes = $$('[data-kit-scope]')
   const kitCode = $('#kitCode')
   const kitStyleChips = $('#kitStyleChips')
   const kitPaletteChips = $('#kitPaletteChips')
@@ -4760,22 +6681,32 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
   const kitDefaultPalette = styleId => styles.find(item => item.id === styleId)?.palette
   let kitStyleId = styles.find(item => item.id === 'anime') ? 'anime' : styles[0].id
   let kitPaletteId = kitDefaultPalette(kitStyleId)
+  const stageStyleKeys = ['backgroundColor', 'backgroundImage', 'backgroundSize', 'color', 'fontFamily', 'lineHeight']
 
   function applyKit() {
-    const result = kit(kitStyleId, kitPaletteId)
+    const result = kit(kitStyleId, kitPaletteId, {quality})
     if (!kitSheet) {
       kitSheet = document.createElement('style')
       kitSheet.dataset.mfKit = ''
       document.head.append(kitSheet)
     }
     kitSheet.textContent = result.css
-    kitRoot.className = result.className
-    const t = theme(kitStyleId, kitPaletteId)
-    for (const key of ['backgroundColor', 'backgroundImage', 'backgroundSize', 'color', 'fontFamily', 'lineHeight']) {
-      kitBoard.style[key] = ''
+    for (const scope of kitScopes) {
+      scope.classList.remove(...[...scope.classList].filter(name => name.startsWith('mf-kit-')))
+      scope.classList.add(result.className)
     }
-    Object.assign(kitBoard.style, t.stage)
-    kitCode.textContent = `kit('${kitStyleId}'${kitPaletteId === kitDefaultPalette(kitStyleId) ? '' : `, '${kitPaletteId}'`}) → .${result.className}`
+    const t = theme(kitStyleId, kitPaletteId)
+    for (const board of [kitBoard, widgetBoard]) {
+      for (const key of stageStyleKeys) board.style[key] = ''
+      Object.assign(board.style, t.stage)
+      board.style.setProperty('--mf-accent', t.colors.accent)
+      board.style.setProperty('--mf-alt', t.colors.alt)
+      board.style.setProperty('--mf-ink', t.colors.ink)
+      board.style.setProperty('--mf-bg', t.colors.bg)
+      board.style.setProperty('--mf-surface', t.colors.surface)
+      board.style.setProperty('--mf-on-accent', t.colors.onAccent)
+    }
+    kitCode.textContent = `kit('${kitStyleId}', '${kitPaletteId}', {quality: '${quality}'}) → .${result.className}`
     for (const chip of kitStyleChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.style === kitStyleId))
     for (const chip of kitPaletteChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.palette === kitPaletteId))
   }
@@ -4808,6 +6739,7 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
   }
 
   applyKit()
+  qualityHooks.push(applyKit)
 
   const kitTab = $('.mf-tab', kitRoot)
   kitTab.addEventListener('click', () => {
@@ -4822,10 +6754,596 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
     kitMeter.value = next
   })
 
+  const businessDialog = $('#businessDialog')
+  const dialogStatus = $('#dialogStatus')
+  const openDialog = () => {
+    if (typeof businessDialog.showModal === 'function') {
+      if (!businessDialog.open) businessDialog.showModal()
+    } else {
+      businessDialog.setAttribute('open', '')
+    }
+    dialogStatus.textContent = '已打开'
+  }
+  const closeDialog = () => {
+    if (typeof businessDialog.close === 'function') businessDialog.close()
+    else businessDialog.removeAttribute('open')
+    dialogStatus.textContent = '已关闭'
+  }
+  for (const button of $$('[data-action="open-dialog"]')) button.addEventListener('click', openDialog)
+  for (const button of $$('[data-action="close-dialog"]')) button.addEventListener('click', closeDialog)
+  businessDialog.addEventListener('close', () => { dialogStatus.textContent = '已关闭' })
+  businessDialog.addEventListener('click', event => {
+    if (event.target === businessDialog) closeDialog()
+  })
+
+  const businessNav = $('#businessNav')
+  const businessPage = $('#businessPage')
+  const businessPageBody = $('#businessPageBody')
+  const pageOrder = ['overview', 'orders', 'settings']
+  const pageContent = {
+    overview: ['概览', '今天有 3 条待处理事项，最近的发布窗口在 14:00。'],
+    orders: ['订单', '本周新增 12 笔订单，其中 2 笔等待确认。'],
+    settings: ['设置', '通知摘要保持开启，页面切换不刷新整页。']
+  }
+  let currentPage = 'overview'
+  function setPage(pageId, replay = true) {
+    const page = pageContent[pageId] ? pageId : 'overview'
+    currentPage = page
+    const [title, body] = pageContent[page]
+    businessPage.dataset.page = page
+    businessPageBody.innerHTML = `<strong>${title}</strong><br>${body}`
+    if (replay && !motionQuery.matches && quality !== 'lite') {
+      businessPage.style.animation = 'none'
+      void businessPage.offsetWidth
+      businessPage.style.animation = ''
+    }
+    for (const button of $$('button[data-page]', businessNav)) {
+      if (button.dataset.page === page) button.setAttribute('aria-current', 'page')
+      else button.removeAttribute('aria-current')
+    }
+  }
+  for (const button of $$('button[data-page]', businessNav)) {
+    button.addEventListener('click', () => setPage(button.dataset.page))
+  }
+  for (const button of $$('[data-action="next-page"]', businessPage)) {
+    button.addEventListener('click', () => {
+      const next = (pageOrder.indexOf(currentPage) + 1) % pageOrder.length
+      setPage(pageOrder[next])
+    })
+  }
+  setPage('overview', false)
+
+  const businessTable = $('#businessTable')
+  const tableStatus = $('#tableStatus')
+  const tableBody = $('tbody', businessTable)
+  let sortKey = null
+  let sortDirection = 1
+  for (const header of $$('th[data-sort]', businessTable)) {
+    const applySort = () => {
+      const key = header.dataset.sort
+      if (sortKey === key) sortDirection *= -1
+      else { sortKey = key; sortDirection = 1 }
+      const rows = [...tableBody.children]
+      rows.sort((a, b) => {
+        const left = key === 'value' ? Number(a.dataset.value) : a.dataset.name
+        const right = key === 'value' ? Number(b.dataset.value) : b.dataset.name
+        return (left > right ? 1 : left < right ? -1 : 0) * sortDirection
+      })
+      for (const row of rows) tableBody.append(row)
+      for (const th of $$('th[data-sort]', businessTable)) {
+        if (th === header) th.setAttribute('aria-sort', sortDirection > 0 ? 'ascending' : 'descending')
+        else th.removeAttribute('aria-sort')
+      }
+      tableStatus.textContent = `已按${key === 'value' ? '数值' : '项目'}${sortDirection > 0 ? '升序' : '降序'}`
+    }
+    header.addEventListener('click', applySort)
+    header.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        applySort()
+      }
+    })
+  }
+  const selectRow = row => {
+    const next = row.getAttribute('aria-selected') !== 'true'
+    for (const other of tableBody.children) other.setAttribute('aria-selected', 'false')
+    row.setAttribute('aria-selected', String(next))
+    tableStatus.textContent = next ? `已选中：${row.dataset.name}` : '未选中行'
+  }
+  for (const row of $$('tr', tableBody)) {
+    row.addEventListener('click', () => selectRow(row))
+    row.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault()
+        selectRow(row)
+      }
+    })
+  }
+
+  const skeleton = $('#businessSkeleton')
+  const skeletonContent = $('#skeletonContent')
+  let skeletonTimer = 0
+  for (const button of $$('[data-action="reload-skeleton"]')) {
+    button.addEventListener('click', () => {
+      clearTimeout(skeletonTimer)
+      skeleton.hidden = false
+      skeleton.setAttribute('aria-hidden', 'false')
+      skeletonContent.hidden = true
+      skeletonTimer = setTimeout(() => {
+        skeleton.hidden = true
+        skeleton.setAttribute('aria-hidden', 'true')
+        skeletonContent.hidden = false
+        skeletonTimer = 0
+      }, 900)
+    })
+  }
+  cleanups.push(() => clearTimeout(skeletonTimer))
+
+  const notice = $('#businessNotice')
+  for (const button of $$('[data-action="dismiss-notice"]')) {
+    button.addEventListener('click', () => { notice.hidden = true })
+  }
+  for (const button of $$('[data-action="restore-notice"]')) {
+    button.addEventListener('click', () => { notice.hidden = false })
+  }
+
+  const chart = $('#businessChart')
+  const chartBars = $$('i', chart)
+  const chartRange = $('#chartRange')
+  const chartValue = $('#chartValue')
+  const setBar = (bar, value) => {
+    const clamped = Math.max(0, Math.min(100, Math.round(value)))
+    bar.style.setProperty('--value', `${clamped}%`)
+    bar.dataset.value = String(clamped)
+  }
+  const syncRange = value => {
+    chartRange.value = String(value)
+    chartValue.textContent = `${value}%`
+  }
+  if (chartBars[0]) {
+    const initial = Number(chartRange.value)
+    setBar(chartBars[0], initial)
+    syncRange(initial)
+  }
+  chartRange.addEventListener('input', () => {
+    const value = Number(chartRange.value)
+    if (chartBars[0]) setBar(chartBars[0], value)
+    syncRange(value)
+  })
+  for (const button of $$('[data-action="shuffle-chart"]')) {
+    button.addEventListener('click', () => {
+      chartBars.forEach(bar => setBar(bar, 18 + Math.random() * 78))
+      const first = Number(chartBars[0]?.dataset.value || 60)
+      syncRange(first)
+    })
+  }
+
   cleanups.push(() => {
     kitSheet?.remove()
     kitSheet = null
   })
+
+  const modelCanvas = $('#modelCanvas')
+  const stage3dBoard = $('#stage3dBoard')
+  const stage3dMeta = $('#stage3dMeta')
+  const modelChips = $('#modelChips')
+  const stageStyleChips = $('#stageStyleChips')
+  const stagePaletteChips = $('#stagePaletteChips')
+  const gameThemeLine = $('#gameThemeLine')
+  const gameGrid = $('#gameGrid')
+  const gameRevealStage = $('.score-stage[data-recipe="game-reveal"]')
+  const themeArtCanvases = []
+  for (const canvas of $$('[data-recipe="game-reveal"] [data-art-model]')) {
+    themeArtCanvases.push({canvas, model: canvas.dataset.artModel})
+  }
+  const modelOptions = [
+    {id: 'card', name: '卡片'},
+    {id: 'gem', name: '宝石'},
+    {id: 'orrery', name: '星仪'}
+  ]
+  let stageStyleId = styles.find(item => item.id === 'isometric') ? 'isometric' : styles[0].id
+  let stagePaletteId = styles.find(item => item.id === stageStyleId)?.palette || palettes[0].id
+  let modelName = 'card'
+  let model = null
+  let modelRaf = 0
+  let modelVisible = false
+  let modelElapsed = 0
+  let modelLastTs = 0
+  let modelLastDraw = 0
+  let modelSizeKey = ''
+  const MODEL_FRAME = 1000 / 30
+  const MODEL_STATIC_MS = 720
+  const linkedStages = []
+
+  function linkedTheme() {
+    return theme(stageStyleId, stagePaletteId)
+  }
+
+  function paintLinkedBoard(t) {
+    for (const key of stageStyleKeys) stage3dBoard.style[key] = ''
+    Object.assign(stage3dBoard.style, t.stage)
+    stage3dBoard.style.setProperty('--mf-accent', t.colors.accent)
+    stage3dBoard.style.setProperty('--mf-alt', t.colors.alt)
+    stage3dBoard.style.setProperty('--mf-ink', t.colors.ink)
+    stage3dBoard.style.setProperty('--mf-bg', t.colors.bg)
+    stage3dBoard.style.setProperty('--mf-surface', t.colors.surface)
+    stage3dBoard.style.setProperty('--mf-on-accent', t.colors.onAccent)
+  }
+
+  function paintThemeArt() {
+    if (typeof createModel !== 'function') return
+    const t = linkedTheme()
+    for (const {canvas, model: artModel} of themeArtCanvases) {
+      const art = createModel(canvas, {
+        style: t.id,
+        palette: t.palette,
+        quality: 'lite',
+        model: artModel
+      })
+      try {
+        art.draw(720)
+      } finally {
+        art.dispose?.()
+      }
+    }
+  }
+
+  function ensureModelCanvas() {
+    const rect = modelCanvas.getBoundingClientRect()
+    const dpr = quality === 'lite' ? 1 : Math.max(1, window.devicePixelRatio || 1)
+    const width = Math.max(1, Math.round((rect.width || 640) * dpr))
+    const height = Math.max(1, Math.round((rect.height || 360) * dpr))
+    const key = `${width}x${height}`
+    if (key === modelSizeKey) return false
+    modelSizeKey = key
+    modelCanvas.width = width
+    modelCanvas.height = height
+    return true
+  }
+
+  function disposeModel() {
+    if (modelRaf) cancelAnimationFrame(modelRaf)
+    modelRaf = 0
+    modelLastTs = 0
+    modelLastDraw = 0
+    model?.dispose?.()
+    model = null
+  }
+
+  function modelTick(ts) {
+    modelRaf = 0
+    if (!modelVisible || document.hidden || !model || motionQuery.matches) return
+    if (!modelLastTs) modelLastTs = ts
+    modelElapsed += Math.min(100, ts - modelLastTs)
+    modelLastTs = ts
+    if (!modelLastDraw || ts - modelLastDraw >= MODEL_FRAME - 1) {
+      modelLastDraw = ts
+      model.draw(modelElapsed)
+    }
+    modelRaf = requestAnimationFrame(modelTick)
+  }
+
+  function startModelLoop() {
+    if (modelRaf || !modelVisible || document.hidden || !model) return
+    if (motionQuery.matches) {
+      model.draw(MODEL_STATIC_MS)
+      return
+    }
+    modelLastTs = 0
+    modelLastDraw = 0
+    modelRaf = requestAnimationFrame(modelTick)
+  }
+
+  function stopModelLoop() {
+    if (modelRaf) cancelAnimationFrame(modelRaf)
+    modelRaf = 0
+    modelLastTs = 0
+    modelLastDraw = 0
+  }
+
+  function pendingModelMeta(t) {
+    stage3dMeta.textContent = `${t.id} · ${t.palette} · ${modelName} · ${quality} · 进入视口后建模`
+  }
+
+  function rebuildModel() {
+    disposeModel()
+    const t = linkedTheme()
+    paintLinkedBoard(t)
+    if (!modelVisible) {
+      pendingModelMeta(t)
+      return
+    }
+    ensureModelCanvas()
+    if (typeof createModel !== 'function') {
+      stage3dMeta.textContent = `${t.id} · ${t.palette} · ${modelName} · ${quality} · model.mjs 未加载`
+      return
+    }
+    try {
+      model = createModel(modelCanvas, {
+        style: stageStyleId,
+        palette: stagePaletteId,
+        quality,
+        model: modelName
+      })
+    } catch (error) {
+      stage3dMeta.textContent = `${t.id} · ${t.palette} · ${modelName} · ${quality} · 初始化失败：${error.message}`
+      return
+    }
+    const backend = model?.backend || 'unknown'
+    stage3dMeta.textContent = `${t.id} · ${t.palette} · ${modelName} · ${quality} · backend ${backend}`
+    modelElapsed = motionQuery.matches ? MODEL_STATIC_MS : 0
+    modelLastTs = 0
+    modelLastDraw = 0
+    model?.draw?.(modelElapsed)
+    startModelLoop()
+  }
+
+  function updateLinkedThemeUI() {
+    const t = linkedTheme()
+    paintLinkedBoard(t)
+    for (const chip of modelChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.model === modelName))
+    for (const chip of stageStyleChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.style === stageStyleId))
+    for (const chip of stagePaletteChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.palette === stagePaletteId))
+    for (const stage of [...linkedStages, ...(gameRevealStage ? [gameRevealStage] : [])]) {
+      stage.style.setProperty('--mf-accent', t.colors.accent)
+      stage.style.setProperty('--mf-alt', t.colors.alt)
+      stage.style.setProperty('--mf-ink', t.colors.ink)
+      stage.style.setProperty('--mf-bg', t.colors.bg)
+      stage.style.setProperty('--mf-surface', t.colors.surface)
+      stage.style.setProperty('--mf-on-accent', t.colors.onAccent)
+    }
+    if (gameThemeLine) {
+      gameThemeLine.textContent = `当前主题：${t.id}（${styleName(t.id)}） · ${t.palette}（${paletteName(t.palette)}） · color ${t.fx.color} / alt ${t.fx.alt}`
+    }
+    paintThemeArt()
+    if (modelVisible) rebuildModel()
+    else {
+      disposeModel()
+      pendingModelMeta(t)
+    }
+  }
+
+  for (const option of modelOptions) {
+    const chip = make('button', 'chip')
+    chip.type = 'button'
+    chip.dataset.model = option.id
+    chip.textContent = option.name
+    chip.title = option.id
+    chip.addEventListener('click', () => {
+      if (modelName === option.id) return
+      modelName = option.id
+      for (const other of modelChips.children) other.setAttribute('aria-pressed', String(other === chip))
+      rebuildModel()
+    })
+    modelChips.append(chip)
+  }
+
+  for (const item of styles) {
+    const chip = make('button', 'chip')
+    chip.type = 'button'
+    chip.dataset.style = item.id
+    chip.textContent = item.name
+    chip.title = item.id
+    chip.addEventListener('click', () => {
+      if (stageStyleId === item.id) return
+      stageStyleId = item.id
+      stagePaletteId = item.palette
+      updateLinkedThemeUI()
+    })
+    stageStyleChips.append(chip)
+  }
+
+  for (const item of palettes) {
+    const chip = make('button', 'chip')
+    chip.type = 'button'
+    chip.dataset.palette = item.id
+    chip.textContent = item.name
+    chip.title = item.id
+    chip.addEventListener('click', () => {
+      if (stagePaletteId === item.id) return
+      stagePaletteId = item.id
+      updateLinkedThemeUI()
+    })
+    stagePaletteChips.append(chip)
+  }
+
+  const modelIO = new IntersectionObserver(entries => {
+    const wasVisible = modelVisible
+    modelVisible = entries.some(entry => entry.isIntersecting)
+    if (modelVisible) {
+      if (!wasVisible && !model) rebuildModel()
+      else {
+        ensureModelCanvas()
+        if (!model) rebuildModel()
+        else {
+          model.draw?.(modelElapsed)
+          startModelLoop()
+        }
+      }
+    } else {
+      stopModelLoop()
+    }
+  }, {threshold: 0.15})
+  modelIO.observe(stage3dBoard)
+
+  const modelResize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
+    if (ensureModelCanvas() && modelVisible) rebuildModel()
+  }) : null
+  modelResize?.observe(modelCanvas)
+  $('#modelReplay').addEventListener('click', () => {
+    modelElapsed = motionQuery.matches ? MODEL_STATIC_MS : 0
+    modelLastTs = 0
+    modelLastDraw = 0
+    model?.draw?.(modelElapsed)
+    startModelLoop()
+  })
+  motionQuery.addEventListener?.('change', () => {
+    if (motionQuery.matches) {
+      stopModelLoop()
+      if (model && modelVisible) {
+        modelElapsed = MODEL_STATIC_MS
+        model.draw(modelElapsed)
+      }
+    } else if (modelVisible && model) {
+      modelLastTs = 0
+      modelLastDraw = 0
+      startModelLoop()
+    }
+  })
+  cleanups.push(() => {
+    modelIO.disconnect()
+    modelResize?.disconnect()
+    disposeModel()
+  })
+  qualityHooks.push(() => {
+    modelSizeKey = ''
+    if (modelVisible) rebuildModel()
+    else {
+      disposeModel()
+      ensureModelCanvas()
+      pendingModelMeta(linkedTheme())
+    }
+  })
+
+  const gameDefs = [
+    {
+      id: 'game-draw', name: '抽牌', kind: 'one',
+      desc: '一张牌沿弧线从牌堆抽出，翻转后落到手牌位置。',
+      usage: '起手抽牌、回合补充，配一张真实牌面。'
+    },
+    {
+      id: 'game-flip', name: '翻牌', kind: 'pair',
+      desc: '同一张牌从背面翻到正面，翻面前后各占一半节奏。',
+      usage: '揭示卡面或配对翻牌，翻面前先锁定数值。'
+    },
+    {
+      id: 'game-rare', name: '稀有揭示', kind: 'fx',
+      desc: '稀有光芒从中心炸开，环线与星屑向外扩散。',
+      usage: '高稀有度揭示，放在卡面出现之后。'
+    },
+    {
+      id: 'game-hit', name: '命中', kind: 'one',
+      desc: '受击目标短促后仰，亮度冲击后快速回位。',
+      usage: '攻击命中反馈，叠在受击单位身上。'
+    },
+    {
+      id: 'game-cast', name: '施法', kind: 'fx',
+      desc: '蓄力环收紧，斜光与碎片向右上射出。',
+      usage: '技能释放或蓄力完成，给弹道留出方向。'
+    },
+    {
+      id: 'game-status', name: '状态获得', kind: 'one',
+      desc: '状态标识从下方压入，回弹后锁定在队列中。',
+      usage: '增益、减益或回合状态变化提示。'
+    }
+  ]
+
+  const gameArtModels = {
+    'game-draw': 'card',
+    'game-flip': 'card',
+    'game-rare': 'gem',
+    'game-hit': 'card',
+    'game-cast': 'orrery',
+    'game-status': 'gem'
+  }
+
+  for (const def of gameDefs) {
+    const card = make('article', 'game-card')
+    card.dataset.game = def.id
+    const available = ids.includes(def.id)
+    const meta = available ? info(def.id) : {ms: 0, count: 0, kind: def.kind}
+    const stage = make('div', `game-stage tone-${def.kind}`)
+    let target
+    if (def.kind === 'pair') {
+      stage.innerHTML = `
+        <div class="game-flip-pair">
+          <div class="game-card-face game-face-back" data-face="back">
+            <canvas class="game-art" data-art-model="orrery" width="320" height="320" aria-hidden="true"></canvas>
+            <span class="game-face-mark">MF</span>
+          </div>
+          <div class="game-card-face game-face-front" data-face="front">
+            <strong class="game-rarity">SSR</strong>
+            <canvas class="game-art" data-art-model="card" width="320" height="320" aria-hidden="true"></canvas>
+            <span class="game-face-mark">翻牌</span>
+          </div>
+        </div>`
+      target = $$('.game-card-face', stage)
+    } else if (def.kind === 'fx') {
+      stage.innerHTML = `
+        <div class="game-fx fx-host" aria-hidden="true"></div>
+        <div class="game-actor game-actor-fx">
+          <canvas class="game-art" data-art-model="${gameArtModels[def.id]}" width="320" height="320" aria-hidden="true"></canvas>
+          <span class="game-actor-label">${def.name}</span>
+        </div>`
+      target = $('.game-fx', stage)
+    } else {
+      stage.innerHTML = `
+        <div class="game-actor">
+          <canvas class="game-art" data-art-model="${gameArtModels[def.id]}" width="320" height="320" aria-hidden="true"></canvas>
+          <span class="game-actor-label">${def.name}</span>
+        </div>`
+      target = $('.game-actor', stage)
+    }
+    for (const canvas of $$('[data-art-model]', stage)) {
+      themeArtCanvases.push({canvas, model: canvas.dataset.artModel})
+    }
+    linkedStages.push(stage)
+    const body = make('div', 'game-body')
+    body.innerHTML = `
+      <div class="fx-kicker"><span class="fx-fam">${def.id}</span><span class="fx-id" data-node-count>${meta.ms}ms</span></div>
+      <h3 class="fx-name">${def.name}</h3>
+      <p class="fx-desc">${def.desc}</p>
+      <p class="fx-use">${def.usage}</p>`
+    const countNode = $('[data-node-count]', body)
+    const updateGameMeta = () => {
+      const count = available ? sample(def.id, 0, {quality}).length : 0
+      countNode.textContent = `${meta.ms}ms · ${count} 节点`
+    }
+    updateGameMeta()
+    qualityHooks.push(updateGameMeta)
+    const actions = make('div', 'fx-actions')
+    const triggerBtn = make('button', 'btn-replay', '<span class="ico-replay" aria-hidden="true"></span>触发')
+    triggerBtn.type = 'button'
+    triggerBtn.dataset.trigger = def.id
+    if (!available) {
+      triggerBtn.disabled = true
+      triggerBtn.title = `${def.id} 尚未加载`
+    }
+    actions.append(triggerBtn)
+    body.append(actions)
+    card.append(stage, body)
+    gameGrid.append(card)
+
+    let ctrl = null
+    let visible = false
+    const cancel = () => {
+      if (ctrl) {
+        ctrl.cancel?.()
+        ctrl = null
+      }
+    }
+    triggerBtn.addEventListener('click', () => {
+      if (!available) return
+      cancel()
+      const t = linkedTheme()
+      const options = {quality, color: t.fx.color, alt: t.fx.alt}
+      if (def.kind === 'fx') options.size = 280
+      if (def.kind === 'one') options.color = t.colors.accent
+      ctrl = play(def.id, target, options)
+    })
+    const io = new IntersectionObserver(entries => {
+      visible = entries.some(entry => entry.isIntersecting)
+      if (!visible) cancel()
+    }, {threshold: 0.2})
+    io.observe(stage)
+    motionHooks.push(cancel)
+    cleanups.push(() => {
+      io.disconnect()
+      cancel()
+    })
+  }
+
+  updateLinkedThemeUI()
 
   /* ============================================================
      silhouette film
@@ -4836,14 +7354,24 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
   const filmCtx = filmCanvas.getContext('2d')
   const filmSource = document.createElement('canvas')
   const filmNext = document.createElement('canvas')
-  filmSource.width = filmNext.width = filmCanvas.width
-  filmSource.height = filmNext.height = filmCanvas.height
+  function applyFilmResolution() {
+    const width = quality === 'lite' ? 640 : 800
+    const height = quality === 'lite' ? 360 : 450
+    if (filmCanvas.width !== width || filmCanvas.height !== height) {
+      filmCanvas.width = width
+      filmCanvas.height = height
+    }
+    if (filmSource.width !== width || filmSource.height !== height) {
+      filmSource.width = filmNext.width = width
+      filmSource.height = filmNext.height = height
+    }
+  }
+  applyFilmResolution()
   const filmPlayer = $('#cinemaPlayer')
   const filmChips = $('#filmChips')
   const filmStyleChips = $('#filmStyleChips')
   const filmTime = $('#filmTime')
   const filmPauseBtn = $('#filmPause')
-  const styleName = id => styles.find(item => item.id === id)?.name || id
   let filmShot = shots[0]
   let filmStyleId = filmShot.styles[0]
 
@@ -4962,7 +7490,7 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
     $('#filmStyleId').textContent = `${info.style} · ${info.palette}`
     $('#filmName').textContent = info.name
     $('#filmUsage').textContent = info.usage
-    $('#filmInputs').textContent = `renderShot(ctx, { style: '${filmStyleId}', source, next, f, fps: ${FILM_FPS}, title: '${info.name}' }) · ${info.ms} ms`
+    $('#filmInputs').textContent = `renderShot(ctx, { style: '${filmStyleId}', source, next, f, fps: ${FILM_FPS}, quality: '${quality}', title: '${info.name}' }) · ${info.ms} ms`
     for (const chip of filmChips.children) {
       chip.setAttribute('aria-pressed', String(chip.dataset.shot === filmShot.family))
     }
@@ -5006,6 +7534,7 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
       threshold: 126,
       softness: 8,
       anchor: [0.5, 0.52],
+      quality,
       reduced: filmState.reduced
     })
     filmTime.textContent = filmState.reduced
@@ -5151,6 +7680,11 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
 
   renderFilmStyleChips(filmShot)
   setFilmStyle(filmStyleId)
+  qualityHooks.push(() => {
+    applyFilmResolution()
+    updateFilmMeta()
+    filmDraw()
+  })
 
   cleanups.push(() => {
     filmIO.disconnect()
@@ -5659,43 +8193,56 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
     }
 
     if (mode === 'hover') {
-      const unbind = hover(def.id, built.target, {...options, host: built.host})
-      cleanups.push(unbind)
+      let unbind = null
+      const bindHover = () => {
+        unbind?.()
+        unbind = hover(def.id, built.target, {...options, host: built.host, quality})
+      }
+      bindHover()
       replayBtn.hidden = true
-    } else if (mode === 'lettering') {
+      qualityHooks.push(bindHover)
+      motionHooks.push(bindHover)
+      cleanups.push(() => {
+        unbind?.()
+        unbind = null
+      })
+    } else {
+      let visible = false
+      const isLoop = built.options?.loop || ['parallax', 'wire-cube', 'sonar', 'petal-fall', 'fireflies', 'radar-sweep'].includes(def.id)
       const start = () => {
         cancel()
-        ctrl = lettering(def.id, built.target, options)
+        if (mode === 'lettering') {
+          ctrl = lettering(def.id, built.target, {...options, quality})
+        } else {
+          ctrl = play(def.id, built.target, {...options, quality, ...(isLoop ? {loop: true} : {})})
+        }
       }
       replayBtn.addEventListener('click', start)
+      built.attach?.(start)
       const io = new IntersectionObserver(entries => {
-        if (entries.some(entry => entry.isIntersecting)) {
-          io.disconnect()
-          start()
-        }
-      }, {threshold: 0.35})
+        visible = entries.some(entry => entry.isIntersecting)
+        if (visible) start()
+        else cancel()
+      }, {threshold: 0.25})
       io.observe(stage)
-      cleanups.push(() => { io.disconnect(); cancel() })
-    } else {
-      const startNow = () => {
-        cancel()
-        ctrl = play(def.id, built.target, options)
+      const restartCard = () => {
+        if (visible) start()
+        else cancel()
       }
-      const auto = () => {
+      qualityHooks.push(restartCard)
+      motionHooks.push(restartCard)
+      cleanups.push(() => {
+        io.disconnect()
         cancel()
-        ctrl = inView(def.id, built.target, {...options, host: stage})
-      }
-      const isLoop = built.options?.loop || ['parallax', 'wire-cube', 'sonar', 'petal-fall', 'fireflies', 'radar-sweep'].includes(def.id)
-      replayBtn.addEventListener('click', isLoop ? auto : startNow)
-      built.attach?.(startNow)
-      auto()
-      cleanups.push(cancel)
+      })
     }
 
     grid.append(card)
   }
 
   const families = ['all', ...new Set(cards.map(card => card.family))]
+  setText('singleCountText', String(cards.length))
+  setText('singleFamilyText', String(families.length - 1))
   const chips = $('#familyChips')
   for (const family of families) {
     const count = family === 'all' ? cards.length : cards.filter(card => card.family === family).length
@@ -5734,6 +8281,7 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
       glint: $('[data-slot="glint"]'),
       label: productLabelItems
     }, {
+      quality,
       slots: {glint: {size: 340, color: '#fff7e2', alt: '#ff5b2e'}}
     }),
 
@@ -5745,6 +8293,7 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
         title: stage.querySelector('[data-slot="title"]'),
         bits: stage.querySelector('[data-slot="bits"]')
       }, {
+        quality,
         slots: {
           bolt: {size: 380, color: '#ffe9a8', alt: '#ff5b2e'},
           bits: {size: 380, color: '#fff3d6', alt: '#ff5b2e', seed: 23}
@@ -5756,7 +8305,7 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
       axis: $('[data-slot="axis"]'),
       bars: [...$('[data-slot="bars"]').children],
       value: chartDigits
-    }),
+    }, {quality}),
 
     'thank-you': () => {
       const stage = recipeStage('thank-you')
@@ -5765,33 +8314,63 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
         check: stage.querySelector('[data-slot="check"]'),
         spark: stage.querySelector('[data-slot="spark"]')
       }, {
+        quality,
         slots: {spark: {size: 260, color: '#fff3d6', alt: '#ff8a3d'}}
+      })
+    },
+
+    'game-reveal': () => {
+      const stage = recipeStage('game-reveal')
+      const t = linkedTheme()
+      return sequence('game-reveal', {
+        card: stage.querySelector('[data-slot="card"]'),
+        faces: $$('[data-slot="faces"]', stage),
+        aura: stage.querySelector('[data-slot="aura"]'),
+        badge: stage.querySelector('[data-slot="badge"]')
+      }, {
+        quality,
+        slots: {aura: {size: 320, color: t.fx.color, alt: t.fx.alt}}
       })
     }
   }
 
-  const recipeCtrls = new Map()
-
-  function runRecipe(name, viaView = false) {
-    if (viaView) {
-      const target = recipeStage(name)
-      const io = new IntersectionObserver(entries => {
-        if (entries.some(entry => entry.isIntersecting)) {
-          io.disconnect()
-          recipeCtrls.get(name)?.cancel()
-          recipeCtrls.set(name, recipeBuilders[name]())
-        }
-      }, {threshold: 0.4})
-      io.observe(target)
-      return
-    }
-    recipeCtrls.get(name)?.cancel()
-    recipeCtrls.set(name, recipeBuilders[name]())
+  if (Object.hasOwn(scores, 'game-reveal')) {
+    const revealTracks = tracks('game-reveal')
+    const revealMs = Math.max(...revealTracks.map(track => track.at + track.duration))
+    setText('gameRevealMeta', `${revealMs} ms · ${revealTracks.length} 轨`)
   }
 
+  const recipeCtrls = new Map()
+
   for (const name of Object.keys(recipeBuilders)) {
-    runRecipe(name, true)
-    $(`[data-replay="${name}"]`).addEventListener('click', () => runRecipe(name))
+    const stage = recipeStage(name)
+    const replay = $(`[data-replay="${name}"]`)
+    let visible = false
+    const stop = () => {
+      recipeCtrls.get(name)?.cancel()
+      recipeCtrls.delete(name)
+    }
+    const run = () => {
+      stop()
+      recipeCtrls.set(name, recipeBuilders[name]())
+    }
+    const io = new IntersectionObserver(entries => {
+      visible = entries.some(entry => entry.isIntersecting)
+      if (visible) run()
+      else stop()
+    }, {threshold: 0.3})
+    io.observe(stage)
+    replay?.addEventListener('click', run)
+    const restartRecipe = () => {
+      if (visible) run()
+      else stop()
+    }
+    qualityHooks.push(restartRecipe)
+    motionHooks.push(restartRecipe)
+    cleanups.push(() => {
+      io.disconnect()
+      stop()
+    })
   }
 
   cleanups.push(() => {
@@ -5814,6 +8393,7 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
   updateMotionStatus()
   motionQuery.addEventListener?.('change', updateMotionStatus)
   motionQuery.addEventListener?.('change', () => {
+    for (const hook of motionHooks) hook()
     filmState.reduced = motionQuery.matches
     if (filmState.reduced) {
       filmHalt()
@@ -5825,7 +8405,25 @@ globalThis.MFCinema=Object.freeze({shots,shotInfo,renderShot});
     }
   })
 
+  const onVisibility = () => {
+    if (document.hidden) {
+      stopModelLoop()
+      heroCtrl?.pause()
+      if (filmState.raf) cancelAnimationFrame(filmState.raf)
+      filmState.raf = 0
+      filmState.lastTs = 0
+      return
+    }
+    if (modelVisible) startModelLoop()
+    if (heroVisible && heroCtrl) heroCtrl.resume()
+    if (filmState.visible && filmState.playing && !filmState.reduced && !filmState.raf) {
+      filmState.raf = requestAnimationFrame(filmTick)
+    }
+  }
+  document.addEventListener('visibilitychange', onVisibility)
+
   window.addEventListener('pagehide', () => {
+    document.removeEventListener('visibilitychange', onVisibility)
     for (const fn of cleanups) fn()
   })
 })()

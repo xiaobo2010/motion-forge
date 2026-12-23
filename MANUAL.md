@@ -2,25 +2,38 @@
 
 ## 1. 取件与清单
 
-`motion.mjs` 是完整运行时，使用浏览器原生 ES 模块，不依赖 CSS 文件、CDN、字体或第三方动画库。网页和视频都能用。`FrameMotion.jsx` 是可选的 React 封装，使用项目已有的 React。`manifest.json`、`scripts/` 和说明文件供模型检索与校验，不进前端包。
+`motion.mjs` 提供单项动效和组合编排。控件、镜头和素材可独立取用。原生 ES 模块不依赖 CDN、字体或第三方动画库，`FrameMotion.jsx` 使用项目已有的 React。清单、检索脚本和说明文件不进前端包。
 
 ```sh
 S="$HOME/.config/opencode/skills/motion-forge"
 node "$S/scripts/find.mjs" --family type
 node "$S/scripts/find.mjs" --kind fx --cost low --json
 node "$S/scripts/find.mjs" sports-cut
+node "$S/scripts/find.mjs" --files sports-cut --types
+node "$S/scripts/find.mjs" --files kit-anime film-anime --json
 mkdir -p src/motion
-cp -n "$S/motion.mjs" "$S/motion.d.mts" src/motion/
+cp -n "$S/LICENSE" "$S/motion.mjs" "$S/motion.d.mts" src/motion/
 ```
 
-检索用 Node 20+。多个关键词同时满足才命中，大小写不限。完整 ID 返回一条详情；文字列表把命中的主题和配套控件、镜头合为一行，`--kind film` 按镜头族列出各预设和时长。`--json` 始终返回未合并的数组。退出码 0 命中、1 无结果、2 参数或清单有误。
+检索用 Node 20+。`S` 指向 Skill 根目录，后文相对命令从该目录执行。多个关键词同时满足才命中，大小写不限。完整 ID 区分大小写，返回一条详情；文字列表合并同主题的控件和镜头，`--kind film` 按镜头族列出预设和时长。检索加 `--json` 返回逐条数组。退出码 0 命中、1 无结果、2 参数、清单或文件有误。指定 `--kind` 时所需清单缺失会报错，普通搜索会提示缺失并继续查可用清单。
 
-`manifest.json` v1 的 `effects[]` 每项直接对应一个运行时 ID。`recipes[]` 是可以整段播放的组合，包含每轨的时长和起点。
+`--files` 只读，接受一个或多个完整 ID，不与搜索筛选混用。输出去重后的源路径、目标文件名和字节数；加 `--json` 得到 `{source,target,bytes}` 数组。`source` 相对 Skill 根目录，`target` 放在项目专用目录下。先检查同名文件，不覆盖定制版。上例的 `cp` 只演示 `sports-cut` 的 TS 取件。项目使用 `FrameMotion` 时加 `--react`，需要类型时加 `--types`。风格 ID 只取视觉模块，要播放默认编排需再传 `recipe` 的 ID。控件和镜头传完整的 `kit-`、`film-` ID；取件清单针对项目运行，不包含命令行转制环境。复制时保留 [LICENSE](LICENSE)。
+
+### 按需导出
+
+```sh
+node scripts/export.mjs game-reveal kit-anime model-3d --types --to src/motion --budget 250000
+node scripts/export.mjs game-reveal kit-anime model-3d --types --to src/motion --budget 250000 --apply
+```
+
+默认只列计划。`new` 表示新文件，`same` 跳过，`conflict` 表示同名内容不同、目录或软链。冲突或超预算时整批不写，退出 1。确认内容后加 `--apply`，目标目录路径不能经过软链。复制以模块为单位，多个 ID 共用的文件只取一次。`bytes` 包含许可和所选类型，不计 `motion-forge-*.json` 快照；快照记录 ID、选项和各文件 SHA-256。换版本遇到定制文件时，先导出到新目录再比较。
+
+`manifest.json` v1 的 `effects[]` 每项直接对应一个运行时 ID。`recipes[]` 是可以整段播放的组合，包含每轨的时长和起点。`modules[]` 中的 `model-3d` 和 `timeline` 是取件 ID，不传给 `play()`。
 
 | 字段 | 怎么用 |
 |---|---|
 | `id`、`name`、`family`、`tags` | 调用只用 `id`，其余字段供选型。`motion` 描述画面，`usage` 写明素材、摆位及限制。 |
-| `kind`、`target`、`count` | 看下表准备目标。`group` 的数量是取样默认值；`fx` 的数量是库实际绘制的部件数。 |
+| `kind`、`target`、`count` | 看下表准备目标。`group` 的数量是取样默认值；`fx` 为完整档数量，轻量档按返回的数组长度建节点。 |
 | `phase` | `enter` 到达目标状态，`exit` 退出，`cut` 双层换镜，`accent` 短促强调，`loop` 可循环。`play` 默认只播一遍。 |
 | `ms`、`cueMs` | 毫秒。`cueMs` 是建议对拍点，相对组件起始；如 `anvil` 约 106ms 触底。循环的对拍点仅是一个参考姿态。 |
 | `energy`、`cost` | 视觉强度 1 至 5；`low`、`medium`、`high` 是按默认节点数和渲染属性估计的相对成本，不是设备帧率承诺。 |
@@ -123,7 +136,41 @@ export function Reveal({f, fps, before, after, title}) {
 
 要踩在第 `B` 帧：`startFrame = B - Math.round(cueMs * fps / 1000)`。如果改了时长，先乘 `duration / ms`。比如 30fps 的第 48 帧落锤，以第 45 帧为起点。恰好占满 N 帧且最后一帧必须定型，设 `duration:(N-1)*1000/fps`（N 至少为 2）。循环一圈占 N 帧用 `duration:N*1000/fps`，不要重复放首尾帧。短切先看原帧率能否采到关键动作，24fps 的一帧约 41.7ms。
 
+### 剪辑标记与短片验收
+
+以下 `edit.json` 对应 4 秒、24 fps 的短片。也可以删去 `bpm`，用 `"beatsMs":[0,430,887,1260]` 传入递增的实测节拍。`offsetMs` 只平移节拍。`cutsMs` 是新镜首帧的时间。
+
+```json
+{
+  "fps": 24, "frames": 96, "preset": "anime", "params": {"palette":"sakura"},
+  "cutsMs": [1000,2000,3000], "bpm": 137, "offsetMs": 95,
+  "cues": [{"id":"title-strike","slot":"title","beat":2,"pace":1.2}],
+  "subtitles": [{"text":"回声","atMs":1000,"endMs":2100}],
+  "sounds": [{"id":"snare","beat":2}]
+}
+```
+
+```sh
+node scripts/timeline.mjs edit.json > plan.json
+node scripts/qc.mjs in.mp4 edit.json qc-v1
+```
+
+时间轴命令必须提供 `frames`。节拍和绝对时间二选一，`beat:0` 表示片内第一个节拍。切点、节拍和音效取最近帧，字幕末帧不含在内。组合必须指定对拍轨道 `slot`，单项只写 `id`。起点为 `hitMs - (轨道延迟 + 按时长折算的 cueMs) * pace`，保留小数毫秒；起点在片头前时从中途取样。
+
+用 `--files timeline` 取运行模块，项目加载 `plan.json` 后按全片帧号取样：
+
+```js
+import {timelineFrame} from './timeline.mjs'
+const {shot,f,frames,fps,layers,subtitles,sounds}=timelineFrame(plan,globalFrame)
+```
+
+`shot` 从 0 开始，`f` 是镜头局部帧号。`renderShot` 需要至少两帧，单帧镜头可直接用源帧。`layers` 只列正在播放的动效，`styles` 是 `sample` 数组或 `scene` 槽位表。字幕和音效是标记，由项目排版、混音；倒序取样不会播放声音。
+
+QC 需要带 `drawtext` 的 ffmpeg，输入应为已经导出的短片。`frames` 可省略，填写时必须等于按指定 fps 从零取样的实际帧数。接触表按首尾、切点两侧、重拍及前后各一帧和动效落点去重，每页最多 20 帧，超过 1,200 帧请分段。`report.json` 记录输入与接触表的 SHA-256、配置、时间轴、帧号和行列。`preset` 和 `params` 由剪辑者填写，脚本不从像素推断预设，也不改片。输出必须是新目录。
+
 ## 4. 直接用整套编排
+
+游戏揭示用 `sequence('game-reveal',{card,faces:[back,front],aura,badge},{...theme('anime').fx,quality:'lite'})`。`card` 包住重叠的正反面，`aura` 放在卡框后，`badge` 用文本标明稀有度。934ms 翻到正面，光冠同拍展开。只做受击、施法或增益提示时，单独用 `game-hit`、`game-cast`、`game-status`。
 
 `node scripts/find.mjs title-strike` 给出所有轨道。网页把现有元素按 `slot` 绑定。镜头层包住其余图层，`burst` 是标题后方的独立特效容器；不要把 `camera` 和 `title` 指向同一个节点。
 
@@ -165,12 +212,24 @@ export function TitleStrike({f, fps, title, caption}) {
 | `color`、`alt` | 默认 `currentColor`、`#ff7043`，用项目主色、辅色替换。传合法 CSS 颜色。 |
 | `seed` | 整数，默认 17。用于清单列出的粒子或散点，跨帧固定。 |
 | `reduced` | 网页启动时读 `prefers-reduced-motion`，纯取样默认 false。设 true 时立即呈现静态结果，不运行循环；视频需主动传入。 |
+| `quality` | 默认 `full`。低配设备传 `lite`，精简粒子、遮罩和滤镜。`kit` 第三参、`renderShot` 和 `createModel` 也接收该选项。轻量档仍有动效，减弱动态需另行处理。 |
 
-用 `low` 做列表和常驻微交互。`medium` 关注遮罩面积、图层数和绘制成本。`high` 优先留给短暂局部或离线渲染。`3D` 包括 CSS 透视平面、解析投影的线框和点阵，不加载网格模型。循环默认用 `inView`，有实际停播控件；页面隐藏期间若要冻结进度，自己接 `visibilitychange` 暂停和恢复。不要常驻 `will-change`。
+用 `low` 做列表和常驻微交互。`medium` 关注遮罩面积、图层数和绘制成本。`high` 优先留给短暂局部或离线渲染。循环默认用 `inView`，保留停播控件；页面隐藏期间若要冻结进度，接 `visibilitychange` 暂停和恢复。不要常驻 `will-change`。
+
+### 独立网格模型
+
+```js
+import {createModel} from './model.mjs'
+const lite = matchMedia('(pointer: coarse), (max-width: 780px)').matches || navigator.hardwareConcurrency <= 4 || navigator.deviceMemory <= 4
+const view = createModel(canvas,{model:'orrery',style:'deco',quality:lite?'lite':'full'})
+view.draw(1000 * f / fps)
+```
+
+`card` 为浮雕牌，`gem` 为切面宝石，`orrery` 为多环星仪。41 套风格各有纹样，可另传 `palette`。完整档用 WebGL 网格、透视、深度测试、法线光照和景深着色，结果合成到独立的透明 2D 画布。轻量档或 WebGL 不可用时改用 Canvas 图形，`view.backend` 分别报告 `webgl`、`canvas2d`。`draw(ms)` 不自启时钟；网页离屏时停调，减弱动态时只画一次，切换和卸载前调 `view.dispose()`。移动端建议限制 DPR 为 1，优先用实机帧耗决定是否提档。原有 `motion.mjs` 和 `cinema.mjs` 不加载网格。
 
 目标为 60Hz 时一帧总预算约 16.7ms，120Hz 约 8.3ms，脚本只能用其中一部分。先在目标机复现滚动或切镜，录制 Performance，区分 JS、布局、绘制和合成成本。先关全屏模糊，再减少特效叠层和同时运动节点数，最后才缩短编排。低配替代见单项 `usage`。减少动态时保证真实信息不藏在退出层、背面、装饰层或鼠标悬停状态里。
 
-维护：`node scripts/catalog.mjs` 检查清单与源码一致，`node scripts/check.mjs` 检查取样契约。变更组件时同时改 `motion.mjs` 与 `scripts/catalog.mjs`，执行 `node scripts/catalog.mjs --write` 再复验。可选 `node scripts/browser.mjs` 需要已有 `playwright-core` 和 Chromium，支持 `PLAYWRIGHT_CORE`、`CHROMIUM` 环境变量指定路径。测试仅在内存中渲染探针，不启动服务器。仓内检验不能替代目标项目上的帧耗和视觉验收。
+项目验收、清单维护、浏览器依赖和检查命令见[验收与交接](references/verification.md)。仓内检查不能替代目标项目上的帧耗和视觉验收。
 
 ## 6. 风格、色板与节奏
 
@@ -251,6 +310,18 @@ const dispose = () => {root.classList.remove(className); sheet.remove()}
 
 业务层负责点击、更新 `aria-pressed` 和表单校验。`mf-tab` 是切换按钮，不是 ARIA tablist。可在卡片里插带 alt 的 `img`。同页多款主题用兄弟容器，避免嵌套。`kit.manifest.json` 记录默认类名，换色要取 `kit()` 实际返回值。
 
+### 业务控件
+
+`nav.mf-nav` 内用 `button[aria-current="page"]` 标识当前页。`section.mf-page` 随页面挂载进场，应用负责替换内容和管理焦点。原生 `dialog.mf-dialog` 用 `showModal()` 打开，给标题绑定 `aria-labelledby`。`table.mf-table` 用表头标注列名，排序后更新 `aria-sort`。加载时用 `div.mf-skeleton` 占位，通知用 `aside.mf-notice[role=status]`。柱状图更新子元素的 `--value`，同步更新可读数值：
+
+```html
+<div class="mf-chart" role="img" aria-label="完成度：本周 60%，上周 45%">
+  <i style="--value:60%"></i><i style="--value:45%"></i>
+</div>
+```
+
+`kit('anime',undefined,{quality:'lite'})` 保留原主题，关掉扫光、入场和玻璃模糊。切档时一起换 `css` 和 `className`。
+
 ### 立体材质
 
 [对照图](material-sheet.png) 上排是同一素材的镜头，下排是对应的控件。将第 7 节示例的 `kit('anime','sakura')` 换成 `kit('liquid-glass')` 即可。没有背景图时，可把 `theme('liquid-glass').stage` 赋给外壳样式，给玻璃下方铺一层渐变。换色时两处传同一色板。
@@ -301,13 +372,15 @@ node scripts/render.mjs liquid-glass city.mp4 lens.mp4 --title 夜航
 
 同样的拆法适用于其他主题：少年漫把斜切画框变成跳格推近和收束集中线；少女漫把椭圆对白框变成花瓣环绕的画窗；机甲以能源槽蓄满触发开舱；校园题材按远线、近柱、玻璃光斑分层；魔法阵让同心环反向旋转。看主物是否仍清楚、切点是否有遮挡依据、文字何时读完，再定镜头时长。用 `node scripts/find.mjs --kind film` 挑其他镜头。
 
-扩充时同步更新 `themes.mjs`、`kit.mjs` 和 `cinema.mjs`，每个 style 恰好归属一个镜头族。`node scripts/catalog.mjs --write` 重建三份清单。
+扩充时同步更新 `themes.mjs`、`kit.mjs` 和 `cinema.mjs`，每个 style 恰好归属一个镜头族。`node scripts/catalog.mjs --write` 重建主清单、控件清单和视频清单，素材清单单独维护。
 
 ## 9. 场景与透明素材
 
+`goc-seal` 透明循环单件约 38.9 MiB。要在移动端逐帧控制，优先用约 125 KiB 的 `goc-strike` 整场文件，加 `--budget` 以实际清单为准。播放器按设备选择画质，URL 可加 `?quality=lite` 或 `?quality=full`。轻量档限制画布像素数、缩小主阵缓存、减少星尘和光晕，封面静止。嵌入渲染用 `GOCStrike.draw(ctx, seconds, {quality:'lite'})`，不影响原来的 `reduce` 选项。
+
 [星轨魔法阵 / GOC 奇术打击](assets/grimoire/goc-strike/index.html) · [封面预览](assets/grimoire/goc-strike/preview.jpg)
 
-在 Skill 根目录运行 `node scripts/find.mjs --family goc-strike` 查看全组，或 `node scripts/find.mjs goc-seal` 查看单件的文件路径、尺寸、周期和用法。`asset.manifest.json` 独立于 `motion.mjs`，无需用 `play()` 或 `sample()` 加载。
+在 Skill 根目录运行 `node scripts/find.mjs --kind asset --family goc-strike` 逐条查看全组。`node scripts/find.mjs --files goc-seal` 列出单件取件路径。`web` 示例假定 `seal.webp` 和引用它的 HTML 同级；若保留了源目录层级，要相应修改 `src`。`asset.manifest.json` 独立于 `motion.mjs`，无需用 `play()` 或 `sample()` 加载。
 
 | 用途 | ID | 取件方式 |
 |---|---|---|

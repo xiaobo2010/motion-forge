@@ -47,10 +47,10 @@
     poly(c,[[0,-1],[.07,-.08],[1.4,0],[.07,.08],[0,1],[-.07,.08],[-1.4,0],[-.07,-.08]],null,0,'#f3fcff')
     c.restore()
   }
-  function stars(c,time,w,h) {
+  function stars(c,time,w,h,lite=false) {
     c.save()
     c.globalCompositeOperation='lighter'
-    for (let i=0;i<dust.length;i++) {
+    for (let i=0;i<dust.length;i+=lite?3:1) {
       const [a,b,d,e,f]=dust[i]
       const x=a*w+sin(time*.13+f*7)*6*d, y=(b*h-time*e*e*1.8+h*100)%h
       const k=(.63+.36*sin(time*(e+1)+a*50))*step(b,1,.65)
@@ -194,10 +194,10 @@
     flare(c,0,0,78*k,0,tone)
     c.restore()
   }
-  function influx(c,t,power,burst) {
+  function influx(c,t,power,burst,lite) {
     c.save()
     c.globalCompositeOperation='lighter'
-    for(let i=0;i<195;i++) {
+    for(let i=0;i<195;i+=lite?3:1) {
       const [a,b,d,e]=dust[i]
       const q=(t*(.18+.28*a)+b)%1, s=burst?burst:1-q
       const r=burst?s*(380+860*e):s*(250+270*e)
@@ -226,7 +226,7 @@
   const layers=['sky','shards','satellites','seal','light']
   function draw(c,seconds,options={}) {
     const {poster=false,visible=layers,width=c.canvas.width,height=c.canvas.height,sky,reduce=false}=options
-    const t=seconds, show=id=>visible.includes(id), p=state(t,poster)
+    const t=seconds, show=id=>visible.includes(id), p=state(t,poster),lite=options.quality==='lite'
     c.save()
     c.clearRect(0,0,width,height)
     if(show('sky')) {
@@ -238,7 +238,7 @@
         c.drawImage(sky,(width-w)*.5,(height-h)*.5,w,h)
         c.globalAlpha=1
       }
-      stars(c,t,width,height)
+      stars(c,t,width,height,lite)
     }
     const zoom=min(width/785,height/(poster?1000:893))
     const y=height*(poster?.36:.434)
@@ -260,7 +260,7 @@
       c.rotate(.042*sin(t*.32))
       c.scale(1,p.tilt+.021*sin(t*.52))
       glow(c,0,0,479,461,'#032266',.8*p.seal)
-      window.GOCSigil(c,t,p.seal,p.charge,p.violet)
+      window.GOCSigil(c,t,p.seal,p.charge,p.violet,lite)
       c.restore()
     }
     if(show('light')) {
@@ -276,7 +276,7 @@
     c.restore()
     if(show('light')) {
       c.globalCompositeOperation='lighter'
-      if(p.burst<1)influx(c,t,p.charge,p.burst)
+      if(p.burst<1)influx(c,t,p.charge,p.burst,lite)
       if(!reduce&&p.flash>.001) {
         glow(c,0,0,1180,900,p.violet>.5?'#df91ff':'#9fddff',p.flash)
         c.globalAlpha=p.flash**2

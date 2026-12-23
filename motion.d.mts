@@ -4,6 +4,7 @@ export type Phase = 'enter' | 'exit' | 'accent' | 'loop' | 'cut'
 export type NodeRef = HTMLElement | SVGElement
 export type Target = NodeRef | ArrayLike<NodeRef> | Iterable<NodeRef>
 export interface Options {
+  quality?: 'full' | 'lite'
   duration?: number
   loop?: boolean
   reduced?: boolean

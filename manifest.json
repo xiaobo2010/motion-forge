@@ -1836,6 +1836,239 @@
   "timeUnit": "ms",
   "effects": [
     {
+      "id": "game-draw",
+      "kind": "one",
+      "phase": "enter",
+      "ms": 760,
+      "count": 1,
+      "name": "弧线抽牌",
+      "family": "game",
+      "tags": [
+        "游戏",
+        "抽卡",
+        "卡牌",
+        "入场"
+      ],
+      "energy": 3,
+      "cost": "medium",
+      "cueMs": 494,
+      "motion": "从右下牌堆斜抽一张，沿弧线抬起，越过中心再落定。",
+      "usage": "动外层卡框，牌背和牌面留在里面翻转。",
+      "target": "el",
+      "properties": [
+        "transform",
+        "opacity",
+        "transformOrigin"
+      ],
+      "params": [
+        "duration",
+        "reduced",
+        "quality"
+      ],
+      "reduced": "last",
+      "web": "play('game-draw', el, {quality:'lite'})",
+      "video": "frame('game-draw', f, fps)[0]"
+    },
+    {
+      "id": "game-flip",
+      "kind": "pair",
+      "phase": "cut",
+      "ms": 720,
+      "count": 2,
+      "name": "腾空翻牌",
+      "family": "game",
+      "tags": [
+        "游戏",
+        "卡牌",
+        "3D",
+        "揭晓"
+      ],
+      "energy": 4,
+      "cost": "medium",
+      "cueMs": 324,
+      "motion": "压低牌背再抛起，侧立时切到正面，落下前轻轻回摆。",
+      "usage": "依次传入等大重叠的牌背、牌面，顶部留出四分之一牌高。",
+      "target": "[outgoing, incoming]",
+      "properties": [
+        "transform",
+        "opacity",
+        "transformOrigin"
+      ],
+      "params": [
+        "duration",
+        "reduced",
+        "quality"
+      ],
+      "reduced": "incoming",
+      "web": "play('game-flip', [outgoing, incoming], {quality:'lite'})",
+      "video": "frame('game-flip', f, fps)"
+    },
+    {
+      "id": "game-rare",
+      "kind": "fx",
+      "phase": "accent",
+      "ms": 1250,
+      "count": 26,
+      "name": "稀有光冠",
+      "family": "game",
+      "tags": [
+        "游戏",
+        "稀有度",
+        "揭示",
+        "抽卡"
+      ],
+      "energy": 4,
+      "cost": "high",
+      "cueMs": 200,
+      "motion": "中心先亮，长短光束转开，外圈的菱晶随后散去。",
+      "usage": "光冠放在卡牌后，色彩取主题的 color 和 alt，稀有度另用文字标明。",
+      "target": "host",
+      "properties": [
+        "position",
+        "left",
+        "top",
+        "pointerEvents",
+        "boxSizing",
+        "width",
+        "height",
+        "background",
+        "borderRadius",
+        "transform",
+        "opacity",
+        "transformOrigin",
+        "border"
+      ],
+      "params": [
+        "duration",
+        "reduced",
+        "quality",
+        "size",
+        "color",
+        "alt",
+        "seed"
+      ],
+      "reduced": "hidden",
+      "web": "play('game-rare', host, {quality:'lite', color, alt})",
+      "video": "frame('game-rare', f, fps)"
+    },
+    {
+      "id": "game-hit",
+      "kind": "one",
+      "phase": "accent",
+      "ms": 400,
+      "count": 1,
+      "name": "受击顿帧",
+      "family": "game",
+      "tags": [
+        "游戏",
+        "攻击",
+        "命中",
+        "战斗"
+      ],
+      "energy": 5,
+      "cost": "medium",
+      "cueMs": 40,
+      "motion": "目标受击时压扁、向右后仰，停一瞬再回摆卸力。",
+      "usage": "对齐碰撞帧，只动受击角色，血条和伤害数字留在外层。",
+      "target": "el",
+      "properties": [
+        "transform",
+        "opacity",
+        "transformOrigin",
+        "filter"
+      ],
+      "params": [
+        "duration",
+        "reduced",
+        "quality"
+      ],
+      "reduced": "first",
+      "web": "play('game-hit', el, {quality:'lite'})",
+      "video": "frame('game-hit', f, fps)[0]"
+    },
+    {
+      "id": "game-cast",
+      "kind": "fx",
+      "phase": "accent",
+      "ms": 1100,
+      "count": 21,
+      "name": "聚环施法",
+      "family": "game",
+      "tags": [
+        "游戏",
+        "技能",
+        "释放",
+        "战斗"
+      ],
+      "energy": 5,
+      "cost": "high",
+      "cueMs": 616,
+      "motion": "双环逆向收紧，碎晶旋入中心，一束斜光刺穿圆心后光环扩散。",
+      "usage": "宿主中心对准施法点，出招声卡在双环最小的一帧。",
+      "target": "host",
+      "properties": [
+        "position",
+        "left",
+        "top",
+        "pointerEvents",
+        "boxSizing",
+        "width",
+        "height",
+        "background",
+        "borderRadius",
+        "transform",
+        "opacity",
+        "transformOrigin",
+        "border"
+      ],
+      "params": [
+        "duration",
+        "reduced",
+        "quality",
+        "size",
+        "color",
+        "alt",
+        "seed"
+      ],
+      "reduced": "hidden",
+      "web": "play('game-cast', host, {quality:'lite', color, alt})",
+      "video": "frame('game-cast', f, fps)"
+    },
+    {
+      "id": "game-status",
+      "kind": "one",
+      "phase": "enter",
+      "ms": 640,
+      "count": 1,
+      "name": "状态获得",
+      "family": "game",
+      "tags": [
+        "游戏",
+        "增益",
+        "图标",
+        "状态变化"
+      ],
+      "energy": 2,
+      "cost": "low",
+      "cueMs": 205,
+      "motion": "状态图标从下方弹起，略过目标位置，落下后横向撑开再收稳。",
+      "usage": "图标旁保留状态名和剩余时间，更新数值时不用重播。",
+      "target": "el",
+      "properties": [
+        "transform",
+        "opacity",
+        "transformOrigin"
+      ],
+      "params": [
+        "duration",
+        "reduced",
+        "quality"
+      ],
+      "reduced": "last",
+      "web": "play('game-status', el, {quality:'lite'})",
+      "video": "frame('game-status', f, fps)[0]"
+    },
+    {
       "id": "anvil",
       "kind": "one",
       "phase": "enter",
@@ -1863,7 +2096,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('anvil', el)",
@@ -1896,7 +2130,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "play('piston', el)",
@@ -1930,7 +2165,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "play('aftershock', el)",
@@ -1964,7 +2200,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('skid', el)",
@@ -1997,7 +2234,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('rubber-drop', el)",
@@ -2030,7 +2268,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('stamp', el)",
@@ -2063,7 +2302,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "hidden",
       "web": "play('vacuum', el)",
@@ -2096,7 +2336,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "hidden",
       "web": "play('catapult', el)",
@@ -2127,7 +2368,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('smash', [outgoing, incoming])",
@@ -2160,7 +2402,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('whip', [outgoing, incoming])",
@@ -2193,7 +2436,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('trapdoor', [outgoing, incoming])",
@@ -2226,7 +2470,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('match-zoom', [outgoing, incoming])",
@@ -2260,7 +2505,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('shutter', [outgoing, incoming])",
@@ -2293,7 +2539,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('jump-print', [outgoing, incoming])",
@@ -2327,7 +2574,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('slash', [outgoing, incoming])",
@@ -2358,7 +2606,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('crossfade', [outgoing, incoming])",
@@ -2392,7 +2641,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('iris', [outgoing, incoming])",
@@ -2426,7 +2676,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('buffer-tear', [outgoing, incoming])",
@@ -2459,7 +2710,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('door-swing', [outgoing, incoming])",
@@ -2492,7 +2744,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('flip-card', [outgoing, incoming])",
@@ -2525,7 +2778,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('stack-pop', [outgoing, incoming])",
@@ -2559,7 +2813,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('page-peel', [outgoing, incoming])",
@@ -2593,7 +2848,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('film-gate', el)",
@@ -2627,7 +2883,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('corner-bloom', el)",
@@ -2661,7 +2918,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('diamond', el)",
@@ -2695,7 +2953,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('paper-rip', el)",
@@ -2729,7 +2988,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('tide', el)",
@@ -2763,7 +3023,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "hidden",
       "web": "play('crt-off', el)",
@@ -2797,7 +3058,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('wipe-label', el)",
@@ -2831,7 +3093,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "hidden",
       "web": "play('blade-out', el)",
@@ -2865,7 +3128,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('museum', el)",
@@ -2898,7 +3162,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "hidden",
       "web": "play('linen', el)",
@@ -2932,7 +3197,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('rack-focus', el)",
@@ -2965,7 +3231,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "play('slow-push', el)",
@@ -2999,6 +3266,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop"
       ],
       "reduced": "first",
@@ -3033,6 +3301,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop"
       ],
       "reduced": "first",
@@ -3067,6 +3336,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop"
       ],
       "reduced": "first",
@@ -3101,6 +3371,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop"
       ],
       "reduced": "first",
@@ -3134,7 +3405,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "play('press', el)",
@@ -3167,7 +3439,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "play('deny', el)",
@@ -3200,7 +3473,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('toggle', el)",
@@ -3234,7 +3508,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "hover('underline', el, {host})",
@@ -3267,7 +3542,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('toast', el)",
@@ -3300,7 +3576,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "hidden",
       "web": "play('fold-away', el)",
@@ -3333,7 +3610,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "play('focus-ring', el)",
@@ -3367,6 +3645,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop"
       ],
       "reduced": "first",
@@ -3401,6 +3680,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop"
       ],
       "reduced": "first",
@@ -3434,7 +3714,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "hover('hover-lift', el, {host})",
@@ -3467,7 +3748,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "hover('hover-lens', el, {host})",
@@ -3500,7 +3782,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "scrub('scroll-push', el)",
@@ -3533,7 +3816,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('hangar', el)",
@@ -3566,7 +3850,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('book-open', el)",
@@ -3600,7 +3885,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('coin', el)",
@@ -3633,7 +3919,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "hidden",
       "web": "play('fly-through', el)",
@@ -3667,6 +3954,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop"
       ],
       "reduced": "first",
@@ -3700,7 +3988,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "play('lens-kick', el)",
@@ -3734,6 +4023,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -3768,6 +4058,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -3802,6 +4093,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "count"
       ],
@@ -3838,6 +4130,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "count"
       ],
@@ -3874,6 +4167,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -3908,6 +4202,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -3943,6 +4238,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -3977,6 +4273,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -4012,6 +4309,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -4047,6 +4345,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -4082,6 +4381,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "first",
@@ -4117,6 +4417,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -4152,6 +4453,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -4186,6 +4488,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "hidden",
@@ -4222,6 +4525,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -4256,6 +4560,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count",
         "columns"
       ],
@@ -4291,6 +4596,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count",
         "seed"
       ],
@@ -4326,6 +4632,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "hidden",
@@ -4360,6 +4667,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "count"
       ],
@@ -4395,6 +4703,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -4429,6 +4738,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "count"
       ],
@@ -4462,7 +4772,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('draw-path', el)",
@@ -4495,6 +4806,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop"
       ],
       "reduced": "first",
@@ -4528,7 +4840,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('plot-bar', el)",
@@ -4573,6 +4886,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -4620,6 +4934,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt",
@@ -4667,6 +4982,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt",
@@ -4715,6 +5031,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt",
@@ -4762,6 +5079,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -4810,6 +5128,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color"
       ],
@@ -4855,6 +5174,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt",
@@ -4903,6 +5223,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -4949,6 +5270,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -4995,6 +5317,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -5041,6 +5364,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt",
@@ -5088,6 +5412,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -5136,6 +5461,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -5183,6 +5509,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -5231,6 +5558,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -5279,6 +5607,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -5326,6 +5655,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -5375,6 +5705,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -5423,6 +5754,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -5470,6 +5802,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color"
       ],
@@ -5505,7 +5838,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('quill', el)",
@@ -5540,7 +5874,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('margin-note', el)",
@@ -5574,7 +5909,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "hidden",
       "web": "play('bookmark', el)",
@@ -5608,7 +5944,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "play('proof-line', el)",
@@ -5643,6 +5980,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -5679,6 +6017,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -5714,7 +6053,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('stair-cut', [outgoing, incoming])",
@@ -5749,7 +6089,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('hourglass', [outgoing, incoming])",
@@ -5784,7 +6125,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('clock-cut', [outgoing, incoming])",
@@ -5819,7 +6161,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('rail-cut', [outgoing, incoming])",
@@ -5854,7 +6197,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('comb-cut', [outgoing, incoming])",
@@ -5889,7 +6233,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "incoming",
       "web": "play('corner-fold', [outgoing, incoming])",
@@ -5923,7 +6268,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('smear-run', el)",
@@ -5957,7 +6303,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "play('wind-up', el)",
@@ -5991,7 +6338,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('cel-hop', el)",
@@ -6026,7 +6374,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('manga-panel', el)",
@@ -6061,6 +6410,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -6096,7 +6446,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "hidden",
       "web": "play('vanish-poof', el)",
@@ -6130,7 +6481,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('hinge-top', el)",
@@ -6164,7 +6516,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('iso-land', el)",
@@ -6197,7 +6550,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('screw-in', el)",
@@ -6232,6 +6586,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop"
       ],
       "reduced": "first",
@@ -6267,6 +6622,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -6301,6 +6657,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "hidden",
@@ -6335,7 +6692,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('boot-bar', el)",
@@ -6369,7 +6727,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('range-lock', el)",
@@ -6404,7 +6763,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "play('scan-window', el)",
@@ -6439,6 +6799,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "count"
       ],
@@ -6475,6 +6836,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -6510,6 +6872,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -6544,6 +6907,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -6580,6 +6944,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -6615,6 +6980,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -6650,6 +7016,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "last",
@@ -6685,6 +7052,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "count"
       ],
@@ -6721,6 +7089,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "count"
       ],
       "reduced": "hidden",
@@ -6755,7 +7124,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "hover('hover-tab', el, {host})",
@@ -6788,7 +7158,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "hover('hover-magnet', el, {host})",
@@ -6821,7 +7192,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "hover('hover-depth', el, {host})",
@@ -6854,7 +7226,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "play('switch-pop', el)",
@@ -6887,7 +7260,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "first",
       "web": "play('notify-bell', el)",
@@ -6920,7 +7294,8 @@
       ],
       "params": [
         "duration",
-        "reduced"
+        "reduced",
+        "quality"
       ],
       "reduced": "last",
       "web": "scrub('scroll-horizon', el)",
@@ -6964,6 +7339,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -7011,6 +7387,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -7058,6 +7435,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -7104,6 +7482,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -7152,6 +7531,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -7200,6 +7580,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -7248,6 +7629,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -7294,6 +7676,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -7340,6 +7723,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -7386,6 +7770,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -7433,6 +7818,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "loop",
         "size",
         "color",
@@ -7481,6 +7867,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -7527,6 +7914,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -7575,6 +7963,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -7621,6 +8010,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -7668,6 +8058,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -7715,6 +8106,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -7761,6 +8153,7 @@
       "params": [
         "duration",
         "reduced",
+        "quality",
         "size",
         "color",
         "alt"
@@ -7771,6 +8164,55 @@
     }
   ],
   "recipes": [
+    {
+      "id": "game-reveal",
+      "name": "稀有卡揭晓",
+      "kind": "recipe",
+      "family": "score",
+      "tags": [
+        "游戏",
+        "抽卡",
+        "翻牌"
+      ],
+      "ms": 1984,
+      "usage": "card 包住 faces 的牌背和牌面，aura 在卡框后方，badge 在牌面落定时标出稀有度。",
+      "tracks": [
+        {
+          "slot": "card",
+          "id": "game-draw",
+          "at": 0,
+          "duration": 760,
+          "kind": "one",
+          "target": "el"
+        },
+        {
+          "slot": "faces",
+          "id": "game-flip",
+          "at": 610,
+          "duration": 720,
+          "kind": "pair",
+          "target": "[outgoing, incoming]"
+        },
+        {
+          "slot": "aura",
+          "id": "game-rare",
+          "at": 734,
+          "duration": 1250,
+          "kind": "fx",
+          "target": "host"
+        },
+        {
+          "slot": "badge",
+          "id": "game-status",
+          "at": 1210,
+          "duration": 640,
+          "kind": "one",
+          "target": "el"
+        }
+      ],
+      "web": "sequence('game-reveal', {card, faces, aura, badge})",
+      "video": "scene('game-reveal', f*1000/fps, {slots:{}})"
+    },
     {
       "id": "essay-open",
       "name": "随笔开篇",
@@ -9106,6 +9548,41 @@
       ],
       "web": "sequence('split-reel', {shots, title, rule})",
       "video": "scene('split-reel', f*1000/fps, {slots:{title:{count:title.length}}})"
+    }
+  ],
+  "modules": [
+    {
+      "id": "model-3d",
+      "kind": "module",
+      "name": "真 3D 网格建模",
+      "tags": [
+        "WebGL",
+        "card",
+        "gem",
+        "orrery",
+        "轻量"
+      ],
+      "files": [
+        "model.mjs",
+        "themes.mjs"
+      ],
+      "web": "const view = createModel(canvas,{style:'facets',model:'gem',quality:'full'}); view.draw(ms)"
+    },
+    {
+      "id": "timeline",
+      "kind": "module",
+      "name": "逐帧时间轴",
+      "tags": [
+        "节拍",
+        "卡点",
+        "字幕",
+        "BPM"
+      ],
+      "files": [
+        "timeline.mjs",
+        "motion.mjs"
+      ],
+      "video": "timelineFrame(plan, f)"
     }
   ]
 }

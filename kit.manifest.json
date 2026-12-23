@@ -23,10 +23,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-claude--clay",
-      "web": "kit('claude')"
+      "web": "const {css, className} = kit('claude'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-sci-fi",
@@ -45,10 +53,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-sci-fi--ion",
-      "web": "kit('sci-fi')"
+      "web": "const {css, className} = kit('sci-fi'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-shojo",
@@ -68,10 +84,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-shojo--pearl",
-      "web": "kit('shojo')"
+      "web": "const {css, className} = kit('shojo'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-mecha",
@@ -91,10 +115,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-mecha--reactor",
-      "web": "kit('mecha')"
+      "web": "const {css, className} = kit('mecha'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-after-school",
@@ -114,10 +146,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-after-school--sunset",
-      "web": "kit('after-school')"
+      "web": "const {css, className} = kit('after-school'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-grimoire",
@@ -137,10 +177,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-grimoire--astral",
-      "web": "kit('grimoire')"
+      "web": "const {css, className} = kit('grimoire'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-shadow-play",
@@ -161,10 +209,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-shadow-play--binary",
-      "web": "kit('shadow-play')"
+      "web": "const {css, className} = kit('shadow-play'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-anime",
@@ -185,10 +241,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-anime--sakura",
-      "web": "kit('anime')"
+      "web": "const {css, className} = kit('anime'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-swiss",
@@ -207,10 +271,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-swiss--signal-red",
-      "web": "kit('swiss')"
+      "web": "const {css, className} = kit('swiss'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-postmodern",
@@ -229,10 +301,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-postmodern--sorbet",
-      "web": "kit('postmodern')"
+      "web": "const {css, className} = kit('postmodern'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-bauhaus",
@@ -250,10 +330,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-bauhaus--primary",
-      "web": "kit('bauhaus')"
+      "web": "const {css, className} = kit('bauhaus'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-brutalist",
@@ -271,10 +359,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-brutalist--carbon",
-      "web": "kit('brutalist')"
+      "web": "const {css, className} = kit('brutalist'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-cyberpunk",
@@ -292,10 +388,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-cyberpunk--arcade",
-      "web": "kit('cyberpunk')"
+      "web": "const {css, className} = kit('cyberpunk'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-wabi",
@@ -313,10 +417,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-wabi--tea",
-      "web": "kit('wabi')"
+      "web": "const {css, className} = kit('wabi'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-ink",
@@ -335,10 +447,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-ink--seal",
-      "web": "kit('ink')"
+      "web": "const {css, className} = kit('ink'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-deco",
@@ -356,10 +476,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-deco--brass",
-      "web": "kit('deco')"
+      "web": "const {css, className} = kit('deco'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-y2k",
@@ -377,10 +505,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-y2k--lilac",
-      "web": "kit('y2k')"
+      "web": "const {css, className} = kit('y2k'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-soft",
@@ -398,10 +534,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-soft--pool",
-      "web": "kit('soft')"
+      "web": "const {css, className} = kit('soft'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-letterpress",
@@ -419,10 +563,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-letterpress--news",
-      "web": "kit('letterpress')"
+      "web": "const {css, className} = kit('letterpress'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-dream",
@@ -440,10 +592,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-dream--orchid",
-      "web": "kit('dream')"
+      "web": "const {css, className} = kit('dream'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-space",
@@ -461,10 +621,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-space--marine",
-      "web": "kit('space')"
+      "web": "const {css, className} = kit('space'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-botanical",
@@ -482,10 +650,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-botanical--fern",
-      "web": "kit('botanical')"
+      "web": "const {css, className} = kit('botanical'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-terminal",
@@ -503,10 +679,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-terminal--amber",
-      "web": "kit('terminal')"
+      "web": "const {css, className} = kit('terminal'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-kawaii",
@@ -524,10 +708,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-kawaii--peach",
-      "web": "kit('kawaii')"
+      "web": "const {css, className} = kit('kawaii'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-blueprint",
@@ -545,10 +737,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-blueprint--indigo",
-      "web": "kit('blueprint')"
+      "web": "const {css, className} = kit('blueprint'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-couture",
@@ -566,10 +766,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-couture--ruby",
-      "web": "kit('couture')"
+      "web": "const {css, className} = kit('couture'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-rave",
@@ -587,10 +795,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-rave--laser",
-      "web": "kit('rave')"
+      "web": "const {css, className} = kit('rave'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-city",
@@ -608,10 +824,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-city--sky",
-      "web": "kit('city')"
+      "web": "const {css, className} = kit('city'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-noir",
@@ -629,10 +853,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-noir--film",
-      "web": "kit('noir')"
+      "web": "const {css, className} = kit('noir'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-memphis",
@@ -650,10 +882,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-memphis--lemon",
-      "web": "kit('memphis')"
+      "web": "const {css, className} = kit('memphis'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-ocean",
@@ -671,10 +911,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-ocean--lagoon",
-      "web": "kit('ocean')"
+      "web": "const {css, className} = kit('ocean'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-riso",
@@ -692,10 +940,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-riso--plum",
-      "web": "kit('riso')"
+      "web": "const {css, className} = kit('riso'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-industrial",
@@ -713,10 +969,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-industrial--copper",
-      "web": "kit('industrial')"
+      "web": "const {css, className} = kit('industrial'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-minimal",
@@ -734,10 +998,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-minimal--snow",
-      "web": "kit('minimal')"
+      "web": "const {css, className} = kit('minimal'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-motorsport",
@@ -755,10 +1027,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-motorsport--lava",
-      "web": "kit('motorsport')"
+      "web": "const {css, className} = kit('motorsport'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-craft",
@@ -776,10 +1056,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-craft--flax",
-      "web": "kit('craft')"
+      "web": "const {css, className} = kit('craft'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-pixel",
@@ -797,10 +1085,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-pixel--matrix",
-      "web": "kit('pixel')"
+      "web": "const {css, className} = kit('pixel'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-isometric",
@@ -820,10 +1116,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-isometric--pool",
-      "web": "kit('isometric')"
+      "web": "const {css, className} = kit('isometric'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-porcelain",
@@ -843,10 +1147,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-porcelain--snow",
-      "web": "kit('porcelain')"
+      "web": "const {css, className} = kit('porcelain'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-facets",
@@ -866,10 +1178,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-facets--laser",
-      "web": "kit('facets')"
+      "web": "const {css, className} = kit('facets'); root.classList.add(className); sheet.textContent = css"
     },
     {
       "id": "kit-liquid-glass",
@@ -893,10 +1213,18 @@
         "badge",
         "input",
         "meter",
-        "tab"
+        "tab",
+        "dialog",
+        "nav",
+        "table",
+        "skeleton",
+        "notice",
+        "page",
+        "chart"
       ],
+      "usage": "把 className 加到外层容器，css 写入样式表。13 类控件：卡片 .mf-card、按钮 .mf-button、徽标 .mf-badge、输入框 .mf-input、进度条 .mf-meter、切换按钮 .mf-tab、弹窗 .mf-dialog、导航 .mf-nav、表格 .mf-table、骨架屏 .mf-skeleton、通知 .mf-notice、页面切换 .mf-page、图表更新 .mf-chart。交互和焦点由页面管理。",
       "className": "mf-kit-liquid-glass--marine",
-      "web": "kit('liquid-glass')"
+      "web": "const {css, className} = kit('liquid-glass'); root.classList.add(className); sheet.textContent = css"
     }
   ]
 }
