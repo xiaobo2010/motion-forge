@@ -4,7 +4,7 @@
 
 **给 AI 编码代理用的动效组件库：按风格和场景检索，拿到就能跑的代码。**
 
-41 套设计风格 · 37 组色板 · 166 个单项动效 · 33 套整段编排 · 13 类主题控件 · 41 套视频预设 · 3 款 WebGL 模型
+41 套设计风格 · 37 组色板 · 166 个单项动效 · 33 套整段编排 · 13 类主题控件 · 41 套视频预设 · Blender 产品摄影棚
 
 [![在线演示](https://img.shields.io/badge/demo-GitHub%20Pages-ff4a24?style=flat-square)](https://xiaobo2010.github.io/motion-forge/)
 [![License](https://img.shields.io/badge/license-MITNC--1.0-d97706?style=flat-square)](LICENSE)
@@ -24,7 +24,7 @@
 - **在线预览**：[xiaobo2010.github.io/motion-forge](https://xiaobo2010.github.io/motion-forge/)
 - **离线单文件**：下载 [`docs/index.html`](docs/index.html)，双击打开即可。`file://` 直接运行，不访问网络。
 
-在预览页切换 41 套风格、37 组色板和画质。3D 舞台可对照浮雕牌、切面宝石和星仪，游戏区可单独触发抽牌、翻牌、稀有揭示、命中、施法和状态变化。移动端自动使用轻量档，也可以手动切回完整档。
+3D 舞台提供三款产品的九张 Cycles 实渲图和三段转台动画。切换灯光比较同一机位下的材质和投影，点播放看默认灯光下的背面和侧面。展开进阶交互可试用网页实时网格，风格和色板同步到游戏区。移动端自动使用轻量档，切换画质不影响离线照片。
 
 <div align="center">
 <table>
@@ -44,6 +44,8 @@
 | 单项动效 | 166 个，23 个 family | `motion.mjs` / `manifest.json` |
 | 整段编排 | 33 套，含 `game-reveal` | `motion.mjs` / `manifest.json` |
 | 主题控件 | 6 类基础控件，另有弹窗、导航、表格、骨架屏、通知、页面切换和图表 | `kit.mjs` |
+| 液态玻璃 | canary-pro 的面板、浮层、磨砂按钮、反馈气泡和可拖动标签栏，无需 Vue | [glass-pro](references/glass.md) |
+| 离线建模 | 机械天球仪、旁轴相机、便携收音机，三组可换灯光，支持转台和透明底 | [motion-forge-blender](motion-forge-blender/SKILL.md) |
 | 网格模型 | 3 个模型，各有 41 套主题纹样，支持 Canvas 轻量版 | `model.mjs` |
 | 卡点与 QC | BPM 或外部节拍、字幕、音效标记、带时间码的 PNG 接触表和 JSON 报告 | `timeline.mjs` / `scripts/qc.mjs` |
 | 视频镜头 | 41 套预设，18 个镜头族，含剪影 MV | `cinema.mjs` |
@@ -60,11 +62,18 @@
 git clone https://github.com/xiaobo2010/motion-forge.git && cd motion-forge
 dest="$HOME/.config/opencode/skills/motion-forge"
 mkdir -p "$(dirname "$dest")"
-mkdir "$dest" && cp -R SKILL.md MANUAL.md LICENSE *.mjs *.d.mts FrameMotion.* \
+mkdir "$dest" && cp -R SKILL.md MANUAL.md LICENSE LICENSE.glass glass.css *.mjs *.d.mts FrameMotion.* \
   *manifest.json *-sheet.png scripts tests references assets "$dest/"
 ```
 
 以上是首次安装示例，目标已存在时不会写入。更新前比较两处文件，保留本地定制。代理先读 [`SKILL.md`](SKILL.md)，按需查[选型索引](references/selection.md)和[手册](MANUAL.md)。检索脚本需要 Node 20+。
+
+可选的 Blender 子技能需要与主技能并排安装，避免被主技能的 `SKILL.md` 遮住。只浏览预览页不用安装 Blender。
+
+```sh
+studio="$HOME/.config/opencode/skills/motion-forge-blender"
+mkdir "$studio" && cp -R motion-forge-blender/. "$studio/"
+```
 
 ### 放进项目运行
 
@@ -80,6 +89,7 @@ cp -n LICENSE motion.mjs motion.d.mts themes.mjs themes.d.mts src/motion/
 
 ```sh
 node scripts/find.mjs --family impact --energy 5
+node scripts/find.mjs --files glass-pro --types
 node scripts/find.mjs --phase cut --cost low
 node scripts/find.mjs 3D 产品
 node scripts/find.mjs title-strike
@@ -149,6 +159,19 @@ sheet.remove()
 13 类控件都在 `mf-*` 作用域内。`kit('anime','sakura',{quality:'lite'})` 关掉模糊和扫光等效果。交互、表单校验和焦点仍由项目管理，见[手册第 7 节](MANUAL.md#web-kit)。
 
 ### 3D 舞台
+
+<img src="motion-forge-blender/examples/showroom.webp" alt="夜蓝棚光下的机械天球仪、旁轴相机和便携收音机" width="100%">
+
+从仓库根目录用 Blender 4.5 LTS 生成 16 位 PNG 和可编辑工程。`--out` 指向新目录。换灯、改机位、转台动画和复用模型见[子技能手册](motion-forge-blender/SKILL.md)。
+
+拍自己的模型时，把[青釉花器脚本](motion-forge-blender/examples/product.py)复制到项目，换掉造型和机位。按[拍摄流程](motion-forge-blender/references/product.md)先检查接地、整圈取景和建议焦距，再渲染。无需登记到演示图库。
+
+```sh
+blender -b --factory-startup --python-exit-code 1 -P motion-forge-blender/render.py -- \
+  --model orrery --light nocturne --blend --out ./first-shot
+```
+
+网页实时交互用下面的独立模块。它不会加载 Blender 工程。
 
 ```js
 import {createModel} from './motion/model.mjs'
@@ -228,6 +251,7 @@ motion-forge/
 ├── MANUAL.md                # 完整手册（9 节）
 ├── motion.mjs               # 166 个动效、33 套编排的运行时
 ├── model.mjs                # WebGL 模型和 Canvas 轻量版
+├── motion-forge-blender/    # Cycles 建模、灯光、机位和实渲图库
 ├── timeline.mjs             # 按全片帧号查询镜头和标记
 ├── themes.mjs               # 41 套风格、37 组色板
 ├── kit.mjs                  # 13 类主题控件

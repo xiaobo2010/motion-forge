@@ -23,6 +23,79 @@ try{
     }
     await page.goto(new URL('./index.html',import.meta.url).href)
     assert.deepEqual(errors,[])
+    assert.equal(await page.locator('#liveStudio').evaluate(el=>el.open),false)
+    const gallery=await page.evaluate(async()=>{
+      const {models,lights,images}=globalThis.ForgeStudio
+      const photo=document.querySelector('#studioImage')
+      const seen=new Set()
+      const active=key=>document.querySelector(`[data-studio-${key}][aria-pressed=true]`).getAttribute(`data-studio-${key}`)
+      for(const model of models){
+        document.querySelector(`[data-studio-model=${model.id}]`).click()
+        if(active('light')!==model.light)throw Error('default light '+model.id)
+        for(const light of lights){
+          const id=`${model.id}-${light.id}`
+          document.querySelector(`[data-studio-light=${light.id}]`).click()
+          await photo.decode()
+          if(photo.src!==images[id]||photo.naturalWidth<1080||photo.naturalWidth*2!==photo.naturalHeight*3)throw Error('image '+id)
+          if(!document.querySelector('#studioCommand').textContent.includes(`--model ${model.id} --light ${light.id}`))throw Error('command '+id)
+          if(active('model')!==model.id||active('light')!==light.id)throw Error('pressed '+id)
+          if([...document.querySelectorAll('.studio,.studio *')].some(e=>e.scrollWidth>e.clientWidth+2))throw Error('studio overflow '+id)
+          seen.add(photo.src)
+        }
+      }
+      return seen.size
+    })
+    assert.equal(gallery,9)
+    await page.locator('[data-studio-model=radio]').press('Home')
+    assert.equal(await page.locator('[data-studio-model=orrery]').getAttribute('aria-pressed'),'true')
+    await shot('#stage3d','studio')
+    assert.equal(await page.locator('#studioVideo').getAttribute('src'),null)
+    for(const model of ['orrery','camera','radio']){
+      await click(`[data-studio-model=${model}]`)
+      await click('[data-studio-light=ember]')
+      await page.locator('.studio-screen').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+      await click('#studioPlay')
+      await page.waitForFunction(()=>{
+        const v=document.querySelector('#studioVideo')
+        return !v.hidden&&!v.paused&&v.videoWidth===720&&v.videoHeight===480&&v.duration===3&&v.currentTime>0
+      })
+      assert.ok(await page.evaluate(id=>{
+        const {models,clips}=globalThis.ForgeStudio
+        return document.querySelector('#studioVideo').src===clips[id]&&document.querySelector('[data-studio-light][aria-pressed=true]').dataset.studioLight===models.find(m=>m.id===id).light
+      },model))
+      if(model==='orrery'){
+        await page.evaluate(()=>scrollTo({top:0,behavior:'instant'}))
+        await page.waitForFunction(()=>document.querySelector('#studioVideo').paused)
+      }
+      await click(model==='orrery'?'#studioPlay':model==='radio'?'[data-studio-model=camera]':'[data-studio-light=nocturne]')
+      assert.equal(await page.locator('#studioVideo').getAttribute('src'),null)
+      assert.ok(await page.locator('#studioImage').isVisible())
+    }
+    console.log(`PASS Blender ${width}px: 9 photos, 3 offline turntables, pause and unload`)
+    const glass=page.locator('#glass .mf-glass')
+    await shot('#glass','glass')
+    for(const [tab,id] of [['glassLens','camera'],['glassWave','radio'],['glassOrbit','orrery']]){
+      const control=page.locator(`#${tab}`)
+      if(mobile)await control.tap()
+      else await control.click()
+      assert.equal(await control.getAttribute('aria-selected'),'true')
+      assert.equal(await glass.locator('[role=tabpanel]:visible').getAttribute('data-model'),id)
+      assert.ok(await page.locator('#glassScene').evaluate(async(img,id)=>{
+        await img.decode()
+        const {models,images}=globalThis.ForgeStudio
+        return img.src===images[`${id}-${models.find(m=>m.id===id).light}`]
+      },id))
+    }
+    await click('#glassTone')
+    await click('#glassQuality')
+    assert.match(await glass.locator('[role=status]').textContent(),/暖色.*轻量/)
+    assert.equal(await glass.locator('.mf-glass-panel').evaluate(el=>getComputedStyle(el).backdropFilter),'none')
+    assert.ok(await glass.evaluate(root=>[root,...root.children].every(el=>el.scrollWidth<=el.clientWidth+2)),'glass overflow')
+    await shot('#glass','glass-lite')
+    await click('#glassTone')
+    await click('#glassQuality')
+    console.log(`PASS glass-pro ${width}px: ${mobile?'tap':'click'}, panels, backgrounds, warm/lite`)
+    await click('#liveStudio summary')
     for(const [selector,n] of [['.style-card',styles.length],['#stageStyleChips button',styles.length],['#stagePaletteChips button',palettes.length],['#kitStyleChips button',styles.length],['#kitPaletteChips button',palettes.length],['#modelChips button',3],['[data-trigger]',6],['.score-stage',5]])assert.equal(await page.locator(selector).count(),n,selector)
     const issues=await page.evaluate(()=>{
       const bad=[]
@@ -68,7 +141,7 @@ try{
       if(mobile)assert.ok(text.includes('canvas2d'))
       assert.ok(await page.locator('#modelCanvas').evaluate(el=>el.getContext('2d').getImageData(0,0,el.width,el.height).data.some(v=>v)))
     }
-    await shot('#stage3d','stage')
+    await shot('#liveStudio','stage')
     await click('[data-quality=lite]')
     assert.ok(await page.locator('#filmCanvas').evaluate(c=>Math.max(c.width,c.height)<=640))
     assert.match(await page.locator('[data-game=game-rare] [data-node-count]').textContent(),/12 节点/)

@@ -28,6 +28,7 @@ try {
   assert.deepEqual(names(files('anvil','title-strike')),['LICENSE','motion.mjs'])
   assert.deepEqual(names(files('swiss','ion')),['LICENSE','themes.mjs'])
   assert.deepEqual(names(files('kit-anime')),['LICENSE','kit.mjs','themes.mjs'])
+  assert.deepEqual(names(files('glass-pro','--types')),['LICENSE','LICENSE.glass','glass.css','glass.d.mts','glass.mjs'])
   assert.deepEqual(names(files('film-shadow-play')),['LICENSE','cinema.mjs','themes.mjs'])
   assert.deepEqual(names(files('goc-seal')),['LICENSE','seal.webp'])
   assert.deepEqual(names(files('goc-strike')),['LICENSE','effects.js','index.html','player.js','recoil.js','sigil.js','sky.webp','stage.css'])

@@ -7,6 +7,8 @@ description: 网页动效、游戏反馈、WebGL 建模、视频包装与 Remoti
 
 先看目标文件。只改动效时保留项目排版、品牌、素材、渲染器和剪辑顺序。网页先找触发和卸载位置；视频先确认帧率、镜头边界和重拍。已有 `.open-design.json` 时先读品牌约束。
 
+产品建模、布光、透明素材和转台镜头先加载 `motion-forge-blender`。它在独立目录运行 Blender Cycles，能交付可编辑的 `.blend` 和逐帧 PNG。网页需要随主题实时交互时再用 `model-3d`。
+
 ## 按任务查一条
 
 以下命令在 Skill 根目录执行。若在目标项目，用 `node "$S/scripts/find.mjs"`，`S` 取加载 Skill 时返回的绝对目录。不能运行脚本时，只查对应清单的 ID。
@@ -15,11 +17,12 @@ description: 网页动效、游戏反馈、WebGL 建模、视频包装与 Remoti
 |---|---|---|---|
 | 网页交互、单项动效 | `--family ui --cost low` | `manifest.json` | §1、2 |
 | 抽卡、攻击、技能 | `--family game` 或 `game-reveal` | `manifest.json` | §4 |
-| 真 3D、低配降级 | `model-3d` | `manifest.json` | §5 |
+| 网页实时网格、低配降级 | `model-3d` | `manifest.json` | §5 |
 | 卡点、字幕、短片 QC | `timeline` | `manifest.json` | §3 |
 | 视频逐帧、整段编排 | `title-strike` | `manifest.json` | §3、4 |
 | 风格与色板 | `--kind style 3D` | `manifest.json` | §6 |
 | 按钮、卡片等控件 | `--kind kit --style anime` | `kit.manifest.json` | §7 |
+| canary-pro 液态玻璃、磨砂按钮、拖动标签栏 | `glass-pro` | `manifest.json` | [玻璃组件](references/glass.md) |
 | 自有素材转镜头、MP4 | `film-shadow-play` | `video.manifest.json` | §8 |
 | 整套场景、透明 WebP | `--family goc-strike` | `asset.manifest.json` | §9 |
 

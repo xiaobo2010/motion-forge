@@ -9552,6 +9552,29 @@
   ],
   "modules": [
     {
+      "id": "glass-pro",
+      "kind": "module",
+      "name": "液态玻璃工作台",
+      "tags": [
+        "canary-pro",
+        "liquid-glass",
+        "面板",
+        "浮层",
+        "磨砂按钮",
+        "气泡",
+        "拖动",
+        "标签栏",
+        "轻量"
+      ],
+      "files": [
+        "glass.css",
+        "glass.mjs",
+        "LICENSE.glass"
+      ],
+      "usage": "引入 glass.css，给容器加 mf-glass。标签栏和触屏按压用 mountGlass，卸载时调用返回的清理函数。见 references/glass.md。",
+      "web": "import {mountGlass} from './glass.mjs'; const dispose = mountGlass(document.querySelector('.mf-glass'))"
+    },
+    {
       "id": "model-3d",
       "kind": "module",
       "name": "真 3D 网格建模",

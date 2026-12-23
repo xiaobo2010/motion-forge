@@ -955,6 +955,181 @@
     kitSheet = null
   })
 
+  function initStudio({models, lights, images, clips}) {
+    const photo = $('#studioImage')
+    const video = $('#studioVideo')
+    const play = $('#studioPlay')
+    const download = $('#studioDownload')
+    const command = $('#studioCommand')
+    const copy = $('#studioCopy')
+    let current = models.find(item => item.id === 'orrery')
+    let copyTimer
+    let clipSession = 0
+
+    function setClipMode(active) {
+      photo.hidden = active
+      video.hidden = !active
+      play.textContent = active ? '返回静帧' : '播放转台'
+      play.setAttribute('aria-pressed', String(active))
+      if (!active && video.hasAttribute('src')) {
+        clipSession++
+        video.pause()
+        video.removeAttribute('src')
+        video.load()
+      }
+    }
+
+    function clipFailed() {
+      if (video.hidden) return
+      setClipMode(false)
+      setText('studioClipInfo', '无法播放 H.264 视频')
+      download.href = clips[current.id]
+      download.download = `${current.id}-${current.light}.mp4`
+      download.hidden = false
+    }
+
+    play.addEventListener('click', async () => {
+      if (!video.hidden) {
+        setClipMode(false)
+        return
+      }
+      show(current)
+      const session = ++clipSession
+      video.setAttribute('aria-label', `${photo.alt} · 转台`)
+      setClipMode(true)
+      video.src = clips[current.id]
+      try {
+        await video.play()
+      } catch (error) {
+        if (session === clipSession && error.name !== 'AbortError') clipFailed()
+      }
+    })
+    video.addEventListener('error', () => {
+      if (video.error) clipFailed()
+    })
+    const screenIO = new IntersectionObserver(entries => {
+      if (!entries.at(-1).isIntersecting) video.pause()
+    })
+    screenIO.observe($('.studio-screen'))
+    cleanups.push(() => {
+      screenIO.disconnect()
+      setClipMode(false)
+    })
+
+    function show(scene, lightId = scene.light) {
+      setClipMode(false)
+      download.hidden = true
+      download.removeAttribute('href')
+      const defaultLight = lights.find(item => item.id === scene.light)
+      setText('studioClipInfo', `3 秒 · 24 fps · 默认布光：${defaultLight.name}`)
+      const light = lights.find(item => item.id === lightId)
+      current = scene
+      photo.alt = `${scene.name} · ${light.name}`
+      photo.src = images[`${scene.id}-${light.id}`]
+      setText('studioFrame', `No. ${String(models.indexOf(scene) + 1).padStart(2, '0')} / ${scene.id}`)
+      setText('studioName', scene.name)
+      setText('studioDescription', scene.description)
+      setText('studioLighting', light.description)
+      command.textContent = `blender -b --factory-startup --python-exit-code 1 -P render.py -- --model ${scene.id} --light ${light.id} --out ./shot`
+      copy.textContent = '复制命令'
+      for (const button of $('#studioModels').children) button.setAttribute('aria-pressed', String(button.dataset.studioModel === scene.id))
+      for (const button of $('#studioLights').children) button.setAttribute('aria-pressed', String(button.dataset.studioLight === light.id))
+    }
+
+    function choices(group, items, key, select) {
+      for (const item of items) {
+        const button = make('button')
+        button.type = 'button'
+        button.dataset[key] = item.id
+        if (key === 'studioModel') {
+          const thumb = make('img')
+          thumb.alt = ''
+          thumb.src = images[`${item.id}-${item.light}`]
+          button.append(thumb)
+        }
+        button.append(item.name)
+        button.addEventListener('click', () => select(item))
+        group.append(button)
+      }
+      group.addEventListener('keydown', event => {
+        const buttons = [...group.children]
+        const index = buttons.indexOf(event.target)
+        const next = {ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: buttons.length - 1}[event.key]
+        if (next == null || event.altKey || event.metaKey || event.ctrlKey) return
+        event.preventDefault()
+        const button = buttons[(next + buttons.length) % buttons.length]
+        button.focus()
+        button.click()
+      })
+    }
+
+    choices($('#studioModels'), models, 'studioModel', scene => show(scene))
+    choices($('#studioLights'), lights, 'studioLight', light => show(current, light.id))
+    copy.addEventListener('click', async () => {
+      const text = command.textContent
+      try {
+        await navigator.clipboard.writeText(text)
+        if (text !== command.textContent) return
+        copy.textContent = '已复制'
+      } catch {
+        if (text !== command.textContent) return
+        window.getSelection().selectAllChildren(command)
+        copy.textContent = '请手动复制'
+      }
+      clearTimeout(copyTimer)
+      copyTimer = setTimeout(() => { copy.textContent = '复制命令' }, 2200)
+    })
+    show(current)
+  }
+
+  initStudio(globalThis.ForgeStudio)
+
+  function initGlass({models, images, lights}) {
+    const root = $('#glass .mf-glass')
+    const photo = $('#glassScene')
+    const tone = $('#glassTone')
+    const mode = $('#glassQuality')
+    const feedback = $('[role="status"]', root)
+    const panels = $$('[role="tabpanel"]', root)
+    for (const panel of panels) {
+      const model = models.find(item => item.id === panel.dataset.model)
+      const light = lights.find(item => item.id === model.light)
+      panel.append(make('small', '', `${model.id.toUpperCase()} / ${light.name}`),
+        make('h3', '', model.name), make('p', '', model.description))
+    }
+
+    function update() {
+      const panel = panels.find(item => !item.hidden)
+      const model = models.find(item => item.id === panel.dataset.model)
+      const warm = root.dataset.tone === 'warm'
+      const lite = root.dataset.quality === 'lite'
+      if (photo.dataset.model !== model.id) {
+        photo.src = images[`${model.id}-${model.light}`]
+        photo.dataset.model = model.id
+      }
+      tone.textContent = warm ? '切到冷色' : '切到暖色'
+      mode.textContent = lite ? '切到自动' : '切到轻量'
+      feedback.textContent = `${$('[aria-selected="true"]', root).textContent} · ${warm ? '暖色' : '冷色'} · ${lite ? '轻量' : '自动'}`
+    }
+
+    const events = new AbortController()
+    const options = {signal: events.signal}
+    cleanups.push(globalThis.MFGlass.mountGlass(root), () => events.abort())
+    root.addEventListener('mf-glass-change', update, options)
+    tone.addEventListener('click', () => {
+      root.dataset.tone = root.dataset.tone === 'warm' ? 'cool' : 'warm'
+      update()
+    }, options)
+    mode.addEventListener('click', () => {
+      if (root.dataset.quality === 'lite') delete root.dataset.quality
+      else root.dataset.quality = 'lite'
+      update()
+    }, options)
+    update()
+  }
+
+  initGlass(globalThis.ForgeStudio)
+
   const modelCanvas = $('#modelCanvas')
   const stage3dBoard = $('#stage3dBoard')
   const stage3dMeta = $('#stage3dMeta')
@@ -1199,7 +1374,7 @@
   modelIO.observe(stage3dBoard)
 
   const modelResize = typeof ResizeObserver === 'function' ? new ResizeObserver(() => {
-    if (ensureModelCanvas() && modelVisible) rebuildModel()
+    if (modelVisible && $('#liveStudio').open && ensureModelCanvas()) rebuildModel()
   }) : null
   modelResize?.observe(modelCanvas)
   $('#modelReplay').addEventListener('click', () => {
@@ -2439,6 +2614,7 @@
 
   const onVisibility = () => {
     if (document.hidden) {
+      $('#studioVideo').pause()
       stopModelLoop()
       heroCtrl?.pause()
       if (filmState.raf) cancelAnimationFrame(filmState.raf)

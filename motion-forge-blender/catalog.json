@@ -1,0 +1,12 @@
+{
+  "models": [
+    {"id":"orrery","name":"机械天球仪","description":"蓝釉星球、黄铜轨环和镶金刻度。","light":"nocturne","eye":[2.8,-10.4,4.7],"target":[0,0,1.69],"lens":55},
+    {"id":"camera","name":"旁轴相机","description":"银色机身、黑色蒙皮与多层镜筒。","light":"daylight","eye":[3.7,-8.8,3.35],"target":[0,-0.1,0.73],"lens":105},
+    {"id":"radio","name":"便携收音机","description":"奶油色外壳、橙色饰面与调频刻度。","light":"ember","eye":[3.7,-9.4,3.45],"target":[0,0,1.07],"lens":88}
+  ],
+  "lights": [
+    {"id":"nocturne","name":"夜蓝暖金","description":"冷色轮廓光勾边，左上方的暖光照亮金属。"},
+    {"id":"daylight","name":"柔光棚","description":"大面积柔光提亮暗面，保留接触阴影。"},
+    {"id":"ember","name":"琥珀侧逆光","description":"暖色窄光从右后方掠过，左侧柔光补出纹理。"}
+  ]
+}

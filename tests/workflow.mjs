@@ -46,7 +46,7 @@ function run(args,code=0){
   return JSON.parse(result.stdout)
 }
 try{
-  const ids=['timeline','kit-swiss','model-3d','game-draw','--types']
+  const ids=['timeline','kit-swiss','model-3d','game-draw','glass-pro','--types']
   assert.ok(run(ids).files.every(r=>r.status==='new'))
   assert.ok(run(['goc-seal','--budget','200000','--apply'],1).overBudget)
   assert.ok(!existsSync(dest))
@@ -55,7 +55,7 @@ try{
   assert.ok(current.files.every(r=>r.status==='same'))
   const snapshot=JSON.parse(readFileSync(join(dest,current.files.at(-1).target)))
   assert.equal(snapshot.files.filter(r=>r.target==='LICENSE').length,1)
-  for(const name of ['timeline','model','kit'])await import(pathToFileURL(join(dest,name+'.mjs')))
+  for(const name of ['timeline','model','kit','glass'])await import(pathToFileURL(join(dest,name+'.mjs')))
   writeFileSync(join(dest,'kit.mjs'),'custom')
   assert.ok(run(['kit-swiss','film-swiss','--apply'],1).conflicts)
   assert.equal(readFileSync(join(dest,'kit.mjs'),'utf8'),'custom')

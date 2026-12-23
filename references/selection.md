@@ -12,6 +12,8 @@ node scripts/find.mjs --kind asset --style grimoire
 
 ## 按素材和动作选镜头
 
+- 常驻面板、可拖动标签栏和磨砂按钮选 [glass-pro](glass.md)。随整套网页主题换色选 `kit-liquid-glass`，在视频里做局部放大选 `film-liquid-glass`。
+
 - [二次元对照](../anime-sheet.png)：冲突或逆转用 `anime`，抒情对白用 `shojo`，出击倒数用 `mecha`，日常告别用 `after-school`，仪式变身用 `grimoire`，靠轮廓叙事用 `shadow-play`。换同一色板，比较造型和停顿。
 - [立体材质对照](../material-sheet.png)：拼装用 `isometric`，柔光浮雕用 `porcelain`，几何分光用 `facets`，水滴透镜用 `liquid-glass`。需要真实网格时另取 `model-3d`，选择 `card`、`gem` 或 `orrery`。移动端可传 `quality:'lite'` 用 Canvas 2D。
 - [GOC 奇术打击](../assets/grimoire/goc-strike/preview.jpg)：`goc-strike` 是一整场演出。要单件循环，查 `goc-seal`、`goc-crystal`、`goc-satellite`、`goc-beam`。逐帧导出用 Canvas，别用 WebP 播放进度推算时间。

@@ -259,6 +259,7 @@ const recipes=Object.keys(scores).map(id=>{
   return {id,name,kind:'recipe',family:'score',tags:tags.split(' '),ms,usage,tracks:timeline.map((t,i)=>({...t,kind:list[i].kind,target:list[i].target})),web:`sequence('${id}', {${timeline.map(t=>t.slot).join(', ')}})`,video:`scene('${id}', f*1000/fps, {slots:{${timeline.filter((t,i)=>list[i].kind==='group').map(t=>`${t.slot}:{count:${t.slot}.length}`).join(', ')}}})`}
 })
 const modules=[
+  {id:'glass-pro',kind:'module',name:'液态玻璃工作台',tags:['canary-pro','liquid-glass','面板','浮层','磨砂按钮','气泡','拖动','标签栏','轻量'],files:['glass.css','glass.mjs','LICENSE.glass'],usage:'引入 glass.css，给容器加 mf-glass。标签栏和触屏按压用 mountGlass，卸载时调用返回的清理函数。见 references/glass.md。',web:"import {mountGlass} from './glass.mjs'; const dispose = mountGlass(document.querySelector('.mf-glass'))"},
   {id:'model-3d',kind:'module',name:'真 3D 网格建模',tags:['WebGL','card','gem','orrery','轻量'],files:['model.mjs','themes.mjs'],web:"const view = createModel(canvas,{style:'facets',model:'gem',quality:'full'}); view.draw(ms)"},
   {id:'timeline',kind:'module',name:'逐帧时间轴',tags:['节拍','卡点','字幕','BPM'],files:['timeline.mjs','motion.mjs'],video:'timelineFrame(plan, f)'}
 ]

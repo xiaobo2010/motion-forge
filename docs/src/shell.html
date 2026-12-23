@@ -23,6 +23,7 @@
       <a href="#styles">风格</a>
       <a href="#stage3d">3D</a>
       <a href="#kit">控件</a>
+      <a href="#glass">玻璃</a>
       <a href="#game">游戏</a>
       <a href="#cinema">镜头</a>
       <a href="#single">单项</a>
@@ -83,9 +84,45 @@
         <span class="sec-num">02</span>
         <div>
           <h2 id="stage3d-title">3D 舞台</h2>
-          <p>createModel(canvas, {style, palette, quality, model}) 按当前风格与色板实时建模，可切换卡片、宝石、星仪。webgl 与 canvas2d 共用同一张画布，切换时释放旧实例；离屏暂停。</p>
+          <p>Blender Cycles 离线渲染。切换布光，对比同一机位下的反光和阴影。</p>
         </div>
       </div>
+      <div class="studio">
+        <div>
+          <div class="studio-screen">
+            <img id="studioImage" alt="">
+            <video id="studioVideo" preload="none" playsinline muted controls loop hidden></video>
+          </div>
+          <div class="studio-transport">
+            <button id="studioPlay" type="button" aria-controls="studioVideo" aria-describedby="studioClipInfo">播放转台</button>
+            <span id="studioClipInfo" role="status"></span>
+            <a id="studioDownload" hidden>下载 MP4</a>
+          </div>
+        </div>
+        <div class="studio-controls">
+          <div aria-live="polite" aria-atomic="true">
+            <div class="studio-frame" id="studioFrame" aria-hidden="true"></div>
+            <h3 id="studioName"></h3>
+            <p id="studioDescription"></p>
+          </div>
+          <div>
+            <h4>场景</h4>
+            <div class="studio-options" id="studioModels" role="group" aria-label="场景"></div>
+          </div>
+          <div>
+            <h4>布光</h4>
+            <div class="studio-options" id="studioLights" role="group" aria-label="布光"></div>
+            <p id="studioLighting" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="studio-recipe">
+          <span>在子技能目录运行</span>
+          <code id="studioCommand"></code>
+          <button type="button" id="studioCopy" aria-live="polite">复制命令</button>
+        </div>
+      </div>
+      <details id="liveStudio">
+        <summary>进阶交互 · 实时模型与游戏配色</summary>
       <div class="stage3d-layout">
         <div class="stage3d-board" id="stage3dBoard">
           <canvas id="modelCanvas" aria-label="3D 舞台实时预览"></canvas>
@@ -109,6 +146,7 @@
           </div>
         </aside>
       </div>
+      </details>
     </section>
 
     <section class="section" id="kit" aria-labelledby="kit-title">
@@ -246,12 +284,42 @@
       </div>
     </section>
 
+    <section class="section" id="glass" aria-labelledby="glass-title">
+      <div class="sec-head">
+        <span class="sec-num">03B</span>
+        <div>
+          <h2 id="glass-title">液态玻璃</h2>
+          <p>拖动滑块换场景，切换冷暖色调看玻璃亮边。</p>
+        </div>
+      </div>
+      <div class="glass-stage">
+        <img id="glassScene" alt="">
+        <div class="mf-glass glass-console" data-tone="cool">
+          <div class="mf-glass-tabs" role="tablist" aria-label="玻璃背景">
+            <button type="button" role="tab" id="glassOrbit" aria-controls="glassOrrery" aria-selected="true">星仪</button>
+            <button type="button" role="tab" id="glassLens" aria-controls="glassCamera" aria-selected="false" tabindex="-1">相机</button>
+            <button type="button" role="tab" id="glassWave" aria-controls="glassRadio" aria-selected="false" tabindex="-1">收音机</button>
+          </div>
+          <div class="mf-glass-panel">
+            <div role="tabpanel" id="glassOrrery" aria-labelledby="glassOrbit" data-model="orrery" tabindex="0"></div>
+            <div role="tabpanel" id="glassCamera" aria-labelledby="glassLens" data-model="camera" tabindex="0" hidden></div>
+            <div role="tabpanel" id="glassRadio" aria-labelledby="glassWave" data-model="radio" tabindex="0" hidden></div>
+          </div>
+          <div class="glass-actions">
+            <button type="button" class="mf-glass-btn" id="glassTone" data-variant="primary">切到暖色</button>
+            <button type="button" class="mf-glass-btn" id="glassQuality">切到轻量</button>
+          </div>
+          <span class="mf-glass-feedback" role="status" data-status="success"></span>
+        </div>
+      </div>
+    </section>
+
     <section class="section" id="game" aria-labelledby="game-title">
       <div class="sec-head">
         <span class="sec-num">04</span>
         <div>
           <h2 id="game-title">游戏动效</h2>
-          <p>抽牌、翻牌、稀有揭示、命中、施法、状态获得，6 种游戏效果可逐一触发。color 与 alt 跟随上方 3D 舞台的当前风格与色板。</p>
+          <p>抽牌、翻牌、稀有揭示、命中、施法、状态获得，6 种游戏效果可逐一触发。在 3D 舞台展开「进阶交互」可换风格和色板。</p>
         </div>
       </div>
       <p class="game-theme-line" id="gameThemeLine">当前主题：与上方 3D 舞台共用风格与色板</p>
@@ -433,7 +501,7 @@
         </div>
         <div class="note">
           <h3>3D 舞台与游戏动效</h3>
-          <p>createModel 按主题生成真实网格并在 webgl 与 canvas2d 之间共用画布，模型切换先 dispose；6 种游戏效果和 game-reveal 编排共用同一套主题颜色。</p>
+          <p>产品图由 Blender 离线渲染，切换预览质量不影响图片。进阶交互里的实时模型由 createModel 绘制，与游戏动效和 game-reveal 共用主题颜色。</p>
         </div>
         <div class="note">
           <h3>预览质量</h3>
