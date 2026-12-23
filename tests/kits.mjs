@@ -107,6 +107,35 @@ export async function checkKits(browser){
       })
     },variants.filter(item=>item.id==='grimoire'))
     console.log(`PASS grimoire 1366px desktop container scroll/client: ${widths.join(', ')}`)
+    const layouts=await desktop.evaluate(items=>{
+      const sheet=document.querySelector('style'),root=document.body.firstElementChild
+      root.innerHTML=`<article class="mf-card"><span class="mf-badge">第七话</span><h2></h2><p>站台上只剩一盏灯。</p>
+        <label>章节名<input class="mf-input" value="末班车"></label><progress class="mf-meter" value="7" max="12"></progress>
+        <div><button class="mf-tab">收藏</button><button class="mf-button">继续阅读</button></div></article>`
+      const card=root.firstElementChild
+      const rect=selector=>card.querySelector(selector).getBoundingClientRect()
+      let count=0
+      for(const {className,css} of items){
+        root.className=className
+        sheet.textContent=css
+        for(const width of [280,301,430]){
+          root.style.width=width+'px'
+          for(const title of ['最后一班车','最后一班车 SummerEveningTrainLastStopAtSunset']){
+            card.querySelector('h2').textContent=title
+            const badge=rect('.mf-badge'),heading=rect('h2')
+            const overlapX=Math.min(heading.right,badge.right)-Math.max(heading.left,badge.left)
+            const overlapY=Math.min(heading.bottom,badge.bottom)-Math.max(heading.top,badge.top)
+            const key=`${className} ${width}px ${title}`
+            if(overlapX>1&&overlapY>1)throw Error(`${key} badge overlaps heading`)
+            if(rect('input').width<75)throw Error(`${key} collapsed input`)
+            if(card.scrollWidth>card.clientWidth+2||root.scrollWidth>width+2)throw Error(`${key} card overflow`)
+            count++
+          }
+        }
+      }
+      return count
+    },variants)
+    console.log(`PASS ${layouts} embedded cards at 280/301/430px: badge, title and input`)
   } finally {await desktop.close()}
   console.log(`PASS ${scopes.size} kit scopes, ${kitParts.length} parts, ${variants.length} full/lite 320px layouts, native modal focus, chart updates, reduced motion and glass fallback`)
 }

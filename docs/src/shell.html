@@ -12,7 +12,7 @@
   <header class="topbar">
     <a class="brand" href="#top" aria-label="Motion Forge 首页">
       <span class="brand-mark" aria-hidden="true"></span>
-      <span>MOTION FORGE</span>
+      <span>Motion Forge</span>
     </a>
     <div class="quality-switch" id="qualitySwitch" role="radiogroup" aria-label="预览质量">
       <button type="button" role="radio" data-quality="auto" aria-checked="true">自动</button>
@@ -30,41 +30,53 @@
       <a href="#score">编排</a>
       <a href="#notes">说明</a>
     </nav>
-    <span class="top-tag">单文件 · 离线可看</span>
+
   </header>
 
   <main id="top">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="hero-copy">
-        <p class="eyebrow">MOTION-FORGE / SHOWCASE · 2026.12</p>
-        <p class="hero-lead" id="heroLead">从风格、3D、控件到动效与镜头，挑一个直接看、直接试。</p>
-        <p class="hero-stats">
-          <span id="statMotions">0 单项</span>
-          <span id="statScores">0 编排</span>
-          <span id="statStyles">0 风格</span>
-          <span id="statPalettes">0 色板</span>
-          <span id="statControls">0 控件</span>
-          <span id="statShots">0 镜头</span>
-          <span id="statFamilies">0 族</span>
-        </p>
-      </div>
-
       <div class="hero-stage">
         <div class="hero-camera" data-hero-camera>
+          <svg class="rotor" viewBox="-360 -290 720 580" aria-hidden="true">
+            <defs>
+              <linearGradient id="foil" x1="0" y1="0" x2="1" y2=".6">
+                <stop stop-color="#ffdab1"/><stop offset=".18" stop-color="#ff713b"/><stop offset=".42" stop-color="#ff4914"/><stop offset=".78" stop-color="#962104"/><stop offset="1" stop-color="#240d09"/>
+              </linearGradient>
+              <path id="blade" fill-rule="evenodd" d="M-152 0a152 86 0 1 0 304 0a152 86 0 1 0-304 0M-101 0a101 51 0 1 0 202 0a101 51 0 1 0-202 0"/>
+            </defs>
+            <g id="rotorStack" fill="url(#foil)" stroke="#ffb98c" stroke-width=".8"></g>
+          </svg>
           <div class="hero-burst" data-hero-burst></div>
-          <h1 class="hero-title" id="hero-title" data-hero-title>
-            <span>MOTION</span>
-            <span>FORGE</span>
-          </h1>
-          <p class="hero-caption" data-hero-caption>重击片头 · 4 轨 / 805 MS</p>
+          <div class="hero-copy">
+            <p class="eyebrow" id="heroLead">动效样本册 <span>离线版</span></p>
+            <h1 class="hero-title" id="hero-title" aria-label="Motion Forge" data-hero-title>
+              <svg viewBox="0 0 491 183" fill="currentColor" fill-rule="evenodd" aria-hidden="true">
+                <path id="letter-o" d="M96 44C96 -14 186 -14 186 44S96 102 96 44M121 44C121 74 161 74 161 44S121 14 121 44"/>
+                <use href="#letter-o" x="217"/>
+                <path d="M0 86V2H29L46 44L63 2H92V86H69V42L53 81H39L23 42V86ZM183 2H264V24H236V86H211V24H183ZM273 2H301V86H273ZM412 86V2H435L467 46V2H491V86H468L436 42V86Z"/>
+                <g transform="translate(0 95) scale(1.127 1)">
+                  <use href="#letter-o" x="-23"/>
+                  <path d="M0 2H71V23H25V36H63V56H25V86H0ZM167 2H213Q245 2 245 30Q245 49 228 55L248 86H219L203 59H192V86H167ZM192 22V40H210C224 40 224 22 210 22ZM333 33H308C301 13 272 20 272 45C272 73 305 74 310 57H291V40H334V86H317L315 78C291 99 247 86 247 45C247 -11 327 -14 333 33ZM339 2H409V22H364V34H404V53H364V66H410V86H339Z"/>
+                </g>
+              </svg>
+            </h1>
+            <p class="hero-caption" data-hero-caption></p>
+          </div>
         </div>
         <div class="hero-bar">
-          <button class="btn-primary" id="heroReplay" type="button">
-            <span class="ico-replay" aria-hidden="true"></span>
-            重播片头
-          </button>
-          <span class="hero-spec" id="heroSpec">motion + themes + kit + cinema + model 已内联 · file:// 直接运行</span>
+          <a href="#styles">浏览样张 <span aria-hidden="true">↓</span></a>
+          <button id="heroReplay" type="button"><span class="ico-replay" aria-hidden="true"></span>重播片头</button>
+          <span class="hero-spec" id="heroSpec"></span>
         </div>
+      </div>
+      <div class="hero-stats">
+        <a href="#styles" id="statStyles"></a>
+        <a href="#styles" id="statPalettes"></a>
+        <a href="#kit" id="statControls"></a>
+        <a href="#single" id="statMotions"></a>
+        <a href="#score" id="statScores"></a>
+        <a href="#cinema" id="statShots"></a>
+        <a href="#cinema" id="statFamilies"></a>
       </div>
     </section>
 
@@ -73,8 +85,13 @@
         <span class="sec-num">01</span>
         <div>
           <h2 id="styles-title">风格与色板</h2>
-          <p>theme(style, palette) 给出舞台、面板、标题、正文、标签和装饰线；切换色板保留风格、字体与节奏，只换颜色。下面展开全部 <span id="styleCountText">41</span> 套风格，含 4 套 3D 材质：轴测积木、浮雕瓷、折面棱镜和液态玻璃。</p>
+          <p>滚动浏览 <span id="styleCountText">41</span> 套动态样张。选好色板后，点“用于控件”试试这套搭配。</p>
         </div>
+      </div>
+      <div class="index-bar">
+        <label for="styleJump">样张目录</label>
+        <select id="styleJump" aria-label="跳到指定样张"><option value="">按名称跳转</option></select>
+        <a href="#stage3d">下一章 · 3D 舞台 ↓</a>
       </div>
       <div class="style-grid" id="styleGrid"></div>
     </section>
@@ -154,7 +171,7 @@
         <span class="sec-num">03</span>
         <div>
           <h2 id="kit-title">主题控件</h2>
-          <p>kit('anime', 'sakura', {quality}) 返回一份作用域 CSS 和外壳类名，覆盖 6 类基础控件与 7 种业务控件：弹窗、导航、表格、骨架屏、通知、页面切换、图表更新。41 套风格与 37 组色板可任意组合。</p>
+          <p>切换风格时会选中它的默认色板。换一组颜色，看看阅读卡、表格和弹窗的变化。</p>
         </div>
       </div>
       <div class="kit-layout">
@@ -167,6 +184,7 @@
             <span class="kit-label">色板</span>
             <div class="chips compact" id="kitPaletteChips" role="group" aria-label="控件色板"></div>
           </div>
+          <a class="to-widgets" href="#widgetBoard">试用业务控件 ↓</a>
           <code class="kit-code" id="kitCode"></code>
         </div>
         <div class="kit-board" id="kitBoard">
@@ -174,7 +192,7 @@
             <article class="mf-card">
               <span class="mf-badge">第七话</span>
               <h2>最后一班车</h2>
-              <p>站台上还剩一盏灯。把光标放进输入框，或点一下分段开关。</p>
+              <p>站台上只剩一盏灯。远处传来车轮压过铁轨的声音。</p>
               <label class="kit-field">章节名
                 <input class="mf-input" value="末班车" aria-label="章节名">
               </label>
@@ -190,8 +208,8 @@
 
       <div class="widget-board" id="widgetBoard" data-kit-scope>
         <div class="widget-head">
-          <span class="kit-label">业务控件（7）</span>
-          <span class="widget-note" id="kitWidgetNote">弹窗、导航、表格、骨架屏、通知、页面切换、图表更新均可直接操作</span>
+          <span class="kit-label">业务控件</span>
+          <span class="widget-note" id="kitWidgetNote">切换导航查看页面，点表头为项目排序。</span>
         </div>
         <div class="widget-grid">
           <div class="widget-cell">
@@ -289,9 +307,10 @@
         <span class="sec-num">03B</span>
         <div>
           <h2 id="glass-title">液态玻璃</h2>
-          <p>拖动滑块换场景，切换冷暖色调看玻璃亮边。</p>
+          <p>切换背景和色调，比较玻璃边缘的反光。轻量模式会关闭背景模糊。</p>
         </div>
       </div>
+      <div class="glass-mount">
       <div class="glass-stage">
         <img id="glassScene" alt="">
         <div class="mf-glass glass-console" data-tone="cool">
@@ -311,6 +330,7 @@
           </div>
           <span class="mf-glass-feedback" role="status" data-status="success"></span>
         </div>
+      </div>
       </div>
     </section>
 

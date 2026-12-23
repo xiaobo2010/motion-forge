@@ -23,6 +23,22 @@ try{
     }
     await page.goto(new URL('./index.html',import.meta.url).href)
     assert.deepEqual(errors,[])
+    const sample=page.locator('#sample-swiss')
+    await page.selectOption('#styleJump','sample-swiss')
+    assert.ok(await sample.evaluate(el=>el===document.activeElement&&el.getBoundingClientRect().top>=document.querySelector('.index-bar').getBoundingClientRect().bottom-1))
+    const swatch=sample.locator('.pchip').nth(1)
+    await swatch.click()
+    await sample.locator('.try-kit').click()
+    assert.equal(await page.locator('#kitStyleChips [aria-pressed=true]').getAttribute('data-style'),'swiss')
+    assert.equal(await page.locator('#kitPaletteChips [aria-pressed=true]').getAttribute('data-palette'),await swatch.getAttribute('data-palette'))
+    const picker=page.locator('button[aria-controls=kitStyleChips]')
+    await picker.click()
+    assert.equal(await picker.getAttribute('aria-expanded'),'true')
+    assert.ok(await page.locator('#kitStyleChips [aria-pressed=true]').evaluate(el=>el===document.activeElement))
+    await page.keyboard.press('Escape')
+    assert.equal(await picker.getAttribute('aria-expanded'),'false')
+    assert.ok(await picker.evaluate(el=>el===document.activeElement))
+    console.log(`PASS ${width}px: sample jump, palette handoff and picker focus`)
     assert.equal(await page.locator('#liveStudio').evaluate(el=>el.open),false)
     const gallery=await page.evaluate(async()=>{
       const {models,lights,images}=globalThis.ForgeStudio
@@ -100,24 +116,39 @@ try{
     const issues=await page.evaluate(()=>{
       const bad=[]
       if(document.documentElement.scrollWidth>innerWidth)bad.push('page '+document.documentElement.scrollWidth)
+      const ids=new Set()
+      for(const el of document.querySelectorAll('[id]')){
+        if(ids.has(el.id))bad.push('duplicate id '+el.id)
+        ids.add(el.id)
+      }
       for(const el of document.querySelectorAll('.topbar,.style-card,.kit-board,.kit-panel,.score-card,.game-card,.fx-card,.cinema-player,.hero,.section,.sec-head,.hero-title,.hero-bar,.hero-lead,.kit-code,.style-meta,.style-head,.hero-stage,.stage3d-board')){
         const rect=el.getBoundingClientRect()
         if(rect.right>innerWidth+1||rect.left< -1||el.scrollWidth>el.clientWidth+3)bad.push(el.className+' overflow')
       }
       for(const card of document.querySelectorAll('.style-card')){
         card.querySelector('.btn-replay').click()
-        for(const chip of card.querySelectorAll('.pchip'))chip.click()
+        for(const chip of card.querySelectorAll('.pchip')){
+          chip.click()
+          const selected=card.querySelectorAll('.pchip[aria-pressed=true]')
+          if(selected.length!==1||selected[0]!==chip)bad.push(card.dataset.style+' palette '+chip.dataset.palette)
+        }
         card.querySelector('.pchip').click()
-        const title=card.querySelector('[data-theme="title"]'),stage=card.querySelector('.style-stage').getBoundingClientRect()
-        if(title){
-          const r=title.getBoundingClientRect()
-          if(r.right>stage.right+3||r.left<stage.left-3||r.top<stage.top-3||r.bottom>stage.bottom+3)bad.push(card.dataset.style+' title')
+        const stage=card.querySelector('.style-stage').getBoundingClientRect()
+        for(const text of card.querySelectorAll('[data-theme="title"],[data-theme="label"],[data-theme="body"]')){
+          const r=text.getBoundingClientRect()
+          if(!r.width||!r.height)continue
+          if(r.right>stage.right+3||r.left<stage.left-3||r.top<stage.top-3||r.bottom>stage.bottom+3)bad.push(card.dataset.style+' '+text.dataset.theme)
         }
       }
+      const input=document.querySelector('#kitRoot .mf-input')
+      const previous=input.value
+      input.value='保留输入'
       for(const chip of document.querySelectorAll('#kitStyleChips button')){
         chip.click()
         for(const el of document.querySelectorAll('#kitRoot,#widgetBoard,.widget-cell'))if(el.scrollWidth>el.clientWidth+3)bad.push(chip.title+' '+el.className)
+        if(document.querySelector('#kitRoot .mf-input').value!=='保留输入')bad.push(chip.title+' lost input')
       }
+      input.value=previous
       const motifs=document.querySelectorAll('[data-art-model]')
       if(motifs.length!==9)bad.push('incomplete game artwork')
       for(const chip of document.querySelectorAll('#stageStyleChips button')){

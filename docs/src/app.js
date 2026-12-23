@@ -68,7 +68,7 @@
     }
     const label = qualityLabel()
     const heroSpec = $('#heroSpec')
-    if (heroSpec) heroSpec.textContent = `质量：${label} · motion/themes/kit/cinema/model 已内联 · file:// 直接运行`
+    if (heroSpec) heroSpec.textContent = `预览质量：${label}`
     const qualityNotes = $('#qualityNotes')
     if (qualityNotes) {
       const modeText = qualityMode === 'auto'
@@ -121,11 +121,11 @@
     statPalettes: `${palettes.length} 色板`,
     statControls: `${controlCount} 控件`,
     statShots: `${filmStyleSet.size} 镜头`,
-    statFamilies: `${shots.length} 族`
+    statFamilies: `${shots.length} 镜头族`
   }
   for (const [id, text] of Object.entries(countText)) {
     const node = $(`#${id}`)
-    if (node) node.textContent = text
+    if (node) node.innerHTML = text.replace(/^(\d+)/, '<b>$1</b>')
   }
 
   const setText = (id, text) => {
@@ -145,6 +145,43 @@
      hero
      ============================================================ */
 
+  const navLinks = $$('.topnav a')
+  const sections = navLinks.map(link => $(link.hash))
+  let currentLink
+  function centerLink() {
+    if (!currentLink) return
+    const nav = currentLink.parentElement
+    if (nav.scrollWidth <= nav.clientWidth) return
+    const link = currentLink.getBoundingClientRect()
+    const bar = nav.getBoundingClientRect()
+    nav.scrollLeft += (link.left + link.right - bar.left - bar.right) / 2
+  }
+  function markSection() {
+    const index = sections.findLastIndex(section => section.getBoundingClientRect().top <= 140)
+    const next = navLinks[window.scrollY + innerHeight >= document.documentElement.scrollHeight - 1 ? navLinks.length - 1 : index]
+    if (currentLink === next) return
+    currentLink?.removeAttribute('aria-current')
+    currentLink = next
+    if (!next) return
+    next.setAttribute('aria-current', 'location')
+    centerLink()
+  }
+  window.addEventListener('scroll', markSection, {passive: true})
+  window.addEventListener('resize', centerLink)
+  cleanups.push(() => {
+    window.removeEventListener('scroll', markSection)
+    window.removeEventListener('resize', centerLink)
+  })
+
+  const rotor = $('#rotorStack')
+  for (let i = 0; i < 64; i++) {
+    const angle = i * 360 / 64
+    const blade = document.createElementNS(rotor.namespaceURI, 'use')
+    blade.setAttribute('href', '#blade')
+    blade.setAttribute('transform', `rotate(${angle}) translate(186 0) rotate(${angle / 2 + 42})`)
+    rotor.append(blade)
+  }
+
   const heroSlots = {
     camera: $('[data-hero-camera]'),
     title: $('[data-hero-title]'),
@@ -158,6 +195,8 @@
 
   function runHero() {
     heroCtrl?.cancel()
+    rotor.getAnimations().forEach(animation => animation.cancel())
+    if (!motionQuery.matches) rotor.animate([{transform: 'rotate(-80deg) scale(.62)'}, {transform: 'none'}], {duration: heroDuration + 240, easing: 'cubic-bezier(.2,.8,.2,1)'})
     heroCtrl = sequence('title-strike', heroSlots, {
       quality,
       slots: {
@@ -201,54 +240,47 @@
      style themes
      ============================================================ */
 
-  const makeHudDemo = (id, palettesList, usage, title, note, digitsText) => ({
-    id,
-    palettes: palettesList,
-    usage,
-    html: `
-      <div class="hud-wrap" data-theme="panel">
-        <div class="hud-top">
-          <span data-theme="label">${id === 'mecha' ? 'UNIT / 07' : 'SYS / 04'}</span>
-          <span class="hud-tag">${id === 'mecha' ? 'ARMOR · LOCKED' : 'LINK · STABLE'}</span>
-        </div>
-        <div class="hud-screen" data-seq="screen">
-          <span class="hud-mon">${id === 'mecha' ? 'HATCH 01' : 'MONITOR 01'}</span>
-          <span class="hud-target">${id === 'mecha' ? 'PILOT 0x4A' : 'TARGET 0x4A'}</span>
-        </div>
-        <div class="hud-gauge" data-seq="gauge"></div>
-        <div class="hud-row">
-          <div class="hud-digits" data-seq="digits" aria-label="${digitsText}"></div>
-          <span class="hud-note" data-theme="body">${note}</span>
-        </div>
-        <h3 class="hud-hidden-title" data-theme="title">${title}</h3>
-        <i data-theme="rule" aria-hidden="true"></i>
-        <div class="hud-lock" data-seq="lock"></div>
-      </div>`,
-    init(root) {
-      splitSpans($('[data-seq="digits"]', root), digitsText)
-    },
-    slots(root) {
-      return {
-        screen: $('[data-seq="screen"]', root),
-        gauge: $('[data-seq="gauge"]', root),
-        lock: $('[data-seq="lock"]', root),
-        digits: $$('[data-seq="digits"] span', root)
-      }
-    },
-    fx: {lock: {size: 250}}
-  })
-
   const styleDemos = [
     {
       id: 'claude',
       palettes: ['clay', 'flax', 'tea', 'snow'],
-      usage: '短标题用衬线，正文窄栏；陶色只给批注和起笔线。落笔后停一拍再开旁注。',
+      usage: '细线从标题下方划过。右侧的批注晚半拍出现，给读者留出读完第一句的时间。',
       html: `
-        <div class="essay-wrap" data-theme="panel">
-          <h3 data-theme="title" data-seq="title">慢下来，读一行字</h3>
-          <i data-theme="rule" data-seq="rule" aria-hidden="true"></i>
-          <p data-theme="body">好的动效先让人看清，再让人记住。旁注等在句末，不抢主语。</p>
-          <span data-theme="label" data-seq="note">旁注 / 第 04 页</span>
+        <div class="ms-desk">
+          <div class="ms-ribbon" aria-hidden="true"><span>第四章</span></div>
+          <svg class="ms-nib" viewBox="0 0 110 92" aria-hidden="true">
+            <path d="M98 6C82 14 66 28 52 46L34 74L28 78L32 70L54 38C64 22 80 10 98 6Z" fill="color-mix(in srgb, var(--mf-ink) 12%, transparent)"/>
+            <path d="M88 10L66 36L52 60L33 76L48 54L62 28L88 10Z" fill="var(--mf-surface)" stroke="var(--mf-ink)" stroke-width="1.4" stroke-linejoin="round"/>
+            <path d="M33 76L53 50" stroke="var(--mf-accent)" stroke-width="1.2"/>
+            <circle cx="56" cy="46" r="2.6" fill="var(--mf-bg)" stroke="var(--mf-ink)" stroke-width="1.2"/>
+            <path d="M12 80C20 79 25 77 31 76" stroke="var(--mf-accent)" stroke-width="2" stroke-linecap="round"/>
+            <path d="M4 82C14 84 28 84 42 80" stroke="color-mix(in srgb, var(--mf-accent) 42%, transparent)" stroke-width="1.2" stroke-dasharray="3 3"/>
+          </svg>
+          <article class="ms-sheet" data-theme="panel">
+            <div class="ms-folio-head">
+              <span class="ms-chapter">甲稿 · 初校</span>
+              <span class="ms-page">p. 042</span>
+            </div>
+            <div class="ms-title-box">
+              <h3 class="ms-title" data-theme="title" data-seq="title">秋夜抄书</h3>
+              <i class="ms-proof-base" aria-hidden="true"></i>
+              <i class="ms-proof-line" data-theme="rule" data-seq="rule" aria-hidden="true"></i>
+            </div>
+            <p class="ms-copy" data-theme="body"><span class="ms-drop">灯</span>芯结了花。我搁笔去剪，回来时，纸上那滴墨已洇到下一行。</p>
+            <div class="ms-sign-row">
+              <span class="ms-mark">¶</span>
+              <span class="ms-date">十月十七 · 雨后</span>
+            </div>
+          </article>
+          <aside class="ms-margin">
+            <svg class="ms-bracket" viewBox="0 0 18 96" aria-hidden="true">
+              <path d="M3 2H11V44L16 48L11 52V94H3" fill="none" stroke="var(--mf-accent)" stroke-width="1.3"/>
+            </svg>
+            <div class="ms-note-col" data-seq="note">
+              <span class="ms-note-tag" data-theme="label">批注</span>
+              <p class="ms-note-text">此处原作“漫”，改“洇”。</p>
+            </div>
+          </aside>
         </div>`,
       slots(root) {
         return {
@@ -258,24 +290,148 @@
         }
       }
     },
-    makeHudDemo('sci-fi', ['ion', 'marine', 'matrix', 'amber'],
-      '角标对齐取景框，数字按位落下。准星消失后再读第二组数据。',
-      '星舰自检', '等待锁定读数', '004820'),
+    {
+      id: 'sci-fi',
+      palettes: ['ion', 'marine', 'matrix', 'amber'],
+      usage: '星图展开后，准星对准行星。等下方的数字停止滚动，再读近拱点距离。',
+      html: `
+        <div class="sc-stage">
+          <div class="sc-corner sc-tl" aria-hidden="true"></div>
+          <div class="sc-corner sc-tr" aria-hidden="true"></div>
+          <div class="sc-corner sc-bl" aria-hidden="true"></div>
+          <div class="sc-corner sc-br" aria-hidden="true"></div>
+          <div class="sc-header">
+            <div class="sc-heading">
+              <span class="sc-eyebrow" data-theme="label">EPHEMERIS / 04</span>
+              <h3 class="sc-title" data-theme="title">星图校航</h3>
+            </div>
+            <div class="sc-coords">
+              <span>RA 18h 36m</span>
+              <span>DEC +38°47′</span>
+            </div>
+          </div>
+          <div class="sc-viewport" data-seq="screen">
+            <svg class="sc-chart" viewBox="0 0 560 180" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <radialGradient id="sc-glow" cx="56%" cy="52%" r="34%">
+                  <stop offset="0%" style="stop-color:var(--mf-accent);stop-opacity:.28"/>
+                  <stop offset="100%" style="stop-color:var(--mf-accent);stop-opacity:0"/>
+                </radialGradient>
+                <radialGradient id="sc-body" cx="35%" cy="32%" r="68%">
+                  <stop offset="0%" style="stop-color:var(--mf-ink)"/>
+                  <stop offset="48%" style="stop-color:var(--mf-accent)"/>
+                  <stop offset="100%" style="stop-color:var(--mf-bg)"/>
+                </radialGradient>
+              </defs>
+              <rect width="560" height="180" fill="url(#sc-glow)"/>
+              <g stroke="color-mix(in srgb, var(--mf-accent) 22%, transparent)" stroke-width="0.9" fill="none">
+                <line x1="0" y1="90" x2="560" y2="90"/>
+                <line x1="312" y1="0" x2="312" y2="180"/>
+                <circle cx="312" cy="90" r="46" stroke-dasharray="3 4"/>
+                <circle cx="312" cy="90" r="82"/>
+                <circle cx="312" cy="90" r="126" stroke-dasharray="2 6"/>
+                <ellipse cx="312" cy="90" rx="198" ry="62" transform="rotate(-11 312 90)"/>
+                <ellipse cx="312" cy="90" rx="154" ry="44" transform="rotate(14 312 90)" stroke="color-mix(in srgb, var(--mf-alt) 32%, transparent)"/>
+              </g>
+              <path d="M98 134C165 46 250 18 350 74C412 108 456 96 492 48" fill="none" stroke="var(--mf-alt)" stroke-width="1.6" stroke-dasharray="6 4"/>
+              <g fill="var(--mf-ink)" opacity=".75">
+                <circle cx="64" cy="36" r="1.4"/><circle cx="112" cy="68" r="1.1"/><circle cx="152" cy="28" r="1.8"/>
+                <circle cx="204" cy="144" r="1.2"/><circle cx="448" cy="34" r="1.5"/><circle cx="486" cy="132" r="1.3"/>
+                <circle cx="520" cy="62" r="1"/><circle cx="416" cy="150" r="1.1"/><circle cx="182" cy="86" r="1"/>
+              </g>
+              <circle cx="312" cy="90" r="21" fill="url(#sc-body)"/>
+              <ellipse cx="312" cy="90" rx="34" ry="9" transform="rotate(-18 312 90)" fill="none" stroke="var(--mf-ink)" stroke-width="1.2" opacity=".7"/>
+              <circle cx="192" cy="54" r="4" fill="var(--mf-bg)" stroke="var(--mf-alt)" stroke-width="1.6"/>
+              <circle cx="430" cy="92" r="3.5" fill="var(--mf-accent)"/>
+              <text x="166" y="42" fill="var(--mf-alt)" font-size="9" font-family="ui-monospace, monospace" letter-spacing="1">L2</text>
+              <text x="440" y="96" fill="var(--mf-ink)" font-size="9" font-family="ui-monospace, monospace" letter-spacing="1" opacity=".8">APO-9</text>
+              <text x="348" y="68" fill="var(--mf-ink)" font-size="9" font-family="ui-monospace, monospace" letter-spacing="1" opacity=".85">HD-402</text>
+              <text x="20" y="160" fill="var(--mf-accent)" font-size="8.5" font-family="ui-monospace, monospace" letter-spacing="1.2" opacity=".8">TRANSIT · 14.2°</text>
+            </svg>
+            <div class="sc-lock" data-seq="lock"></div>
+          </div>
+          <div class="sc-footer">
+            <div class="sc-bar-wrap">
+              <div class="sc-bar-meta">
+                <span>轨道同步</span>
+                <span class="sc-sync">LOCKED</span>
+              </div>
+              <div class="sc-rail">
+                <i class="sc-gauge" data-seq="gauge"></i>
+              </div>
+            </div>
+            <div class="sc-readout">
+              <span class="sc-readout-unit">KM · 近拱点</span>
+              <div class="sc-digits" data-seq="digits" aria-label="004820"></div>
+            </div>
+          </div>
+        </div>`,
+      init(root) {
+        splitSpans($('[data-seq="digits"]', root), '004820')
+      },
+      slots(root) {
+        return {
+          screen: $('[data-seq="screen"]', root),
+          gauge: $('[data-seq="gauge"]', root),
+          lock: $('[data-seq="lock"]', root),
+          digits: $$('[data-seq="digits"] span', root)
+        }
+      },
+      fx: {lock: {size: 168}}
+    },
     {
       id: 'anime',
       palettes: ['sakura', 'peach', 'lemon', 'lilac'],
-      usage: '横长斜格切眼神，拟声词压在角上。冲入后留两格定姿，星光只打一轮。',
+      usage: '用斜切的特写放大眼神。拟声词压在右下角，避开瞳孔上的闪光。',
       html: `
-        <div class="cel-wrap" data-theme="panel" data-seq="panel">
-          <div class="cel-top">
-            <span data-theme="label">EP.04 / 分镜</span>
-            <span class="cel-kicker">NEXT SCENE</span>
+        <div class="an-page">
+          <div class="an-meta-top">
+            <span data-theme="label">EP.04 · 疾走</span>
+            <span class="an-next">TO BE CONTINUED ▶</span>
           </div>
-          <h3 data-theme="title" data-seq="title">爆走</h3>
-          <i data-theme="rule" aria-hidden="true"></i>
-          <p data-theme="body">横长斜格切眼神，短标题冲入后才打拟声词。</p>
-          <div class="cel-word" data-seq="word" aria-label="轰隆隆隆轰"><span>轰</span><span>隆</span><span>隆</span><span>隆</span><span>轰</span></div>
-          <div class="cel-stars" data-seq="stars"></div>
+          <div class="an-spread" data-seq="panel">
+            <svg class="an-art" viewBox="0 0 560 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <clipPath id="an-cut-main">
+                  <polygon points="18,16 544,6 520,174 8,192"/>
+                </clipPath>
+              </defs>
+              <polygon points="28,24 554,14 530,182 18,200" fill="var(--mf-ink)"/>
+              <g clip-path="url(#an-cut-main)">
+                <rect width="560" height="200" fill="var(--mf-surface)"/>
+                <polygon points="0,0 560,0 560,126 0,154" fill="color-mix(in srgb, var(--mf-accent) 18%, var(--mf-surface))"/>
+                <g stroke="var(--mf-ink)" opacity=".9">
+                  <path d="M280 96L0 14M280 96L0 44M280 96L0 82M280 96L0 124M280 96L0 166" stroke-width="2.4"/>
+                  <path d="M280 96L92 0M280 96L164 0M280 96L238 0M280 96L334 0M280 96L416 0" stroke-width="1.8"/>
+                  <path d="M280 96L560 18M280 96L560 62M280 96L560 108M280 96L560 158M280 96L468 200" stroke-width="2.5"/>
+                  <path d="M280 96L116 200M280 96L208 200M280 96L368 200" stroke-width="1.6"/>
+                </g>
+                <polygon points="74,48 486,34 468,140 58,154" fill="var(--mf-bg)" stroke="var(--mf-ink)" stroke-width="5"/>
+                <path d="M58 64L118 42L104 98L142 40L188 84L214 38L276 80L316 36L354 84L404 38L444 92L486 34V14L58 28Z" fill="var(--mf-ink)"/>
+                <polygon points="104,76 236,86 226,120 118,118" fill="var(--mf-surface)"/>
+                <path d="M98 72L242 86L232 96L106 84Z" fill="var(--mf-ink)"/>
+                <path d="M116 116L228 122" stroke="var(--mf-ink)" stroke-width="3.2" stroke-linecap="round"/>
+                <ellipse cx="182" cy="100" rx="28" ry="20" fill="var(--mf-accent)"/>
+                <ellipse cx="184" cy="100" rx="14" ry="15" fill="var(--mf-ink)"/>
+                <polygon points="164,84 182,92 172,98 158,89" fill="var(--mf-surface)"/>
+                <circle cx="196" cy="110" r="3.5" fill="var(--mf-surface)"/>
+                <polygon points="456,64 324,82 334,116 442,110" fill="var(--mf-surface)"/>
+                <path d="M462 58L318 82L328 92L454 74Z" fill="var(--mf-ink)"/>
+                <path d="M444 108L332 118" stroke="var(--mf-ink)" stroke-width="3.2" stroke-linecap="round"/>
+                <ellipse cx="378" cy="94" rx="26" ry="19" fill="var(--mf-alt)"/>
+                <ellipse cx="376" cy="94" rx="13" ry="14" fill="var(--mf-ink)"/>
+                <polygon points="362,79 378,86 368,92 356,84" fill="var(--mf-surface)"/>
+                <circle cx="388" cy="104" r="3.2" fill="var(--mf-surface)"/>
+                <path d="M254 88L278 118L268 126" fill="none" stroke="var(--mf-ink)" stroke-width="3.5" stroke-linejoin="round"/>
+              </g>
+              <polygon points="18,16 544,6 520,174 8,192" fill="none" stroke="var(--mf-ink)" stroke-width="5"/>
+            </svg>
+            <div class="an-stars" data-seq="stars"></div>
+          </div>
+          <h3 class="an-title" data-theme="title" data-seq="title">突围</h3>
+          <div class="an-word" data-seq="word" aria-label="轰隆隆！">
+            <span>轰</span><span>隆</span><span>隆</span><span>！</span>
+          </div>
         </div>`,
       slots(root) {
         return {
@@ -285,28 +441,39 @@
           word: $$('[data-seq="word"] span', root)
         }
       },
-      fx: {stars: {size: 280}}
+      fx: {stars: {size: 240}}
     },
     {
       id: 'swiss',
       palettes: ['signal-red', 'news', 'primary', 'carbon'],
-      usage: '标题贴左，编号独占一栏，横线跨栏。按基线推进，不给字加回弹。',
+      usage: '四栏图形沿同一条基线依次出现。粗横线划过后，展名从左侧入场。',
       html: `
-        <div class="swiss-wrap" data-theme="panel">
-          <div class="swiss-top">
-            <span data-theme="label">N° 04 / 网格刊头</span>
-            <span class="swiss-index">ZÜRICH · 1957</span>
+        <div class="sw-poster">
+          <div class="sw-grid-bg" aria-hidden="true"></div>
+          <div class="sw-top">
+            <span class="sw-kicker" data-theme="label">N° 04 / 网格刊头</span>
+            <span class="sw-place">ZÜRICH · 1957</span>
           </div>
-          <div class="swiss-cols" data-seq="columns" aria-hidden="true">
-            <span>01</span><span>02</span><span>03</span><span>04</span>
+          <div class="sw-cols" data-seq="columns" aria-hidden="true">
+            <div class="sw-col sw-c1"><span>01</span><i class="sw-block"></i></div>
+            <div class="sw-col sw-c2"><span>02</span><i class="sw-arc"></i></div>
+            <div class="sw-col sw-c3"><span>03</span><i class="sw-block"></i></div>
+            <div class="sw-col sw-c4"><span>04</span><i class="sw-block"></i></div>
           </div>
-          <h3 data-theme="title" data-seq="title">网格刊头</h3>
-          <i data-theme="rule" data-seq="rule" aria-hidden="true"></i>
-          <p data-theme="body">左侧基线，粗横线，分栏对齐。按基线推进，不给字加回弹。</p>
+          <i class="sw-rule" data-theme="rule" data-seq="rule" aria-hidden="true"></i>
+          <div class="sw-bottom">
+            <div class="sw-head-wrap" data-seq="title">
+              <h3 class="sw-title" data-theme="title">网格构成</h3>
+            </div>
+            <div class="sw-meta">
+              <strong>国际主义版式展</strong>
+              <p data-theme="body">设计博物馆 · 二层展厅</p>
+            </div>
+          </div>
         </div>`,
       slots(root) {
         return {
-          columns: $$('[data-seq="columns"] span', root),
+          columns: $$('[data-seq="columns"] .sw-col', root),
           rule: $('[data-seq="rule"]', root),
           title: $('[data-seq="title"]', root)
         }
@@ -315,14 +482,37 @@
     {
       id: 'postmodern',
       palettes: ['sorbet', 'lemon', 'peach', 'pool'],
-      usage: '主字块压住偏移色纸的一角，让角标签先跳，正文字距保持规整。',
+      usage: '让角标先跳进画面，再把四个字逐个贴上去。每张纸片的倾角都略有不同。',
       html: `
-        <div class="pm-wrap" data-theme="panel">
-          <span class="pm-label" data-theme="label" data-seq="label">ODD / 04</span>
-          <div class="pm-shapes" data-seq="shapes"></div>
-          <div class="pm-title" data-theme="title" data-seq="title" aria-label="错拍派对"></div>
-          <i data-theme="rule" aria-hidden="true"></i>
-          <p data-theme="body">标签先跳入空角，图形向外散，标题穿插进来。</p>
+        <div class="po-mat">
+          <svg class="po-scraps" viewBox="0 0 560 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect x="26" y="34" width="176" height="118" transform="rotate(-7 114 93)" fill="var(--mf-surface)" stroke="var(--mf-ink)" stroke-width="2.5"/>
+            <g transform="rotate(-7 114 93)" stroke="color-mix(in srgb, var(--mf-ink) 18%, transparent)" stroke-width="1">
+              <line x1="26" y1="58" x2="202" y2="58"/><line x1="26" y1="82" x2="202" y2="82"/><line x1="26" y1="106" x2="202" y2="106"/><line x1="26" y1="130" x2="202" y2="130"/>
+              <line x1="58" y1="34" x2="58" y2="152"/><line x1="90" y1="34" x2="90" y2="152"/><line x1="122" y1="34" x2="122" y2="152"/><line x1="154" y1="34" x2="154" y2="152"/>
+            </g>
+            <polygon points="348,26 522,48 510,168 332,146" fill="var(--mf-alt)"/>
+            <polygon points="354,32 528,54 516,174 338,152" fill="none" stroke="var(--mf-ink)" stroke-width="2.5"/>
+            <path d="M58 242L72 224L90 240L106 220L124 238L142 218L162 238L180 220L198 242" fill="none" stroke="var(--mf-accent)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="448" cy="214" r="34" fill="var(--mf-accent)" opacity=".85"/>
+            <circle cx="436" cy="204" r="34" fill="none" stroke="var(--mf-ink)" stroke-width="2.5" stroke-dasharray="6 5"/>
+            <rect x="164" y="18" width="66" height="20" transform="rotate(11 197 28)" fill="color-mix(in srgb, var(--mf-surface) 78%, transparent)" stroke="color-mix(in srgb, var(--mf-ink) 35%, transparent)" stroke-width="1"/>
+            <rect x="330" y="144" width="54" height="18" transform="rotate(-19 357 153)" fill="color-mix(in srgb, var(--mf-surface) 78%, transparent)" stroke="color-mix(in srgb, var(--mf-ink) 35%, transparent)" stroke-width="1"/>
+          </svg>
+          <div class="po-shapes" data-seq="shapes"></div>
+          <span class="po-label" data-theme="label" data-seq="label">ODD / 04</span>
+          <div class="po-title" data-theme="title" data-seq="title" aria-label="错拍派对"></div>
+          <div class="po-footer">
+            <span class="po-zine">双面单曲 · 限量压片</span>
+            <svg class="po-barcode" viewBox="0 0 68 24" aria-hidden="true">
+              <g fill="var(--mf-ink)">
+                <rect x="0" width="3" height="24"/><rect x="5" width="1.5" height="24"/><rect x="9" width="4" height="24"/>
+                <rect x="16" width="2" height="24"/><rect x="20" width="1" height="24"/><rect x="24" width="5" height="24"/>
+                <rect x="32" width="2" height="24"/><rect x="37" width="3.5" height="24"/><rect x="43" width="1.5" height="24"/>
+                <rect x="48" width="4" height="24"/><rect x="55" width="2" height="24"/><rect x="60" width="3" height="24"/><rect x="65" width="3" height="24"/>
+              </g>
+            </svg>
+          </div>
         </div>`,
       init(root) {
         splitSpans($('[data-seq="title"]', root), '错拍派对')
@@ -334,24 +524,31 @@
           title: $$('[data-seq="title"] span', root)
         }
       },
-      fx: {shapes: {size: 280}}
+      fx: {shapes: {size: 260}}
     },
     {
       id: 'bauhaus',
       palettes: ['primary', 'snow', 'flax', 'plum'],
-      usage: '圆形和矩形各占一格，共用一条水平轴。图形拼完再摆上栏名。',
+      usage: '左侧色块拼合后，右侧标题逐字出现。中间的竖线把图和字分开。',
       html: `
-        <div class="bh-wrap" data-theme="panel">
-          <div class="bh-matrix" data-seq="matrix">
+        <div class="bx-poster">
+          <div class="bx-axis" aria-hidden="true"></div>
+          <div class="bx-matrix" data-seq="matrix">
             <div class="bh-static" aria-hidden="true">
-              <span></span><span></span><span></span><span></span><span></span><span></span>
+              <span class="bx-s1"></span>
+              <span class="bx-s2"></span>
+              <span class="bx-s3"></span>
+              <span class="bx-s4"></span>
+              <span class="bx-s5"></span>
+              <span class="bx-s6"></span>
             </div>
           </div>
-          <div class="bh-side">
-            <span data-theme="label" data-seq="label">形态习作</span>
-            <div class="bh-title" data-theme="title" data-seq="title" aria-label="形态习作"></div>
-            <i data-theme="rule" aria-hidden="true"></i>
-            <p data-theme="body">圆与方各占一格，共用一条水平轴。图形拼完再摆上栏名。</p>
+          <div class="bx-side">
+            <div class="bx-year">DESSAU · 1923</div>
+            <span class="bx-label" data-theme="label" data-seq="label">习作 04</span>
+            <div class="bx-title" data-theme="title" data-seq="title" aria-label="形态习作"></div>
+            <i class="bx-rule" data-theme="rule" aria-hidden="true"></i>
+            <p class="bx-note" data-theme="body">圆、方、三角共用一条构成轴。</p>
           </div>
         </div>`,
       init(root) {
@@ -364,22 +561,63 @@
           label: $('[data-seq="label"]', root)
         }
       },
-      fx: {matrix: {size: 220}}
+      fx: {matrix: {size: 186}}
     },
     {
       id: 'shojo',
       palettes: ['pearl', 'sakura', 'lilac', 'flax'],
-      usage: '对白沿椭圆留白安放，花瓣从侧边掠过，星芒不要挡住眼睛。',
+      usage: '标题沿窗拱排开。花瓣从两侧飘过，水面下方留给对白。',
       html: `
-        <div class="shojo-water" data-seq="water"></div>
-        <div class="shojo-wrap" data-theme="panel">
-          <span data-theme="label">第 04 话</span>
-          <h3 data-theme="title" data-seq="title" aria-label="花开的时候"></h3>
-          <i data-theme="rule" aria-hidden="true"></i>
-          <p data-theme="body" data-seq="note">对白沿椭圆留白安放，花瓣从侧边掠过。</p>
+        <div class="sj-scene">
+          <svg class="sj-backdrop" viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <defs>
+              <linearGradient id="sj-sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" style="stop-color:color-mix(in srgb, var(--mf-alt) 24%, var(--mf-bg))"/>
+                <stop offset="56%" style="stop-color:color-mix(in srgb, var(--mf-accent) 18%, var(--mf-surface))"/>
+                <stop offset="57%" style="stop-color:color-mix(in srgb, var(--mf-alt) 30%, var(--mf-bg))"/>
+                <stop offset="100%" style="stop-color:color-mix(in srgb, var(--mf-accent) 26%, var(--mf-bg))"/>
+              </linearGradient>
+              <clipPath id="sj-arch">
+                <path d="M56 320V144A224 128 0 0 1 504 144V320Z"/>
+              </clipPath>
+            </defs>
+            <rect width="560" height="320" fill="var(--mf-bg)"/>
+            <g clip-path="url(#sj-arch)">
+              <rect width="560" height="320" fill="url(#sj-sky)"/>
+              <path d="M406 60A34 34 0 1 0 434 112A26 26 0 1 1 406 60Z" fill="var(--mf-surface)" opacity=".95"/>
+              <path d="M126 70Q128 82 140 84Q128 86 126 98Q124 86 112 84Q124 82 126 70Z" fill="var(--mf-surface)"/>
+              <path d="M174 52Q175 59 182 60Q175 61 174 68Q173 61 166 60Q173 59 174 52Z" fill="var(--mf-accent)" opacity=".75"/>
+              <path d="M364 118Q365 123 370 124Q365 125 364 130Q363 125 358 124Q363 123 364 118Z" fill="var(--mf-surface)" opacity=".85"/>
+              <path d="M196 184C244 166 322 168 370 184Z" fill="color-mix(in srgb, var(--mf-ink) 18%, transparent)"/>
+              <line x1="56" y1="184" x2="504" y2="184" stroke="color-mix(in srgb, var(--mf-surface) 75%, transparent)" stroke-width="1.5"/>
+              <g stroke="var(--mf-surface)" stroke-linecap="round" opacity=".78">
+                <line x1="366" y1="198" x2="438" y2="198" stroke-width="3"/>
+                <line x1="348" y1="214" x2="452" y2="214" stroke-width="2"/>
+                <line x1="378" y1="230" x2="424" y2="230" stroke-width="1.6"/>
+                <line x1="118" y1="224" x2="186" y2="224" stroke-width="1.5" opacity=".55"/>
+                <line x1="142" y1="242" x2="218" y2="242" stroke-width="1.2" opacity=".4"/>
+              </g>
+              <g fill="var(--mf-accent)" opacity=".72">
+                <ellipse cx="118" cy="134" rx="8" ry="4" transform="rotate(-28 118 134)"/>
+                <ellipse cx="152" cy="164" rx="6" ry="3.2" transform="rotate(34 152 164)"/>
+                <ellipse cx="448" cy="144" rx="7" ry="3.6" transform="rotate(-40 448 144)"/>
+              </g>
+              <path d="M56 184L56 320M504 184L504 320" stroke="var(--mf-surface)" stroke-width="6"/>
+            </g>
+            <path d="M56 320V144A224 128 0 0 1 504 144V320" fill="none" stroke="var(--mf-surface)" stroke-width="8"/>
+            <path d="M62 320V144A218 122 0 0 1 498 144V320" fill="none" stroke="var(--mf-accent)" stroke-width="1.8" opacity=".8"/>
+            <path d="M56 18C94 34 102 88 86 146C74 190 78 258 96 320H0V0H56Z" fill="color-mix(in srgb, var(--mf-surface) 72%, var(--mf-bg))" stroke="color-mix(in srgb, var(--mf-accent) 28%, transparent)" stroke-width="1.2"/>
+            <path d="M504 18C466 34 458 88 474 146C486 190 482 258 464 320H560V0H504Z" fill="color-mix(in srgb, var(--mf-surface) 72%, var(--mf-bg))" stroke="color-mix(in srgb, var(--mf-accent) 28%, transparent)" stroke-width="1.2"/>
+          </svg>
+          <div class="sj-water" data-seq="water"></div>
+          <div class="sj-copy">
+            <span class="sj-chap" data-theme="label">第 04 话</span>
+            <h3 class="sj-title" data-theme="title" data-seq="title" aria-label="雨停时的月光"></h3>
+            <p class="sj-note" data-theme="body" data-seq="note">「别回头，风把花吹过桥了。」</p>
+          </div>
         </div>`,
       init(root) {
-        splitSpans($('[data-seq="title"]', root), '花开的时候')
+        splitSpans($('[data-seq="title"]', root), '雨停时的月光')
       },
       slots(root) {
         return {
@@ -388,25 +626,156 @@
           note: $('[data-seq="note"]', root)
         }
       },
-      fx: {water: {size: 360}}
+      fx: {water: {size: 320}}
     },
-    makeHudDemo('mecha', ['reactor', 'arcade', 'ion', 'carbon'],
-      '舱门留一道狭缝，能源条到位后上下装甲错开，停在驾驶员视线。',
-      '机甲出击', '舱门锁定', '037219'),
+    {
+      id: 'mecha',
+      palettes: ['reactor', 'arcade', 'ion', 'carbon'],
+      usage: '舱门打开，准星锁定面罩。底部的充能条和机体编号分两步点亮。',
+      html: `
+        <div class="mh-hangar">
+          <div class="mh-hazard mh-hazard-top" aria-hidden="true"></div>
+          <div class="mh-backdrop-num" aria-hidden="true">07</div>
+          <div class="mh-head">
+            <div class="mh-head-left">
+              <span class="mh-unit" data-theme="label">UNIT-07 / 整备坞</span>
+              <h3 class="mh-title" data-theme="title">机甲出击</h3>
+            </div>
+            <span class="mh-state">ARMOR · SEALED</span>
+          </div>
+          <div class="mh-bay" data-seq="screen">
+            <svg class="mh-svg" viewBox="0 0 540 164" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+              <g fill="color-mix(in srgb, var(--mf-ink) 10%, transparent)" stroke="color-mix(in srgb, var(--mf-ink) 28%, transparent)" stroke-width="1.2">
+                <path d="M16 10L68 10L84 154L16 154Z"/>
+                <path d="M524 10L472 10L456 154L524 154Z"/>
+                <line x1="94" y1="0" x2="128" y2="164"/>
+                <line x1="446" y1="0" x2="412" y2="164"/>
+                <rect x="30" y="34" width="12" height="92" fill="color-mix(in srgb, var(--mf-ink) 18%, transparent)"/>
+                <rect x="498" y="34" width="12" height="92" fill="color-mix(in srgb, var(--mf-ink) 18%, transparent)"/>
+              </g>
+              <g>
+                <polygon points="104,158 128,88 184,74 202,158" fill="color-mix(in srgb, var(--mf-surface) 88%, var(--mf-bg))" stroke="var(--mf-ink)" stroke-width="2"/>
+                <polygon points="436,158 412,88 356,74 338,158" fill="color-mix(in srgb, var(--mf-surface) 88%, var(--mf-bg))" stroke="var(--mf-ink)" stroke-width="2"/>
+                <polygon points="122,94 176,82 166,110 114,122" fill="var(--mf-accent)"/>
+                <polygon points="418,94 364,82 374,110 426,122" fill="var(--mf-accent)"/>
+                <line x1="126" y1="128" x2="190" y2="116" stroke="var(--mf-ink)" stroke-width="1.4" opacity=".6"/>
+                <line x1="414" y1="128" x2="350" y2="116" stroke="var(--mf-ink)" stroke-width="1.4" opacity=".6"/>
+                <polygon points="204,158 214,68 270,44 326,68 336,158" fill="var(--mf-surface)" stroke="var(--mf-ink)" stroke-width="2.2"/>
+                <polygon points="214,68 232,158 204,158" fill="color-mix(in srgb, var(--mf-ink) 16%, transparent)"/>
+                <polygon points="326,68 308,158 336,158" fill="color-mix(in srgb, var(--mf-ink) 16%, transparent)"/>
+                <polygon points="270,66 226,42 154,18 232,58" fill="var(--mf-alt)" stroke="var(--mf-ink)" stroke-width="1.4"/>
+                <polygon points="270,66 314,42 386,18 308,58" fill="var(--mf-alt)" stroke="var(--mf-ink)" stroke-width="1.4"/>
+                <polygon points="256,40 284,40 278,86 262,86" fill="var(--mf-accent)" stroke="var(--mf-ink)" stroke-width="1.4"/>
+                <polygon points="264,52 276,52 274,74 266,74" fill="var(--mf-alt)"/>
+                <polygon points="222,92 260,103 280,103 318,92 310,111 278,118 262,118 230,111" fill="var(--mf-ink)"/>
+                <polygon points="228,97 259,105 256,111 232,107" fill="var(--mf-accent)"/>
+                <polygon points="312,97 281,105 284,111 308,107" fill="var(--mf-accent)"/>
+                <polygon points="242,118 298,118 286,148 254,148" fill="var(--mf-bg)" stroke="var(--mf-ink)" stroke-width="1.8"/>
+                <line x1="254" y1="128" x2="286" y2="128" stroke="var(--mf-accent)" stroke-width="2"/>
+                <line x1="258" y1="137" x2="282" y2="137" stroke="var(--mf-ink)" stroke-width="1.8"/>
+                <line x1="88" y1="126" x2="108" y2="126" stroke="var(--mf-alt)" stroke-width="4"/>
+                <line x1="432" y1="126" x2="452" y2="126" stroke="var(--mf-alt)" stroke-width="4"/>
+                <circle cx="118" cy="146" r="3" fill="var(--mf-ink)"/>
+                <circle cx="422" cy="146" r="3" fill="var(--mf-ink)"/>
+              </g>
+            </svg>
+            <div class="mh-lock" data-seq="lock"></div>
+          </div>
+          <div class="mh-bottom">
+            <div class="mh-charge">
+              <span class="mh-charge-label">REACTOR CHARGE</span>
+              <div class="mh-rail"><i class="mh-gauge" data-seq="gauge"></i></div>
+            </div>
+            <div class="mh-serial">
+              <span class="mh-serial-tag">SERIAL</span>
+              <div class="mh-digits" data-seq="digits" aria-label="037219"></div>
+            </div>
+          </div>
+          <div class="mh-hazard mh-hazard-bot" aria-hidden="true"></div>
+        </div>`,
+      init(root) {
+        splitSpans($('[data-seq="digits"]', root), '037219')
+      },
+      slots(root) {
+        return {
+          screen: $('[data-seq="screen"]', root),
+          gauge: $('[data-seq="gauge"]', root),
+          lock: $('[data-seq="lock"]', root),
+          digits: $$('[data-seq="digits"] span', root)
+        }
+      },
+      fx: {lock: {size: 162}}
+    },
     {
       id: 'after-school',
       palettes: ['sunset', 'sky', 'tea', 'snow'],
-      usage: '电线比远处云层移动得快，车窗柱经过时换景。空侧放一行歌名。',
+      usage: '车窗外从黄昏转入夜色。窗框和纸车票留在原位，歌名写在窗沿下。',
       html: `
-        <div class="qs-shots" aria-hidden="true">
-          <div class="qs-shot qs-out" data-seq="out"></div>
-          <div class="qs-shot qs-in" data-seq="in"></div>
-        </div>
-        <div class="qs-panel" data-theme="panel">
-          <span data-theme="label">第 12 话</span>
-          <h3 data-theme="title" data-seq="headline">末班车</h3>
-          <i data-theme="rule" aria-hidden="true"></i>
-          <p data-theme="body">站台上还剩一盏灯，车窗把黄昏切成两半。</p>
+        <div class="as-car">
+          <div class="as-shots" aria-hidden="true">
+            <div class="as-shot as-shot-a" data-seq="out">
+              <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="as-sky-a" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" style="stop-color:color-mix(in srgb, var(--mf-alt) 58%, var(--mf-surface))"/>
+                    <stop offset="56%" style="stop-color:color-mix(in srgb, var(--mf-accent) 44%, var(--mf-bg))"/>
+                    <stop offset="100%" style="stop-color:color-mix(in srgb, var(--mf-accent) 82%, var(--mf-ink))"/>
+                  </linearGradient>
+                </defs>
+                <rect width="560" height="280" fill="url(#as-sky-a)"/>
+                <circle cx="404" cy="116" r="46" fill="var(--mf-surface)" opacity=".92"/>
+                <path d="M0 148Q92 108 176 138Q240 120 318 144Q418 112 560 146V280H0Z" fill="color-mix(in srgb, var(--mf-surface) 38%, transparent)"/>
+                <path d="M0 206H52V178H96V206H148V166H188V206H268V184H306V206H396V172H448V206H560V280H0Z" fill="color-mix(in srgb, var(--mf-ink) 74%, var(--mf-alt))"/>
+                <path d="M-10 86Q276 142 570 72M-10 104Q276 156 570 90" fill="none" stroke="var(--mf-ink)" stroke-width="1.8" opacity=".7"/>
+              </svg>
+            </div>
+            <div class="as-shot as-shot-b" data-seq="in">
+              <svg viewBox="0 0 560 280" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="as-sky-b" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" style="stop-color:color-mix(in srgb, var(--mf-ink) 56%, var(--mf-alt))"/>
+                    <stop offset="48%" style="stop-color:color-mix(in srgb, var(--mf-alt) 52%, var(--mf-bg))"/>
+                    <stop offset="82%" style="stop-color:color-mix(in srgb, var(--mf-accent) 68%, var(--mf-bg))"/>
+                    <stop offset="100%" style="stop-color:color-mix(in srgb, var(--mf-ink) 80%, var(--mf-accent))"/>
+                  </linearGradient>
+                </defs>
+                <rect width="560" height="280" fill="url(#as-sky-b)"/>
+                <path d="M0 102Q84 72 184 96Q268 78 356 106Q446 84 560 112V162H0Z" fill="color-mix(in srgb, var(--mf-surface) 30%, transparent)"/>
+                <path d="M356 42A20 20 0 1 0 374 74A15 15 0 1 1 356 42Z" fill="var(--mf-surface)" opacity=".95"/>
+                <circle cx="430" cy="54" r="1.8" fill="var(--mf-surface)"/>
+                <circle cx="386" cy="78" r="1.2" fill="var(--mf-surface)"/>
+                <circle cx="152" cy="48" r="1.5" fill="var(--mf-surface)"/>
+                <path d="M0 186Q108 156 232 178Q368 150 560 184V280H0Z" fill="color-mix(in srgb, var(--mf-ink) 52%, var(--mf-alt))"/>
+                <path d="M0 210H72V178H126V210H168V192H214V210H328V172H362V210H454V186H514V210H560V280H0Z" fill="var(--mf-ink)"/>
+                <g fill="var(--mf-surface)" opacity=".8">
+                  <rect x="88" y="188" width="8" height="10"/><rect x="104" y="188" width="8" height="10"/>
+                  <rect x="338" y="182" width="6" height="9"/><rect x="348" y="182" width="6" height="9"/>
+                  <rect x="468" y="194" width="9" height="7"/><rect x="484" y="194" width="9" height="7"/>
+                </g>
+                <line x1="256" y1="0" x2="256" y2="210" stroke="var(--mf-ink)" stroke-width="5"/>
+                <line x1="234" y1="68" x2="278" y2="68" stroke="var(--mf-ink)" stroke-width="4"/>
+                <path d="M-10 56Q256 128 570 42M-10 74Q256 144 570 60" fill="none" stroke="var(--mf-ink)" stroke-width="1.8" opacity=".82"/>
+                <circle cx="418" cy="148" r="7" fill="var(--mf-surface)"/>
+                <circle cx="418" cy="148" r="18" fill="var(--mf-surface)" opacity=".22"/>
+                <line x1="418" y1="155" x2="418" y2="210" stroke="var(--mf-ink)" stroke-width="3.2"/>
+              </svg>
+            </div>
+          </div>
+          <div class="as-frame" aria-hidden="true">
+            <div class="as-mullion"></div>
+            <div class="as-strap as-strap-l"><i></i></div>
+            <div class="as-strap as-strap-r"><i></i></div>
+          </div>
+          <div class="as-sill">
+            <div class="as-caption">
+              <span class="as-track" data-theme="label">第 12 话</span>
+              <h3 class="as-title" data-theme="title" data-seq="headline">末班电车</h3>
+            </div>
+            <div class="as-ticket" data-theme="panel">
+              <span class="as-route">南口 → 港湾</span>
+              <strong class="as-time">18:42</strong>
+            </div>
+          </div>
         </div>`,
       slots(root) {
         return {
@@ -418,16 +787,46 @@
     {
       id: 'grimoire',
       palettes: ['astral', 'orchid', 'brass', 'marine'],
-      usage: '内外刻环反转，菱形合拢时停住中心印记。字幕留在环外。',
+      usage: '光芒散开时，徽印旋入星盘中心。把铭文放在刻度环外，避免笔画和刻线重叠。',
       html: `
-        <div class="gm-wrap" data-theme="panel">
-          <div class="gm-rays" data-seq="rays"></div>
-          <span data-theme="label">第 07 章</span>
-          <i data-theme="rule" aria-hidden="true"></i>
-          <h3 data-theme="title">星轨魔法阵</h3>
-          <p data-theme="body">内外刻环反转，菱形合拢时停住中心印记。</p>
-          <div class="gm-seal" data-seq="seal"><span>星</span></div>
-          <div class="gm-name" data-seq="name" aria-label="星轨解印"></div>
+        <div class="grn-page">
+          <div class="grn-frame" aria-hidden="true">
+            <span class="grn-folio" data-theme="label">FOLIO VII</span>
+            <span class="grn-chap">星象第七章</span>
+          </div>
+          <h3 class="grn-title" data-theme="title">星轨魔法阵</h3>
+          <div class="grn-circle-box">
+            <div class="grn-rays" data-seq="rays"></div>
+            <svg class="grn-astrolabe" viewBox="0 0 240 240" aria-hidden="true">
+              <circle cx="120" cy="120" r="106" fill="none" stroke="var(--mf-accent)" stroke-width="1.4" opacity=".7"/>
+              <circle cx="120" cy="120" r="95" fill="none" stroke="var(--mf-alt)" stroke-width="1" stroke-dasharray="3 5" opacity=".75"/>
+              <circle cx="120" cy="120" r="76" fill="none" stroke="var(--mf-accent)" stroke-width="1.8"/>
+              <polygon points="120,44 196,120 120,196 44,120" fill="none" stroke="var(--mf-alt)" stroke-width="1.3" opacity=".82"/>
+              <polygon points="66,66 174,66 174,174 66,174" fill="none" stroke="var(--mf-accent)" stroke-width="1.1" opacity=".62"/>
+              <g stroke="var(--mf-accent)" stroke-width="1.2" opacity=".72">
+                <line x1="120" y1="14" x2="120" y2="26"/><line x1="120" y1="214" x2="120" y2="226"/>
+                <line x1="14" y1="120" x2="26" y2="120"/><line x1="214" y1="120" x2="226" y2="120"/>
+                <line x1="45" y1="45" x2="54" y2="54"/><line x1="195" y1="45" x2="186" y2="54"/>
+                <line x1="45" y1="195" x2="54" y2="186"/><line x1="195" y1="195" x2="186" y2="186"/>
+                <line x1="173" y1="28" x2="167" y2="39"/><line x1="67" y1="28" x2="73" y2="39"/>
+                <line x1="173" y1="212" x2="167" y2="201"/><line x1="67" y1="212" x2="73" y2="201"/>
+                <line x1="28" y1="67" x2="39" y2="73"/><line x1="212" y1="67" x2="201" y2="73"/>
+                <line x1="28" y1="173" x2="39" y2="167"/><line x1="212" y1="173" x2="201" y2="167"/>
+              </g>
+              <g fill="var(--mf-alt)">
+                <circle cx="120" cy="25" r="3"/><circle cx="215" cy="120" r="3"/>
+                <circle cx="120" cy="215" r="3"/><circle cx="25" cy="120" r="3"/>
+              </g>
+              <path d="M120 34Q124 44 134 44Q124 48 120 56Q116 48 106 44Q116 44 120 34Z" fill="var(--mf-ink)" opacity=".85"/>
+              <path d="M120 184Q124 192 132 194Q124 196 120 206Q116 196 108 194Q116 192 120 184Z" fill="var(--mf-ink)" opacity=".85"/>
+            </svg>
+            <div class="grn-seal" data-seq="seal">
+              <span>星</span>
+            </div>
+          </div>
+          <div class="grn-ribbon">
+            <div class="grn-name" data-seq="name" aria-label="星轨解印"></div>
+          </div>
         </div>`,
       init(root) {
         splitSpans($('[data-seq="name"]', root), '星轨解印')
@@ -439,25 +838,43 @@
           name: $$('[data-seq="name"] span', root)
         }
       },
-      fx: {rays: {size: 330}}
+      fx: {rays: {size: 270}}
     },
     {
       id: 'shadow-play',
       palettes: ['binary', 'film', 'snow', 'carbon'],
-      usage: '让前景的大块轮廓填满视野，下一镜从反色负形里出现。歌词在静止段读完。',
+      usage: '反色画幅收起，谢幕字幕逐字消失，最后只留下黑白剪影。',
       html: `
-        <div class="sh-wrap" data-theme="panel">
-          <div class="sh-photo" data-seq="photo">
-            <div class="sh-scene"><span class="sh-moon"></span><span class="sh-figure"></span></div>
+        <div class="sp-theater">
+          <svg class="sp-stage-art" viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+            <rect width="560" height="320" fill="var(--mf-bg)"/>
+            <circle cx="386" cy="96" r="64" fill="var(--mf-ink)"/>
+            <circle cx="408" cy="84" r="56" fill="var(--mf-bg)"/>
+            <circle cx="386" cy="96" r="72" fill="none" stroke="var(--mf-ink)" stroke-width="2" stroke-dasharray="14 8"/>
+            <path d="M180 128Q198 112 220 120Q240 100 264 114Q238 122 228 134Q210 132 194 148Q202 128 180 128Z" fill="var(--mf-ink)"/>
+            <path d="M0 246Q120 198 258 228Q398 192 560 236V320H0Z" fill="var(--mf-ink)"/>
+            <path d="M254 226L262 170L248 164L266 156L268 140C268 126 286 126 286 140L288 156L308 164L292 172L298 228Z" fill="var(--mf-ink)"/>
+            <path d="M266 158L326 112" stroke="var(--mf-ink)" stroke-width="2.6"/>
+            <circle cx="326" cy="126" r="7" fill="var(--mf-bg)" stroke="var(--mf-ink)" stroke-width="2.4"/>
+            <path d="M0 0H560V320H506V138C506 54 416 14 280 14C144 14 54 54 54 138V320H0Z" fill="var(--mf-ink)"/>
+            <rect x="66" y="256" width="428" height="44" fill="var(--mf-ink)"/>
+          </svg>
+          <div class="sp-base-bar">
+            <span class="sp-act" data-theme="label">ACT IV · 终场</span>
+            <h3 class="sp-title" data-theme="title">影绘谢幕</h3>
           </div>
-          <div class="sh-credit" data-seq="credit" aria-label="影绘谢幕"></div>
-          <span data-theme="label">SHADOW / 04</span>
-          <h3 class="sh-title" data-theme="title">黑白影绘</h3>
-          <i class="sh-hidden" data-theme="rule" aria-hidden="true"></i>
-          <p class="sh-hidden" data-theme="body">让前景的大块轮廓填满视野，下一镜从反色负形里出现。</p>
+          <div class="sp-reel" data-seq="photo" aria-hidden="true">
+            <svg viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice">
+              <rect width="560" height="320" fill="var(--mf-ink)"/>
+              <circle cx="280" cy="150" r="88" fill="var(--mf-bg)"/>
+              <path d="M260 218L268 162L252 152L272 146L274 130C274 118 292 118 292 130L294 146L314 154L296 164L304 218Z" fill="var(--mf-ink)"/>
+              <rect x="18" y="18" width="524" height="284" fill="none" stroke="var(--mf-bg)" stroke-width="2" opacity=".5"/>
+            </svg>
+          </div>
+          <div class="sp-credit" data-seq="credit" aria-label="剧终致谢"></div>
         </div>`,
       init(root) {
-        splitSpans($('[data-seq="credit"]', root), '影绘谢幕')
+        splitSpans($('[data-seq="credit"]', root), '剧终致谢')
       },
       slots(root) {
         return {
@@ -469,19 +886,47 @@
     {
       id: 'isometric',
       palettes: ['pool', 'indigo', 'copper', 'snow'],
-      usage: '让拼块按对角线落座。顶面保留完整图像，侧壁只用两级明暗。',
+      usage: '建筑沿对角线落到台基上，右侧图例从屋脊到台基依次展开。',
       html: `
-        <div class="iso-wrap">
-          <div class="iso-device" data-seq="device" data-theme="panel">
-            <div class="iso-deck" aria-hidden="true"><span></span><span></span><span></span></div>
-            <h3 data-theme="title">轴测积木</h3>
-            <p data-theme="body">让拼块按对角线落座，顶面保留完整画面，侧壁只用两级明暗。</p>
-            <i data-theme="rule" aria-hidden="true"></i>
+        <div class="ix-stage">
+          <div class="ix-title-block">
+            <h3 class="ix-title" data-theme="title">轴测积木</h3>
+            <span class="ix-sub">微型院落 · 30° 投影</span>
           </div>
-          <div class="iso-cards" aria-hidden="true">
-            <span data-seq="cards"></span><span data-seq="cards"></span><span data-seq="cards"></span>
+          <div class="ix-device" data-seq="device">
+            <svg viewBox="0 0 320 230" aria-hidden="true">
+              <polygon points="160,214 282,150 160,96 38,150" fill="color-mix(in srgb, var(--mf-ink) 16%, transparent)"/>
+              <polygon points="46,136 160,76 274,136 160,196" fill="var(--mf-surface)" stroke="var(--mf-ink)" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="46,136 160,196 160,212 46,152" fill="var(--mf-accent)" stroke="var(--mf-ink)" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="274,136 160,196 160,212 274,152" fill="var(--mf-alt)" stroke="var(--mf-ink)" stroke-width="2" stroke-linejoin="round"/>
+              <g>
+                <polygon points="94,108 156,76 218,108 156,140" fill="var(--mf-surface)" stroke="var(--mf-ink)" stroke-width="1.8" stroke-linejoin="round"/>
+                <polygon points="94,108 156,140 156,162 94,130" fill="color-mix(in srgb, var(--mf-accent) 78%, var(--mf-surface))" stroke="var(--mf-ink)" stroke-width="1.8" stroke-linejoin="round"/>
+                <polygon points="218,108 156,140 156,162 218,130" fill="var(--mf-alt)" stroke="var(--mf-ink)" stroke-width="1.8" stroke-linejoin="round"/>
+              </g>
+              <g>
+                <polygon points="118,62 156,42 194,62 156,82" fill="var(--mf-alt)" stroke="var(--mf-ink)" stroke-width="1.8" stroke-linejoin="round"/>
+                <polygon points="118,62 156,82 156,118 118,98" fill="var(--mf-surface)" stroke="var(--mf-ink)" stroke-width="1.8" stroke-linejoin="round"/>
+                <polygon points="194,62 156,82 156,118 194,98" fill="var(--mf-accent)" stroke="var(--mf-ink)" stroke-width="1.8" stroke-linejoin="round"/>
+                <polygon points="156,22 194,62 156,82" fill="var(--mf-ink)" stroke="var(--mf-ink)" stroke-width="1.6" stroke-linejoin="round"/>
+                <polygon points="156,22 118,62 156,82" fill="var(--mf-accent)" stroke="var(--mf-ink)" stroke-width="1.6" stroke-linejoin="round"/>
+              </g>
+              <g>
+                <polygon points="198,136 226,122 254,136 226,150" fill="color-mix(in srgb, var(--mf-accent) 32%, var(--mf-surface))" stroke="var(--mf-ink)" stroke-width="1.5"/>
+                <polygon points="74,134 94,124 114,134 94,144" fill="var(--mf-alt)" stroke="var(--mf-ink)" stroke-width="1.4"/>
+                <polygon points="82,118 94,100 106,118" fill="var(--mf-accent)" stroke="var(--mf-ink)" stroke-width="1.6" stroke-linejoin="round"/>
+                <line x1="94" y1="118" x2="94" y2="132" stroke="var(--mf-ink)" stroke-width="2.4"/>
+              </g>
+            </svg>
           </div>
-          <span class="iso-label" data-theme="label" data-seq="label">ISO / 04</span>
+          <div class="ix-side">
+            <div class="ix-cards" aria-hidden="true">
+              <div class="ix-fold" data-seq="cards"><i></i><span>顶层屋脊</span></div>
+              <div class="ix-fold" data-seq="cards"><i></i><span>双面立柱</span></div>
+              <div class="ix-fold" data-seq="cards"><i></i><span>斜角台基</span></div>
+            </div>
+            <span class="ix-label" data-theme="label" data-seq="label">ISO · 30°</span>
+          </div>
         </div>`,
       slots(root) {
         return {
@@ -494,19 +939,56 @@
     {
       id: 'porcelain',
       palettes: ['snow', 'flax', 'tea', 'pearl'],
-      usage: '侧光照亮瓷沿，图案嵌在盘心。按钮凸起，输入区内凹。',
+      usage: '借斜光显出盘心的花纹。等瓷盘转正，再显示下方的馆藏标签。',
       html: `
-        <div class="pr-wrap">
-          <div class="pr-item" data-seq="item" data-theme="panel">
-            <span class="pr-rim" aria-hidden="true"></span>
-            <span class="pr-core"><span class="pr-mark" aria-hidden="true"></span><strong>瓷</strong></span>
+        <div class="pc-stage">
+          <div class="pc-shadow-bar" aria-hidden="true"></div>
+          <div class="pc-item-wrap" data-seq="item">
+            <svg class="pc-plate" viewBox="0 0 220 220" aria-hidden="true">
+              <defs>
+                <radialGradient id="pc-glaze" cx="34%" cy="28%" r="72%">
+                  <stop offset="0%" style="stop-color:#ffffff;stop-opacity:.96"/>
+                  <stop offset="56%" style="stop-color:var(--mf-surface)"/>
+                  <stop offset="100%" style="stop-color:color-mix(in srgb, var(--mf-ink) 16%, var(--mf-surface))"/>
+                </radialGradient>
+                <radialGradient id="pc-well" cx="62%" cy="66%" r="64%">
+                  <stop offset="0%" style="stop-color:color-mix(in srgb, var(--mf-accent) 9%, var(--mf-surface))"/>
+                  <stop offset="100%" style="stop-color:color-mix(in srgb, var(--mf-ink) 12%, var(--mf-bg))"/>
+                </radialGradient>
+                <filter id="pc-drop" x="-30%" y="-30%" width="160%" height="160%">
+                  <feDropShadow dx="8" dy="14" stdDeviation="9" flood-color="#1a120a" flood-opacity=".2"/>
+                </filter>
+              </defs>
+              <circle cx="110" cy="110" r="96" fill="url(#pc-glaze)" filter="url(#pc-drop)"/>
+              <circle cx="110" cy="110" r="88" fill="none" stroke="var(--mf-accent)" stroke-width="1.8" opacity=".68"/>
+              <circle cx="110" cy="110" r="83" fill="none" stroke="color-mix(in srgb, var(--mf-ink) 16%, transparent)" stroke-width="1" stroke-dasharray="2 4"/>
+              <circle cx="110" cy="110" r="68" fill="url(#pc-well)"/>
+              <circle cx="110" cy="110" r="67" fill="none" stroke="color-mix(in srgb, var(--mf-surface) 85%, transparent)" stroke-width="2"/>
+              <g fill="none" stroke="var(--mf-accent)" stroke-width="1.6" stroke-linecap="round" opacity=".88">
+                <path d="M110 56C122 72 122 92 110 104C98 92 98 72 110 56Z" fill="color-mix(in srgb, var(--mf-accent) 16%, transparent)"/>
+                <path d="M164 110C148 122 128 122 116 110C128 98 148 98 164 110Z" fill="color-mix(in srgb, var(--mf-accent) 16%, transparent)"/>
+                <path d="M110 164C98 148 98 128 110 116C122 128 122 148 110 164Z" fill="color-mix(in srgb, var(--mf-accent) 16%, transparent)"/>
+                <path d="M56 110C72 98 92 98 104 110C92 122 72 122 56 110Z" fill="color-mix(in srgb, var(--mf-accent) 16%, transparent)"/>
+                <path d="M148 72C146 92 134 102 118 102C122 86 132 76 148 72Z"/>
+                <path d="M148 148C128 146 118 134 118 118C134 122 144 132 148 148Z"/>
+                <path d="M72 148C74 128 86 118 102 118C98 134 88 144 72 148Z"/>
+                <path d="M72 72C92 74 102 86 102 102C86 98 76 88 72 72Z"/>
+              </g>
+              <circle cx="110" cy="110" r="14" fill="var(--mf-surface)" stroke="var(--mf-accent)" stroke-width="1.6"/>
+              <text x="110" y="115" text-anchor="middle" fill="var(--mf-accent)" font-size="14" font-family="Georgia, 'Songti SC', serif" font-weight="700">窑</text>
+              <path d="M48 64A76 76 0 0 1 116 34" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".62"/>
+            </svg>
+            <div class="pc-glint" data-seq="glint" aria-hidden="true"></div>
           </div>
-          <div class="pr-glint" data-seq="glint" aria-hidden="true"></div>
-          <div class="pr-label" data-theme="label" data-seq="label" aria-label="浮雕瓷"></div>
-          <i class="pr-rule" data-theme="rule" aria-hidden="true"></i>
+          <div class="pc-caption">
+            <span class="pc-cat">NO. 04 · 瓷器馆</span>
+            <h3 class="pc-title" data-theme="title">白釉浮雕</h3>
+            <i class="pc-rule" data-theme="rule" aria-hidden="true"></i>
+            <div class="pc-label" data-theme="label" data-seq="label" aria-label="素青花盘"></div>
+          </div>
         </div>`,
       init(root) {
-        splitSpans($('[data-seq="label"]', root), '浮雕瓷')
+        splitSpans($('[data-seq="label"]', root), '素青花盘')
       },
       slots(root) {
         return {
@@ -515,28 +997,65 @@
           label: $$('[data-seq="label"] span', root)
         }
       },
-      fx: {glint: {size: 300}}
+      fx: {glint: {size: 260}}
     },
     {
       id: 'facets',
       palettes: ['laser', 'arcade', 'lilac', 'carbon'],
-      usage: '沿棱线合拢三角切面，分光只落在外沿，中心留给主体。',
+      usage: '光束从左侧射入棱镜，分成几道色光。两行标题在光束下方合拢。',
       html: `
-        <div class="fc-wrap">
-          <div class="fc-shots" aria-hidden="true">
-            <div class="fc-shot shot-a" data-seq="shots"></div>
-            <div class="fc-shot shot-b" data-seq="shots"></div>
+        <div class="fxp-stage">
+          <div class="fxp-shots" aria-hidden="true">
+            <div class="fxp-shot fxp-shot-a" data-seq="shots">
+              <svg viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice">
+                <rect width="560" height="320" fill="var(--mf-bg)"/>
+                <polygon points="0,46 560,210 560,256 0,94" fill="var(--mf-accent)" opacity=".45"/>
+                <polygon points="360,28 456,162 292,196" fill="var(--mf-surface)" stroke="var(--mf-ink)" stroke-width="1.4" opacity=".9"/>
+              </svg>
+            </div>
+            <div class="fxp-shot fxp-shot-b" data-seq="shots">
+              <svg viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <linearGradient id="fxp-beam-1" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" style="stop-color:var(--mf-accent);stop-opacity:.75"/>
+                    <stop offset="100%" style="stop-color:var(--mf-accent);stop-opacity:0"/>
+                  </linearGradient>
+                  <linearGradient id="fxp-beam-2" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" style="stop-color:var(--mf-alt);stop-opacity:.7"/>
+                    <stop offset="100%" style="stop-color:var(--mf-alt);stop-opacity:0"/>
+                  </linearGradient>
+                </defs>
+                <rect width="560" height="320" fill="var(--mf-bg)"/>
+                <polygon points="0,124 304,132 308,148 0,148" fill="var(--mf-ink)" opacity=".78"/>
+                <polygon points="354,108 560,24 560,82 366,132" fill="url(#fxp-beam-1)"/>
+                <polygon points="366,132 560,94 560,152 362,158" fill="url(#fxp-beam-2)"/>
+                <polygon points="362,158 560,168 560,236 334,186" fill="color-mix(in srgb, var(--mf-ink) 28%, transparent)"/>
+                <g transform="translate(36 0)">
+                  <polygon points="316,28 258,136 314,154" fill="color-mix(in srgb, var(--mf-accent) 76%, var(--mf-surface))"/>
+                  <polygon points="316,28 314,154 374,126" fill="var(--mf-surface)"/>
+                  <polygon points="316,28 374,126 396,98" fill="color-mix(in srgb, var(--mf-alt) 68%, var(--mf-surface))"/>
+                  <polygon points="258,136 314,154 316,262" fill="color-mix(in srgb, var(--mf-ink) 28%, var(--mf-accent))"/>
+                  <polygon points="314,154 374,126 316,262" fill="color-mix(in srgb, var(--mf-alt) 56%, var(--mf-bg))"/>
+                  <polygon points="374,126 396,98 316,262" fill="var(--mf-accent)" opacity=".75"/>
+                  <g fill="none" stroke="var(--mf-ink)" stroke-width="1.2" opacity=".48">
+                    <polygon points="316,28 258,136 316,262 396,98"/>
+                    <line x1="316" y1="28" x2="314" y2="154"/>
+                    <line x1="258" y1="136" x2="374" y2="126"/>
+                    <line x1="314" y1="154" x2="316" y2="262"/>
+                  </g>
+                </g>
+              </svg>
+            </div>
           </div>
-          <div class="fc-panel" data-theme="panel">
-            <span data-theme="label">FACETS / 03</span>
-            <h3 class="fc-title" data-theme="title" data-seq="title" aria-label="折面棱镜"></h3>
-            <i data-theme="rule" data-seq="rule" aria-hidden="true"></i>
-            <p data-theme="body">沿棱线合拢三角切面，分光只落在外沿，中心留给主体。</p>
+          <div class="fxp-copy">
+            <span class="fxp-tag" data-theme="label">589 NM · 棱镜</span>
+            <h3 class="fxp-title" data-theme="title" data-seq="title" aria-label="折面棱镜">
+              <span>折面</span><span>棱镜</span>
+            </h3>
+            <i class="fxp-rule" data-theme="rule" data-seq="rule" aria-hidden="true"></i>
+            <span class="fxp-spec">分光角 42° · 三角切面</span>
           </div>
         </div>`,
-      init(root) {
-        splitSpans($('[data-seq="title"]', root), '折面棱镜')
-      },
       slots(root) {
         return {
           shots: $$('[data-seq="shots"]', root),
@@ -548,18 +1067,48 @@
     {
       id: 'liquid-glass',
       palettes: ['marine', 'sky', 'lagoon', 'orchid'],
-      usage: '把弧光留在玻璃边缘。透镜移过背景，文字和操作区保持清楚。',
+      usage: '让水波从透镜背后经过。把高光留在玻璃边缘，避开下方的文字。',
       html: `
-        <div class="lg-wrap">
-          <div class="lg-shots" aria-hidden="true">
-            <div class="lg-shot shot-a" data-seq="shots"></div>
-            <div class="lg-shot shot-b" data-seq="shots"></div>
+        <div class="lqg-stage">
+          <div class="lqg-shots" aria-hidden="true">
+            <div class="lqg-shot lqg-shot-a" data-seq="shots">
+              <svg viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice">
+                <rect width="560" height="320" fill="var(--mf-bg)"/>
+                <circle cx="140" cy="94" r="110" fill="var(--mf-alt)" opacity=".65"/>
+                <circle cx="430" cy="214" r="134" fill="var(--mf-accent)" opacity=".75"/>
+              </svg>
+            </div>
+            <div class="lqg-shot lqg-shot-b" data-seq="shots">
+              <svg viewBox="0 0 560 320" preserveAspectRatio="xMidYMid slice">
+                <defs>
+                  <radialGradient id="lqg-orb1" cx="32%" cy="28%" r="72%">
+                    <stop offset="0%" style="stop-color:#ffffff;stop-opacity:.88"/>
+                    <stop offset="35%" style="stop-color:var(--mf-alt)"/>
+                    <stop offset="100%" style="stop-color:var(--mf-bg)"/>
+                  </radialGradient>
+                  <radialGradient id="lqg-orb2" cx="28%" cy="28%" r="72%">
+                    <stop offset="0%" style="stop-color:#ffffff;stop-opacity:.76"/>
+                    <stop offset="40%" style="stop-color:var(--mf-accent)"/>
+                    <stop offset="100%" style="stop-color:var(--mf-bg)"/>
+                  </radialGradient>
+                </defs>
+                <rect width="560" height="320" fill="var(--mf-bg)"/>
+                <circle cx="452" cy="74" r="108" fill="url(#lqg-orb1)" opacity=".88"/>
+                <circle cx="96" cy="222" r="122" fill="url(#lqg-orb2)" opacity=".86"/>
+                <path d="M-20 128C110 42 250 236 392 126C472 64 520 92 590 48L590 132C510 176 446 164 368 214C224 306 102 122 -20 198Z" fill="color-mix(in srgb, var(--mf-accent) 42%, transparent)"/>
+                <path d="M40 24Q210 144 520 18" fill="none" stroke="rgba(255,255,255,.38)" stroke-width="2"/>
+                <path d="M-10 264Q220 156 570 282" fill="none" stroke="rgba(255,255,255,.26)" stroke-width="1.6"/>
+                <text x="384" y="198" text-anchor="middle" fill="var(--mf-ink)" opacity=".28" font-size="146" font-weight="800" font-family="Helvetica Neue, Arial, sans-serif">04</text>
+              </svg>
+            </div>
           </div>
-          <div class="lg-panel" data-theme="panel">
-            <span data-theme="label">LIQUID / 04</span>
-            <h3 data-theme="title" data-seq="headline">液态玻璃</h3>
-            <i data-theme="rule" aria-hidden="true"></i>
-            <p data-theme="body">把弧光留在玻璃边缘，透镜移过背景，文字和操作区保持清楚。</p>
+          <div class="lqg-lens" aria-hidden="true">
+            <span class="lqg-lens-num">1.52</span>
+          </div>
+          <div class="lqg-dock" data-theme="panel">
+            <span class="lqg-badge" data-theme="label">OPTICAL · 折射</span>
+            <h3 class="lqg-title" data-theme="title" data-seq="headline">液态玻璃</h3>
+            <p class="lqg-desc" data-theme="body">弧光停在边缘，文字依旧清晰。</p>
           </div>
         </div>`,
       slots(root) {
@@ -572,22 +1121,41 @@
   ]
 
   const styleGrid = $('#styleGrid')
+  const styleJump = $('#styleJump')
+  styleJump.addEventListener('change', () => {
+    const card = document.getElementById(styleJump.value)
+    if (!card) return
+    card.focus({preventScroll: true})
+    card.scrollIntoView({behavior: 'instant', block: 'start'})
+    styleJump.value = ''
+  })
+
+  function swatch(button, id) {
+    const {bg, accent, alt} = palettes.find(item => item.id === id).colors
+    button.style.setProperty('--sample', `linear-gradient(110deg, ${bg} 34%, ${accent} 34% 66%, ${alt} 66%)`)
+  }
+
   const styleDemoMap = new Map(styleDemos.map(demo => [demo.id, demo]))
 
   for (const [styleIndex, style] of styles.entries()) {
     const demo = styleDemoMap.get(style.id) || globalThis.makeThemePlate(style, styleIndex)
     const card = make('article', 'style-card')
     card.dataset.style = demo.id
+    const number = String(styleIndex + 1).padStart(2, '0')
+    card.id = `sample-${demo.id}`
+    card.tabIndex = -1
+    styleJump.add(new Option(`${number}  ${style.name}`, card.id))
     card.innerHTML = `
       <div class="style-stage" data-style="${demo.id}"></div>
       <div class="style-meta">
         <div class="style-head">
-          <h3>${style.name}</h3>
+          <h3><small>${number}</small>${style.name}</h3>
           <code class="style-code"></code>
         </div>
         <p class="style-usage">${demo.usage}</p>
         <div class="style-controls">
           <div class="palette-chips" role="group" aria-label="切换色板"></div>
+          <a class="try-kit" href="#kit">用于控件 ↗</a>
           <button class="btn-replay" type="button"><span class="ico-replay" aria-hidden="true"></span>重播</button>
         </div>
       </div>`
@@ -662,6 +1230,7 @@
       chip.type = 'button'
       chip.dataset.palette = paletteId
       chip.title = paletteId
+      swatch(chip, paletteId)
       chip.addEventListener('click', () => {
         if (current?.palette === paletteId) return
         applyPalette(paletteId)
@@ -671,6 +1240,11 @@
     }
 
     applyPalette(demo.palettes[0])
+    $('.try-kit', card).addEventListener('click', () => {
+      kitStyleId = demo.id
+      kitPaletteId = current.palette
+      applyKit()
+    })
 
     replay.addEventListener('click', () => {
       runSequence()
@@ -701,6 +1275,72 @@
   /* ============================================================
      theme kit
      ============================================================ */
+
+  function setupPicker(group, items, key) {
+    const box = group.parentElement
+    const label = $('.kit-label', box).textContent
+    const row = make('div', 'picker-row')
+    const trigger = make('button', 'picker-current')
+    trigger.type = 'button'
+    trigger.setAttribute('aria-controls', group.id)
+    trigger.setAttribute('aria-expanded', 'false')
+    group.classList.add('picker-tray')
+    group.hidden = true
+    group.before(row)
+    row.append(trigger)
+    const choices = [...group.children]
+    const active = () => choices.findIndex(item => item.getAttribute('aria-pressed') === 'true')
+    for (const [i, button] of choices.entries()) {
+      if (key === 'palette') swatch(button, items[i].id)
+      else button.dataset.number = String(i + 1).padStart(2, '0')
+    }
+    function updateLabel() {
+      trigger.setAttribute('aria-label', `${label}：${trigger.textContent}，${group.hidden ? '展开' : '收起'}选择`)
+    }
+    function centerChoice() {
+      const choice = choices[active()]
+      group.scrollTop = choice.offsetTop - (group.clientHeight - choice.offsetHeight) / 2
+      return choice
+    }
+    function expand(show) {
+      trigger.setAttribute('aria-expanded', String(show))
+      group.hidden = !show
+      updateLabel()
+      if (show) {
+        centerChoice().focus({preventScroll: true})
+        group.scrollIntoView({block: 'nearest', behavior: 'instant'})
+      } else {
+        trigger.focus({preventScroll: true})
+        trigger.scrollIntoView({block: 'nearest', behavior: 'instant'})
+      }
+    }
+    trigger.addEventListener('click', () => expand(group.hidden))
+    group.addEventListener('click', event => {
+      if (!group.hidden && event.target.closest('button')) expand(false)
+    })
+    box.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && !group.hidden) expand(false)
+    })
+    for (const direction of [-1, 1]) {
+      const step = make('button', 'picker-step', direction < 0 ? '‹' : '›')
+      step.type = 'button'
+      step.setAttribute('aria-label', `${direction < 0 ? '上一' : '下一'}个${label}`)
+      step.addEventListener('click', () => {
+        if (!group.hidden) expand(false)
+        choices[(active() + direction + choices.length) % choices.length].click()
+      })
+      row.append(step)
+    }
+    return () => {
+      const i = active()
+      const item = items[i]
+      trigger.textContent = item.name
+      updateLabel()
+      if (!group.hidden) centerChoice()
+      if (key === 'palette') swatch(trigger, item.id)
+      else trigger.dataset.number = String(i + 1).padStart(2, '0')
+    }
+  }
 
   const kitRoot = $('#kitRoot')
   const kitBoard = $('#kitBoard')
@@ -741,6 +1381,8 @@
     kitCode.textContent = `kit('${kitStyleId}', '${kitPaletteId}', {quality: '${quality}'}) → .${result.className}`
     for (const chip of kitStyleChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.style === kitStyleId))
     for (const chip of kitPaletteChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.palette === kitPaletteId))
+    syncKitStyle()
+    syncKitPalette()
   }
 
   for (const item of styles) {
@@ -770,6 +1412,8 @@
     kitPaletteChips.append(chip)
   }
 
+  const syncKitStyle = setupPicker(kitStyleChips, styles, 'style')
+  const syncKitPalette = setupPicker(kitPaletteChips, palettes, 'palette')
   applyKit()
   qualityHooks.push(applyKit)
 
@@ -1291,6 +1935,8 @@
     for (const chip of modelChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.model === modelName))
     for (const chip of stageStyleChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.style === stageStyleId))
     for (const chip of stagePaletteChips.children) chip.setAttribute('aria-pressed', String(chip.dataset.palette === stagePaletteId))
+    syncStageStyle()
+    syncStagePalette()
     for (const stage of [...linkedStages, ...(gameRevealStage ? [gameRevealStage] : [])]) {
       stage.style.setProperty('--mf-accent', t.colors.accent)
       stage.style.setProperty('--mf-alt', t.colors.alt)
@@ -1354,6 +2000,8 @@
     stagePaletteChips.append(chip)
   }
 
+  const syncStageStyle = setupPicker(stageStyleChips, styles, 'style')
+  const syncStagePalette = setupPicker(stagePaletteChips, palettes, 'palette')
   const modelIO = new IntersectionObserver(entries => {
     const wasVisible = modelVisible
     modelVisible = entries.some(entry => entry.isIntersecting)
