@@ -243,7 +243,9 @@ node scripts/find.mjs claude
 node scripts/find.mjs essay-open
 ```
 
-`theme('swiss')` 用默认红黑，`theme('swiss','ion')` 保留瑞士排版，改用深底冰蓝。换色不改编排。`stage` 负责底色和背景纹样，`panel` 是内容实底，`title`、`body`、`label`、`rule` 分别给标题、正文、短标签和装饰线。尺寸、网格、图片和文案由项目提供。把文字放在 `panel` 内，避免底纹穿过小字。`bg`、`surface` 配 `ink`，`accent` 配 `onAccent`，`alt` 仅作装饰。`fx` 提供特效的 `color` 和 `alt`。文字对比度按纯色计算；叠加照片、滤镜或透明度后需在实际项目复查。
+`theme('swiss')` 用默认红黑，`theme('swiss','ion')` 保留瑞士排版，改用深底冰蓝。换色不改编排。`stage` 负责底色和背景纹样，`panel` 是内容实底，`title`、`body`、`label`、`rule` 分别给标题、正文、短标签和装饰线。尺寸、网格、图片和文案由项目提供。把文字放在 `panel` 内，避免底纹穿过小字。`bg`、`surface` 配 `ink`，`accent` 配 `onAccent`，`alt` 仅作装饰。文字对比度按纯色计算；叠加照片、滤镜或透明度后需在实际项目复查。
+
+`t.fx` 包含 `color`、`alt` 和 `themeId`。把它展开传给 `sequence` 或 `scene`，共用编排的主题也能选择不同动作，轨道名和时长不变。`orbit-boot` 支持 `sci-fi`、`mecha`、`terminal`，`blue-hour` 支持 `shojo`、`dream`、`ocean`。只想套用配色时传 `{color:t.fx.color, alt:t.fx.alt}`。各主题使用的编排和镜头见[主题动画清单](references/theme-motion.md)。
 
 网页示例：`stage` 包住 `panel`，`panel` 内有标题、空线条、正文和旁注。各变量指向不同的现成 DOM 节点。`paint` 只接管传入的槽位。它会保存节点原来的内联样式，撤销时整份恢复；使用专用外壳，避免其他代码同时改这些节点的内联样式。换主题前先取消动画、再撤销旧主题。
 
@@ -277,7 +279,7 @@ export function Essay({f,fps,heading,note,copy}) {
 }
 ```
 
-`sequence` 与 `scene` 的 `pace` 默认 1，传入正数会把各轨的起点和时长同时乘以该数。0.8 表示缩短 20%，1.2 表示延长 20%。`tracks` 和清单始终给出原时序。单项用 `duration:info(id).ms*t.pace`，卡点也乘同一倍率。只想换色时省略 `pace`。`theme` 不播放动画，`paint` 不生成节点。循环、特效和纯文字拆分沿用前文接口。
+`sequence` 与 `scene` 的 `pace` 默认 1，传入正数会把各轨的起点和时长同时乘以该数。0.8 表示缩短 20%，1.2 表示延长 20%。`tracks` 和清单始终给出原时序。单项用 `duration:info(id).ms*t.pace`，卡点也乘同一倍率。`theme` 不播放动画，`paint` 不生成节点。循环、特效和纯文字拆分沿用前文接口。
 
 新增主题的步骤见第 8 节。运行 `node scripts/check.mjs` 检查配色、推荐项和时间表，`node scripts/browser.mjs` 检查浏览器样式与播放结果。
 

@@ -285,9 +285,38 @@ for(const s of styles){
     assert.equal(t.label.color,p.colors.onAccent)
     assert.equal(t.body.color,p.colors.ink)
     assert.equal(t.fx.color,p.colors.accent)
+    assert.equal(t.fx.themeId,s.id)
   }
   const end=manifest.recipes.find(r=>r.id===s.recipe).ms
   for(const ms of [0,end*.321,end*1.01]) assert.deepEqual(runtime.scene(s.recipe,ms*s.pace,{pace:s.pace}),runtime.scene(s.recipe,ms),s.id)
+}
+function checkThemeTracks(recipe,expected,quality){
+  const {ms,tracks}=manifest.recipes.find(r=>r.id===recipe)
+  const themes=styles.filter(s=>s.recipe===recipe)
+  assert.deepEqual(themes.map(s=>s.id).sort(),expected)
+  const paths=new Map()
+  for(const {id} of themes){
+    const opts={...theme(id,'marine').fx,quality}
+    const read=p=>scene(recipe,ms*p,opts)
+    const path=[.13,.31,.48,.67,.86].map(read)
+    assert.deepEqual(read(.31),path[1],`${id} ${quality} reverse seek`)
+    assert.deepEqual(scene(recipe,0,{...opts,reduced:true}),scene(recipe,ms,{...opts,reduced:true}),`${id} ${quality} reduced`)
+    for(const frame of path)for(const {slot,id:effect} of tracks){
+      const parts=frame[slot]
+      assertFrames(parts,info(effect).count,`${id} ${quality} ${slot}`)
+      if(quality==='lite')assert.ok(parts.every(s=>!('clipPath' in s||'filter' in s)),`${id} lite ${slot}`)
+    }
+    for(const {slot} of tracks){
+      const key=JSON.stringify([slot,path.map(frame=>frame[slot])])
+      assert.ok(!paths.has(key),`${id} and ${paths.get(key)}: identical ${quality} ${recipe}/${slot}`)
+      paths.set(key,id)
+    }
+  }
+  console.log(`checked ${paths.size} ${recipe} track trajectories at fixed palette and pace (${quality})`)
+}
+for(const quality of ['full','lite']){
+  checkThemeTracks('orbit-boot',['mecha','sci-fi','terminal'],quality)
+  checkThemeTracks('blue-hour',['dream','ocean','shojo'],quality)
 }
 assert.throws(()=>theme('unknown'),RangeError)
 assert.throws(()=>theme('anime','unknown'),RangeError)

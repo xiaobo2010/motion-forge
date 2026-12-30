@@ -24,7 +24,7 @@ export interface Direction {
 }
 export type ThemeSlot='stage'|'panel'|'title'|'body'|'label'|'rule'
 export type Theme=Record<ThemeSlot,Record<string,string|number>> & {
-  id:string;palette:string;recipe:string;pace:number;colors:Palette['colors'];fx:{color:string;alt:string}
+  id:string;palette:string;recipe:string;pace:number;colors:Palette['colors'];fx:{color:string;alt:string;themeId:string}
 }
 export const palettes:readonly Palette[]
 export const styles:readonly Direction[]

@@ -195,7 +195,7 @@ export function theme(id,palette){
     case 'pixel': panel.boxShadow=`0 4px ${a},0 -4px ${a},4px 0 ${a},-4px 0 ${a}`;title.textShadow=shadow(3,3,b+'70');label.boxShadow=shadow(4,4,ink);break
     default: throw new RangeError(s.motif)
   }
-  return {id,palette:p.id,recipe:s.recipe,pace:s.pace,colors:p.colors,stage,panel,title,body,label,rule,fx:{color:a,alt:b}}
+  return {id,palette:p.id,recipe:s.recipe,pace:s.pace,colors:p.colors,stage,panel,title,body,label,rule,fx:{color:a,alt:b,themeId:id}}
 }
 export function paint(nodes,design){
   const entries=Object.entries(nodes)

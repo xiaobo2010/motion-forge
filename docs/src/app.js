@@ -2859,7 +2859,7 @@
     },
     {
       id: 'quill', name: '纸上起笔', family: 'folio', ms: 740, tone: 'paper',
-      desc: '从基线左端微微抬笔，尾字比首字晚落定。',
+      desc: '文字从左向右显现，整行轻抬后落在基线上。',
       usage: '给短句留出行间空隙，不拆连写文字。',
       build(stage) {
         const t = make('div', 'demo-quill', '纸上起笔')
@@ -2926,7 +2926,7 @@
     },
     {
       id: 'scan-window', name: '扫描开窗', family: 'signal', ms: 610, tone: 'blue',
-      desc: '左侧细缝拉开，间断跳到指定宽度。',
+      desc: '窗口从底边向上展开，画面由斜转正。',
       usage: '监看画面单次触发，旁边留状态文字。',
       build(stage) {
         const t = make('div', 'demo-scan', '<span>MONITOR / 04</span><strong>LOCKING</strong>')
@@ -2936,7 +2936,7 @@
     },
     {
       id: 'radix', name: '位权落数', family: 'signal', ms: 680, tone: 'dark',
-      desc: '从低位到高位转过半圈，对准基线。',
+      desc: '数字从左到右依次升起，在基线上排齐。',
       usage: '单个数字一个节点，使用等宽数字。',
       build(stage) {
         const box = make('div', 'demo-radix')

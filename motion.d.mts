@@ -13,6 +13,7 @@ export interface Options {
   size?: number
   color?: string
   alt?: string
+  themeId?: string
   seed?: number
 }
 export interface Playback extends Options {
